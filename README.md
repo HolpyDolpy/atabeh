@@ -259,3 +259,14 @@ The **Add Type** form now submits in-place with inline Arabic validation. Invali
 - Common carpet sizes are offered from a dropdown, with a custom-size option.
 - Category delete failures are shown inline with a hint to hide the category instead.
 - Product page includes a compact zoom-detail bubble.
+
+## V21 admin workflow
+
+The product admin now follows a simple parent/child carpet workflow:
+
+1. Create the main carpet product with one base image and the price per square meter.
+2. Under that product, add a carpet variation by choosing its color and optional pattern.
+3. Upload one main image for that color/pattern and, optionally, a separate close-up detail image.
+4. Select multiple common sizes at once using size chips, or add a custom size.
+5. The storefront image changes only when color or pattern changes. Changing size does not change the image.
+6. Close-up images are stored in the existing product gallery metadata, so V21 does not require a database schema change.
