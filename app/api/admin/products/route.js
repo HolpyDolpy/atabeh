@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/db';
-import { productSchema } from '../../../../lib/validators';
 import { sameOriginOrThrow } from '../../../../lib/security';
+import { cleanImageValue } from '../../../../lib/imageInput';
+function makeSlug(name){const base=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return base||`product-${Date.now().toString(36)}`}
 export async function POST(request){
-  try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'Forbidden'},{status:403})}
-  const admin=await requireAdmin();if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401});
-  const raw=Object.fromEntries(await request.formData());raw.featured=raw.featured==='true';raw.bestseller=raw.bestseller==='true';raw.isNew=raw.isNew==='true';raw.active=true;
-  const parsed=productSchema.safeParse(raw);if(!parsed.success)return NextResponse.json({error:'Invalid product data',details:parsed.error.flatten()},{status:400});
-  const d=parsed.data;
-  try{await prisma.product.create({data:{name:d.name,slug:d.slug,description:d.description,categoryId:d.categoryId,basePrice:d.basePrice,compareAt:d.compareAt===''||d.compareAt==null?null:d.compareAt,image:d.image,gallery:[d.image],featured:!!d.featured,bestseller:!!d.bestseller,isNew:!!d.isNew,active:true}});return NextResponse.redirect(new URL('/admin/products',request.url),303)}catch{return NextResponse.json({error:'Could not create product'},{status:400})}
+  try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
+  if(!await requireAdmin())return NextResponse.json({error:'غير مصرح.'},{status:401});
+  const f=await request.formData();const name=String(f.get('name')||'').trim().slice(0,120),description=String(f.get('description')||'').trim().slice(0,5000),categoryId=String(f.get('categoryId')||''),basePrice=Number(f.get('basePrice')),compareAt=f.get('compareAt')?Number(f.get('compareAt')):null;
+  let image=null;try{image=cleanImageValue(f.get('image'),{optional:true})}catch{return NextResponse.json({error:'الصورة غير صالحة أو كبيرة جداً.'},{status:400})}
+  if(!name)return NextResponse.json({error:'اكتب اسم المنتج.'},{status:400});if(!categoryId)return NextResponse.json({error:'اختر النوع / المنشأ.'},{status:400});if(!Number.isFinite(basePrice)||basePrice<0)return NextResponse.json({error:'اكتب سعر المتر المربع بشكل صحيح.'},{status:400});if(!image)return NextResponse.json({error:'أضف الصورة الأساسية للمنتج.'},{status:400});
+  let slug=makeSlug(name);for(let i=0;i<4;i++){try{const created=await prisma.product.create({data:{name,slug,description,categoryId,basePrice,compareAt,image,gallery:[image],featured:f.get('featured')==='true',bestseller:f.get('bestseller')==='true',isNew:f.get('isNew')==='true',active:true}});return request.headers.get('x-requested-with')==='fetch'?NextResponse.json({ok:true,id:created.id}):NextResponse.redirect(new URL('/admin/products',request.url),303)}catch(e){if(e?.code==='P2002'){slug=`${makeSlug(name)}-${Math.random().toString(36).slice(2,6)}`;continue}return NextResponse.json({error:'تعذر إضافة المنتج. حاول مرة أخرى.'},{status:400})}}
+  return NextResponse.json({error:'تعذر إنشاء معرف داخلي للمنتج.'},{status:400});
 }

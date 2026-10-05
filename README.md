@@ -250,3 +250,12 @@ The **Add Type** form now submits in-place with inline Arabic validation. Invali
 - Promo sections cannot be saved empty.
 - Customer carpet totals are rounded to the nearest 5 ILS (317→315, 318→320).
 - Customer-facing final prices are shown without decimal .00 values.
+
+## V20 admin simplification
+- Category and product slugs are generated internally; admins no longer type them.
+- Variant SKUs are generated internally; admins no longer type them.
+- Category/product base images are required.
+- Variant images are attached to color + pattern combinations and reused across sizes.
+- Common carpet sizes are offered from a dropdown, with a custom-size option.
+- Category delete failures are shown inline with a hint to hide the category instead.
+- Product page includes a compact zoom-detail bubble.
