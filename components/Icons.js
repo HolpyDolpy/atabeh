@@ -2,6 +2,9 @@ export function Icon({name,size=21,className=''}){
   const paths={
     search:<><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7"/></>,
     cart:<><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.8a2 2 0 0 0 2-1.6L21 8H7"/></>,
+    bag:<><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
+    tag:<><path d="M3 4h9l9 9-8 8-9-9V4Z"/><circle cx="8" cy="8" r="1"/></>,
+    arrow:<path d="M19 12H5m6-6-6 6 6 6"/>,
     user:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
     heart:<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>,
     menu:<><path d="M4 7h16M4 12h16M4 17h16"/></>,

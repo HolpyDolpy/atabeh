@@ -1,0 +1,57 @@
+/* V25: truthful sale and stock signals, clear icons, gentle interaction feedback. */
+body,button,input,select,textarea{font-family:Arial,Tahoma,sans-serif}
+.primary-nav-v7 .sale-nav-link{display:inline-flex;align-items:center;gap:6px;color:#f4ca81;font-weight:800}
+.primary-nav-v7 .sale-nav-link:hover{color:#fff}
+.product-badges{position:absolute;top:12px;left:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.product-badges .badge{position:static;display:inline-flex;align-items:center;margin:0}
+.sale-badge{display:inline-flex;align-items:center;gap:7px;background:#db3436;color:#fff;border-radius:4px;padding:5px 9px;font:800 12px/1.2 Arial,Tahoma,sans-serif;letter-spacing:.025em;box-shadow:0 2px 8px #35101426}
+.sale-badge small{font-size:10px;color:#fff;padding-inline-start:6px;border-inline-start:1px solid #ffffff8c}
+.low-stock-badge{display:inline-block;background:#fff9ee;color:#783a11;border:1px solid #e7be84;border-radius:4px;padding:5px 8px;font-size:10px;font-weight:800;box-shadow:0 2px 8px #35101418}
+.product-card-price{display:flex;align-items:baseline;gap:6px 11px;flex-wrap:wrap}
+.product-card-price del{font-size:13px;font-weight:500;color:#857a70;text-decoration-color:#b85e5e}
+.product-card-price>span{white-space:nowrap}
+.card-cta-v5>span{display:inline-flex;align-items:center;gap:8px}
+.card-cta-v5>svg{flex-shrink:0}
+.home-sale-section{background:#fff7f0;border-block:1px solid #eee0d2}
+.sale-page-hero{background:radial-gradient(circle at 85% 20%,#9b4b4d 0%,transparent 35%),#431c2b;color:#fff;padding:75px 0 70px}
+.sale-page-hero .eyebrow{color:#f2ce92;display:inline-flex;align-items:center;gap:9px}
+.sale-page-hero h1{font-size:clamp(32px,4.6vw,60px);line-height:1.25;letter-spacing:-.035em;margin:16px 0}
+.sale-page-hero p{max-width:610px;font-size:15px;line-height:1.9;color:#f4e5df;margin:0}
+.sale-page-results{background:#fffaf2}
+.product-sale-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0 13px}
+.product-sale-note del{color:#84756d;font-size:16px}
+.product-sale-note strong{color:#a22936;font-size:13px}
+.availability-low{background:#fff4e5;color:#7d4316}
+.availability-low .availability-dot{background:#e2a04a;box-shadow:0 0 0 4px #e2a04a2b}
+.site-search:focus-within{border-color:var(--red);box-shadow:0 0 0 3px #701d2e20}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.icon-link,.site-search,.category-tile-v7,.product-card-v5,.product-card-v5 img,.card-cta-v5,.card-cta-v5>svg,.color-swatch,.pattern-swatch,.sale-nav-link{transition:transform .24s ease,box-shadow .24s ease,background-color .24s ease,color .24s ease,border-color .24s ease}
+  .product-card-v5:hover img{transform:scale(1.035)}
+  .product-card-v5:hover .card-cta-v5>svg{transform:translateX(-4px)}
+  .btn:not(:disabled):hover{transform:translateY(-2px)}
+  .btn:not(:disabled):active{transform:translateY(0) scale(.985)}
+  .color-swatch:hover,.pattern-swatch:hover{transform:translateY(-2px)}
+  .icon-link:hover svg{transform:translateY(-2px)}
+  .catalog-filters[open]>form{animation:gentle-enter .22s ease both}
+  .product-main-image-v5>img{animation:image-switch .28s ease both}
+  .product-price-v5{animation:gentle-enter .24s ease both}
+  .sale-page-hero h1,.hero-copy-v24 h1{animation:gentle-enter .55s ease both}
+  .product-add-btn.just-added{animation:cart-confirm .55s ease}
+  .inline-notice[role="status"]{animation:gentle-enter .3s ease both}
+  @keyframes gentle-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes cart-confirm{50%{box-shadow:0 0 0 7px #8aa66f4d}}
+  @keyframes image-switch{from{opacity:.65}to{opacity:1}}
+}
+@media(max-width:620px){
+  .primary-nav-v7>a.sale-nav-link{display:inline-flex!important;color:#f4ca81;font-size:12px}
+  .primary-nav-v7>a.nav-help{display:none!important}
+  .primary-nav-v7{gap:15px}
+  .sale-page-hero{padding:42px 0}
+  .sale-page-hero p{font-size:13px}
+  .product-badges{top:8px;left:8px;gap:4px}
+  .sale-badge{font-size:10px;padding:4px 6px}
+  .sale-badge small{font-size:9px;padding-inline-start:4px}
+  .low-stock-badge{font-size:9px;padding:4px 6px}
+  .product-card-price del{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.product-card-v5,.product-card-v5 img,.card-cta-v5>svg,.btn,.color-swatch,.pattern-swatch{animation:none!important;transition:none!important}}

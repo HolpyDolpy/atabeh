@@ -9,7 +9,7 @@ export default async function Login({ searchParams }){
   const params = await searchParams;
   const verified = params?.verified === '1';
 
-  return <main className="container"><div className="auth-card auth-card-narrow">
+  return <main id="main-content" className="container"><div className="auth-card auth-card-narrow">
     <img src="/logo.png" alt="Atabeh" className="auth-logo"/>
     <div className="eyebrow">مرحباً بعودتك</div>
     <h1>تسجيل الدخول</h1>

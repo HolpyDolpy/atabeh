@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '../../../lib/db';
 import ProductCreateForm from '../../../components/ProductCreateForm';
+import { isOnSale } from '../../../lib/sale';
 
 export default async function ProductsAdmin(){
   const [products,categories] = await Promise.all([
@@ -15,7 +16,7 @@ export default async function ProductsAdmin(){
     </div>
     {products.length===0?<div className="admin-card-v6 admin-template-card"><h2>قالب المنتج</h2><div className="admin-template-box">لا توجد منتجات حالياً. بعد إضافة منتج سيظهر هنا مع النوع والسعر وعدد المقاسات/المتغيرات والحالة.</div></div>:
     <div className="table-wrap"><table className="table"><thead><tr><th>المنتج</th><th>النوع</th><th>سعر المتر²</th><th>المقاسات/المتغيرات</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>
-      {products.map(p=><tr key={p.id}><td><strong>{p.name}</strong><div className="small">{p.slug}</div></td><td>{p.category.name}</td><td>{Number(p.basePrice)} ₪/م²</td><td>{p.variants.length}</td><td><span className={`admin-badge ${p.active?'active':'inactive'}`}>{p.active?'نشط':'مخفي'}</span></td><td><div className="admin-table-actions"><Link className="btn btn-soft" href={`/admin/products/${p.id}`}>تعديل</Link><form action={`/api/admin/products/${p.id}/delete`} method="post"><button className="btn btn-danger">حذف</button></form></div></td></tr>)}
+      {products.map(p=><tr key={p.id}><td><strong>{p.name}</strong> {isOnSale(p)&&<span className="sale-badge">SALE</span>}<div className="small">{p.slug}</div></td><td>{p.category.name}</td><td>{Number(p.basePrice)} ₪/م² {isOnSale(p)&&<del className="small">{Number(p.compareAt)} ₪/م²</del>}</td><td>{p.variants.length}</td><td><span className={`admin-badge ${p.active?'active':'inactive'}`}>{p.active?'نشط':'مخفي'}</span></td><td><div className="admin-table-actions"><Link className="btn btn-soft" href={`/admin/products/${p.id}`}>تعديل</Link><form action={`/api/admin/products/${p.id}/delete`} method="post"><button className="btn btn-danger">حذف</button></form></div></td></tr>)}
     </tbody></table></div>}
   </>;
 }

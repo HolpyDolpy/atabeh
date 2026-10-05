@@ -4,7 +4,7 @@ import { ResendVerificationForm } from '../../components/AuthForms';
 export default async function VerifyEmailPage({ searchParams }) {
   const params = await searchParams;
   const email = String(params?.email || '').slice(0,254);
-  return <main className="container"><div className="auth-card auth-card-narrow verify-card">
+  return <main id="main-content" className="container"><div className="auth-card auth-card-narrow verify-card">
     <img src="/logo.png" alt="Atabeh" className="auth-logo"/>
     <div className="mail-icon">✉</div>
     <h1>أكد بريدك الإلكتروني</h1>

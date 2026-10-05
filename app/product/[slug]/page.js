@@ -24,7 +24,7 @@ export default async function ProductPage({ params }) {
       categoryId: product.categoryId,
       id: { not: product.id }
     },
-    include: { category: true },
+    include: { category: true, variants: { where: { active: true, stock: { gt: 0 } }, select: { stock: true, active: true } } },
     orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
     take: 8
   });
@@ -34,7 +34,7 @@ export default async function ProductPage({ params }) {
     const existingIds = [product.id, ...related.map(item => item.id)];
     const fallback = await prisma.product.findMany({
       where: { active: true, id: { notIn: existingIds } },
-      include: { category: true },
+      include: { category: true, variants: { where: { active: true, stock: { gt: 0 } }, select: { stock: true, active: true } } },
       orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
       take: 8 - related.length
     });
@@ -45,7 +45,7 @@ export default async function ProductPage({ params }) {
   const safeRelated = JSON.parse(JSON.stringify(related));
 
   return (
-    <main>
+    <main id="main-content">
       <section className="section product-detail-section">
         <div className="container">
           <ProductConfigurator product={safe} />

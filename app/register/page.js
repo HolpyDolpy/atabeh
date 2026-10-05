@@ -7,7 +7,7 @@ export default async function Register() {
   const user = await getSessionUser();
   if (user) redirect(user.role === 'ADMIN' ? '/admin' : '/account');
 
-  return <main className="container"><div className="auth-card auth-card-narrow">
+  return <main id="main-content" className="container"><div className="auth-card auth-card-narrow">
     <img src="/logo.png" alt="Atabeh" className="auth-logo" />
     <div className="eyebrow">حساب جديد</div>
     <h1>إنشاء حساب</h1>
