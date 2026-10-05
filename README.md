@@ -270,3 +270,9 @@ The product admin now follows a simple parent/child carpet workflow:
 4. Select multiple common sizes at once using size chips, or add a custom size.
 5. The storefront image changes only when color or pattern changes. Changing size does not change the image.
 6. Close-up images are stored in the existing product gallery metadata, so V21 does not require a database schema change.
+
+
+## V22 browsing update
+- Texture/detail bubble is active by default on product pages and can be turned off by the shopper.
+- The detail bubble follows the selected color + pattern close-up image and stays active when the shopper switches carpet variations.
+- Product pages now show up to eight related products, preferring the same category and filling with other active products so the shopper always has a next step.

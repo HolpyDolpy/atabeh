@@ -1,6 +1,8 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '../../../lib/db';
 import ProductConfigurator from '../../../components/ProductConfigurator';
+import ProductCard from '../../../components/ProductCard';
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
@@ -15,12 +17,61 @@ export default async function ProductPage({ params }) {
     }
   });
   if (!product || !product.active) notFound();
+
+  const sameCategory = await prisma.product.findMany({
+    where: {
+      active: true,
+      categoryId: product.categoryId,
+      id: { not: product.id }
+    },
+    include: { category: true },
+    orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
+    take: 8
+  });
+
+  let related = sameCategory;
+  if (related.length < 8) {
+    const existingIds = [product.id, ...related.map(item => item.id)];
+    const fallback = await prisma.product.findMany({
+      where: { active: true, id: { notIn: existingIds } },
+      include: { category: true },
+      orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
+      take: 8 - related.length
+    });
+    related = [...related, ...fallback];
+  }
+
   const safe = JSON.parse(JSON.stringify(product));
+  const safeRelated = JSON.parse(JSON.stringify(related));
+
   return (
     <main>
-      <section className="section">
+      <section className="section product-detail-section">
         <div className="container">
           <ProductConfigurator product={safe} />
+        </div>
+      </section>
+
+      <section className="section related-products-section" aria-labelledby="related-products-title">
+        <div className="container">
+          <div className="section-head related-products-head">
+            <div>
+              <span className="eyebrow">استمر بالتصفح</span>
+              <h2 id="related-products-title">قد يعجبك أيضاً</h2>
+              <p className="related-products-copy">خيارات قريبة من هذا السجاد حتى تقدر تكمل المقارنة بدون ما ترجع للبداية.</p>
+            </div>
+            <Link className="btn btn-outline" href="/shop">عرض كل السجاد</Link>
+          </div>
+          {safeRelated.length > 0 ? (
+            <div className="grid products products-v5 related-products-grid">
+              {safeRelated.map(item => <ProductCard key={item.id} product={item} />)}
+            </div>
+          ) : (
+            <div className="related-products-empty">
+              <p>شاهد باقي تشكيلتنا واختر السجاد المناسب لك.</p>
+              <Link className="btn btn-primary" href="/shop">متابعة التسوق</Link>
+            </div>
+          )}
         </div>
       </section>
     </main>
