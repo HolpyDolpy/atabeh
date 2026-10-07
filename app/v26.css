@@ -121,14 +121,16 @@ body,button,input,select,textarea{font-weight:600}
 .mega-panel-v7--text-only a:after,.category-belt-rail a:after{content:"";position:absolute;right:0;left:auto;bottom:3px;width:0;height:1px;background:currentColor;opacity:.65;transition:width .24s ease}
 @media(hover:hover){.mega-panel-v7--text-only a:hover:after,.category-belt-rail a:hover:after{width:100%}.mega-panel-v7--text-only a:hover{transform:translateX(-3px);color:var(--red)}}
 
-.primary-nav-v7{min-width:0;display:flex;align-items:center;gap:2px;width:100%}
-.category-belt{position:relative;display:flex;align-items:center;min-width:0;flex:1;margin-inline:4px}
-.category-belt-rail{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-behavior:smooth;padding-inline:2px;direction:ltr}
+/* ONLY the dynamic carpet-type strip scrolls. The original nav layout stays untouched. */
+.category-belt{position:relative;display:flex;align-items:center;gap:4px;min-width:160px;flex:1 1 430px;max-width:620px;overflow:hidden;margin-inline:2px}
+.category-belt-rail{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-behavior:smooth;padding-inline:2px;direction:ltr}
 .category-belt-rail::-webkit-scrollbar{display:none}
-.category-belt-rail a{position:relative;display:inline-flex!important;align-items:center;flex:0 0 auto;white-space:nowrap;padding:10px 12px!important;border-radius:0!important;background:transparent!important;direction:rtl}
-.category-belt-arrow{position:relative;z-index:2;flex:0 0 30px;width:30px;height:30px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.08);color:inherit;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
-.category-belt-arrow:hover{background:rgba(255,255,255,.18)}
-.category-belt-arrow--next svg{transform:rotate(180deg)}
+.category-belt-rail a{position:relative;display:inline-flex!important;align-items:center;flex:0 0 auto;white-space:nowrap;padding:10px 10px!important;border-radius:0!important;background:transparent!important;direction:rtl}
+.category-belt-arrow{position:relative;z-index:2;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.8;transition:opacity .18s ease,background-color .18s ease}
+.category-belt-arrow:hover:not(:disabled){opacity:1;background:rgba(255,255,255,.12)}
+.category-belt-arrow:disabled{opacity:.22;cursor:default}
+.category-belt-arrow--left svg{transform:none}
+.category-belt-arrow--right svg{transform:rotate(180deg)}
 
 .footer-socials{display:flex;align-items:center;gap:9px;margin-top:18px;direction:ltr}
 .footer-socials a{width:40px;height:40px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:grid!important;place-items:center;color:inherit;text-decoration:none!important;transition:transform .22s ease,background-color .22s ease,border-color .22s ease}
@@ -140,12 +142,11 @@ body,button,input,select,textarea{font-weight:600}
 
 @media(max-width:900px){
   .mega-panel-v7--text-only{grid-template-columns:1fr 1fr}
-  .primary-nav-v7{overflow:visible}
-  .category-belt{display:flex}
-  .category-belt-arrow{flex-basis:28px;width:28px;height:28px}
+  .category-belt{max-width:420px;flex-basis:260px}
   .social-admin-grid{grid-template-columns:1fr}
 }
-@media(max-width:620px){.mega-panel-v7--text-only{grid-template-columns:1fr}.whatsapp-fab{right:14px!important;left:auto!important}}
+/* Preserve the original mobile nav exactly; carpet types remain available in “كل الأقسام”. */
+@media(max-width:620px){.mega-panel-v7--text-only{grid-template-columns:1fr}.category-belt{display:none}.whatsapp-fab{right:14px!important;left:auto!important}}
 @media(prefers-reduced-motion:reduce){.mega-panel-v7--text-only a:after,.category-belt-rail a:after,.footer-socials a{transition:none!important}}
 
 /* Product gallery containment — portrait rug photos must not stretch into the next section. */
@@ -154,75 +155,3 @@ body,button,input,select,textarea{font-weight:600}
 .product-gallery-v5{align-self:start;min-width:0}
 .gallery-thumbs-v5 button{overflow:hidden}.gallery-thumbs-v5 img{width:100%!important;height:100%!important;object-fit:cover!important}
 @media(max-width:900px){.product-main-image-v5{position:relative!important;top:auto!important;aspect-ratio:1/1;max-height:none}}
-/* FIX: keep nav aligned with site content and remove horizontal overflow */
-html,
-body {
-    overflow-x: hidden;
-}
-
-.navrow-v7 {
-    width: 100%;
-}
-
-.navrow-inner-v7 {
-    width: min(1180px, calc(100% - 32px));
-    margin-inline: auto;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    overflow: hidden;
-}
-
-.primary-nav-v7 {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 18px;
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-}
-
-.primary-nav-v7 > a,
-.primary-nav-v7 > .mega-v7 {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-/* Dynamic categories stay inside same content width */
-.category-belt-track {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    overscroll-behavior-inline: contain;
-}
-
-.category-belt-track::-webkit-scrollbar {
-    display: none;
-}
-
-/* arrows sit inside the nav, not outside the page */
-.category-belt-arrow {
-    flex: 0 0 auto;
-}
-
-/* Mobile */
-@media (max-width: 900px) {
-    .navrow-inner-v7 {
-        width: calc(100% - 24px);
-        gap: 10px;
-        overflow: hidden;
-    }
-
-    .primary-nav-v7 {
-        gap: 10px;
-    }
-
-    .category-belt-track {
-        gap: 16px;
-    }
-}
