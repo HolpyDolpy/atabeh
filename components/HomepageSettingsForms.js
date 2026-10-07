@@ -17,6 +17,7 @@ async function saveForm(form){
 export default function HomepageSettingsForms({settings}){
   const [heroBusy,setHeroBusy]=useState(false), [heroError,setHeroError]=useState(''), [heroSuccess,setHeroSuccess]=useState('');
   const [promoBusy,setPromoBusy]=useState(false), [promoError,setPromoError]=useState(''), [promoSuccess,setPromoSuccess]=useState('');
+  const [socialBusy,setSocialBusy]=useState(false), [socialError,setSocialError]=useState(''), [socialSuccess,setSocialSuccess]=useState('');
 
   async function submitHero(e){
     e.preventDefault(); if(heroBusy) return;
@@ -27,6 +28,18 @@ export default function HomepageSettingsForms({settings}){
     if(!poster){setHeroError('أضف صورة غلاف للفيديو حتى لا تظهر مساحة فارغة قبل التشغيل.');setHeroSuccess('');return}
     setHeroBusy(true);setHeroError('');setHeroSuccess('');
     try{await saveForm(f);setHeroSuccess('تم حفظ فيديو الواجهة وصورته بنجاح.')}catch(err){setHeroError(err?.message||'تعذر حفظ فيديو الواجهة.')}finally{setHeroBusy(false)}
+  }
+
+
+  async function submitSocial(e){
+    e.preventDefault(); if(socialBusy) return;
+    const f=e.currentTarget, fd=new FormData(f);
+    for(const key of ['socialInstagram','socialTikTok','socialFacebook']){
+      const value=String(fd.get(key)||'').trim();
+      if(value && !value.startsWith('https://')){setSocialError('روابط التواصل يجب أن تبدأ بـ https://');setSocialSuccess('');return}
+    }
+    setSocialBusy(true);setSocialError('');setSocialSuccess('');
+    try{await saveForm(f);setSocialSuccess('تم حفظ روابط التواصل الاجتماعي.')}catch(err){setSocialError(err?.message||'تعذر حفظ روابط التواصل.')}finally{setSocialBusy(false)}
   }
 
   async function submitPromo(e){
@@ -58,6 +71,18 @@ export default function HomepageSettingsForms({settings}){
         <div className="admin-home-grid">{[1,2].map(i=><div className="admin-home-panel" key={i}><h3>القسم {i===1?'الأول':'الثاني'}</h3><AdminImagePicker name={`promoImage${i}`} label="الصورة" defaultValue={settings[`promoImage${i}`]}/><div className="field"><label>العنوان</label><input name={`promoTitle${i}`} defaultValue={settings[`promoTitle${i}`]}/></div><div className="field"><label>الوصف</label><textarea name={`promoText${i}`} rows="3" defaultValue={settings[`promoText${i}`]}/></div><div className="field"><label>الرابط</label><input name={`promoLink${i}`} defaultValue={settings[`promoLink${i}`]} placeholder="/shop"/></div></div>)}</div>
         <ErrorBox message={promoError}/><SuccessBox message={promoSuccess}/>
         <button className="btn btn-primary" type="submit" disabled={promoBusy}>{promoBusy?'جاري الحفظ...':'حفظ أقسام الصفحة الرئيسية'}</button>
+      </form>
+    </div>
+
+    <div className="admin-card-v6"><h2>روابط التواصل الاجتماعي</h2><p className="small">أضف فقط الحسابات التي تريد إظهارها. إذا تركت خانة فارغة فلن يظهر زرها للزوار.</p>
+      <form onSubmit={submitSocial} noValidate data-no-global-loading="true"><input type="hidden" name="section" value="social"/>
+        <div className="admin-form-grid social-admin-grid">
+          <div className="field"><label>Instagram</label><input type="url" name="socialInstagram" defaultValue={settings.socialInstagram||''} placeholder="https://instagram.com/your-account" inputMode="url"/></div>
+          <div className="field"><label>TikTok</label><input type="url" name="socialTikTok" defaultValue={settings.socialTikTok||''} placeholder="https://tiktok.com/@your-account" inputMode="url"/></div>
+          <div className="field"><label>Facebook</label><input type="url" name="socialFacebook" defaultValue={settings.socialFacebook||''} placeholder="https://facebook.com/your-page" inputMode="url"/></div>
+        </div>
+        <ErrorBox message={socialError}/><SuccessBox message={socialSuccess}/>
+        <button className="btn btn-primary" type="submit" disabled={socialBusy}>{socialBusy?'جاري الحفظ...':'حفظ روابط التواصل'}</button>
       </form>
     </div>
   </>;

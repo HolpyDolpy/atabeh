@@ -113,3 +113,44 @@ body,button,input,select,textarea{font-weight:600}
 @media(max-width:900px){.hero-content-v27{width:calc(100% - 48px)}.hero-full-v27{min-height:600px}.hero-copy-v27{max-width:500px}}
 @media(max-width:620px){.hero-full-v27{min-height:560px;align-items:flex-end}.hero-full-video-v27{object-position:60% center}.hero-full-v27:before{background:linear-gradient(0deg,rgba(25,14,17,.93),rgba(25,14,17,.48) 60%,rgba(25,14,17,.12))}.hero-content-v27{width:calc(100% - 32px);padding:60px 0 42px}.hero-copy-v27 h1{font-size:29px;margin:16px 0 11px}.hero-copy-v27 p{font-size:12px;margin-bottom:19px}.hero-copy-v27 .hero-index-v24{margin-top:30px}.carousel-track.category-showcase-v7,.carousel-track.products-v5,.carousel-track.home-promo-grid{gap:12px}.carousel-rail--categories .carousel-track>.category-tile-v7{width:68vw;height:270px}.carousel-rail--products .carousel-track>.product-card-v5{width:73vw}.carousel-rail--promos .carousel-track>.home-promo-card{width:86vw}.carousel-progress{max-width:none}.carousel-buttons button{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.hero-full-video-v27{display:none}.carousel-track{scroll-behavior:auto}.carousel-progress i,.carousel-buttons button{transition:none!important}}
+
+/* V26.1 — text-only mega menu, dynamic category belt, social links */
+.mega-panel-v7--text-only{grid-template-columns:repeat(3,minmax(0,1fr));max-width:980px}
+.mega-panel-v7--text-only>div{min-width:0}
+.mega-panel-v7--text-only a{position:relative;background:transparent!important;border-radius:0!important;padding:8px 0!important;margin:0!important;width:max-content;max-width:100%}
+.mega-panel-v7--text-only a:after,.category-belt-rail a:after{content:"";position:absolute;right:0;left:auto;bottom:3px;width:0;height:1px;background:currentColor;opacity:.65;transition:width .24s ease}
+@media(hover:hover){.mega-panel-v7--text-only a:hover:after,.category-belt-rail a:hover:after{width:100%}.mega-panel-v7--text-only a:hover{transform:translateX(-3px);color:var(--red)}}
+
+.primary-nav-v7{min-width:0;display:flex;align-items:center;gap:2px;width:100%}
+.category-belt{position:relative;display:flex;align-items:center;min-width:0;flex:1;margin-inline:4px}
+.category-belt-rail{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain;scroll-behavior:smooth;padding-inline:2px;direction:ltr}
+.category-belt-rail::-webkit-scrollbar{display:none}
+.category-belt-rail a{position:relative;display:inline-flex!important;align-items:center;flex:0 0 auto;white-space:nowrap;padding:10px 12px!important;border-radius:0!important;background:transparent!important;direction:rtl}
+.category-belt-arrow{position:relative;z-index:2;flex:0 0 30px;width:30px;height:30px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.08);color:inherit;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+.category-belt-arrow:hover{background:rgba(255,255,255,.18)}
+.category-belt-arrow--next svg{transform:rotate(180deg)}
+
+.footer-socials{display:flex;align-items:center;gap:9px;margin-top:18px;direction:ltr}
+.footer-socials a{width:40px;height:40px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:grid!important;place-items:center;color:inherit;text-decoration:none!important;transition:transform .22s ease,background-color .22s ease,border-color .22s ease}
+.footer-socials a:hover{transform:translateY(-3px);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.38)}
+.social-admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Keep floating WhatsApp on the visual right side, including RTL layouts. */
+.whatsapp-fab{left:auto!important;right:20px!important}
+
+@media(max-width:900px){
+  .mega-panel-v7--text-only{grid-template-columns:1fr 1fr}
+  .primary-nav-v7{overflow:visible}
+  .category-belt{display:flex}
+  .category-belt-arrow{flex-basis:28px;width:28px;height:28px}
+  .social-admin-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){.mega-panel-v7--text-only{grid-template-columns:1fr}.whatsapp-fab{right:14px!important;left:auto!important}}
+@media(prefers-reduced-motion:reduce){.mega-panel-v7--text-only a:after,.category-belt-rail a:after,.footer-socials a{transition:none!important}}
+
+/* Product gallery containment — portrait rug photos must not stretch into the next section. */
+.product-main-image-v5{position:relative;aspect-ratio:1/1;width:100%;height:auto;max-height:720px;overflow:hidden!important;background:#f7f2ea}
+.product-main-image-v5>img,.product-main-image-v5 img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center;display:block}
+.product-gallery-v5{align-self:start;min-width:0}
+.gallery-thumbs-v5 button{overflow:hidden}.gallery-thumbs-v5 img{width:100%!important;height:100%!important;object-fit:cover!important}
+@media(max-width:900px){.product-main-image-v5{position:relative!important;top:auto!important;aspect-ratio:1/1;max-height:none}}

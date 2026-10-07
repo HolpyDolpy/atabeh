@@ -1,9 +1,23 @@
 import Link from 'next/link';
-export default function Footer(){return <>
-  <footer className="footer"><div className="container footer-grid">
-    <div className="footer-brand"><img src="/logo.png" alt="Atabeh Royal Carpet"/><p>سجاد أصيل لمنازل أجمل. سجاد، موكيت، قطع يدوية وحلول أرضيات.</p></div>
-    <div><h3>التسوق</h3><p><Link href="/shop">كل المنتجات</Link></p><p><Link href="/shop?filter=new">وصل حديثاً</Link></p><p><Link href="/shop?filter=best">الأكثر مبيعاً</Link></p><p><Link href="/sale">العروض</Link></p></div>
-    <div><h3>الأقسام</h3><p><Link href="/shop">كل الأنواع</Link></p><p><Link href="/shop?filter=best">الأكثر طلباً</Link></p><p><Link href="/shop?filter=new">جديد المتجر</Link></p><p><Link href="/contact">اطلب مساعدة</Link></p></div>
-    <div><h3>خدمة العملاء</h3><p><Link href="/contact">تواصل معنا</Link></p><p><Link href="/account">طلباتي</Link></p><p><Link href="/returns">التبديل والإرجاع</Link></p><p><Link href="/shipping">الشحن والتوصيل</Link></p><p><Link href="/privacy">سياسة الخصوصية</Link></p></div>
-  </div><div className="container footer-bottom"><span>© 2026 Atabeh Royal Carpet</span><span>جميع الحقوق محفوظة</span></div><div className="container footer-credit">Everest Solutions</div></footer>
-  </>}
+import { Icon } from './Icons';
+import { getHomeSettings } from '../lib/siteSettings';
+
+export default async function Footer(){
+  const settings=await getHomeSettings();
+  const socials=[
+    {key:'socialInstagram',label:'Instagram',icon:'instagram'},
+    {key:'socialTikTok',label:'TikTok',icon:'tiktok'},
+    {key:'socialFacebook',label:'Facebook',icon:'facebook'}
+  ].filter(x=>settings[x.key]);
+
+  return <>
+    <footer className="footer"><div className="container footer-grid">
+      <div className="footer-brand"><img src="/logo.png" alt="Atabeh Royal Carpet"/><p>سجاد أصيل لمنازل أجمل. سجاد، موكيت، قطع يدوية وحلول أرضيات.</p>
+        {socials.length?<div className="footer-socials" aria-label="تابعنا على مواقع التواصل">{socials.map(s=><a key={s.key} href={settings[s.key]} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}><Icon name={s.icon} size={20}/></a>)}</div>:null}
+      </div>
+      <div><h3>التسوق</h3><p><Link href="/shop">كل المنتجات</Link></p><p><Link href="/shop?filter=new">وصل حديثاً</Link></p><p><Link href="/shop?filter=best">الأكثر مبيعاً</Link></p><p><Link href="/sale">العروض</Link></p></div>
+      <div><h3>الأقسام</h3><p><Link href="/shop">كل الأنواع</Link></p><p><Link href="/shop?filter=best">الأكثر طلباً</Link></p><p><Link href="/shop?filter=new">جديد المتجر</Link></p><p><Link href="/contact">اطلب مساعدة</Link></p></div>
+      <div><h3>خدمة العملاء</h3><p><Link href="/contact">تواصل معنا</Link></p><p><Link href="/account">طلباتي</Link></p><p><Link href="/returns">التبديل والإرجاع</Link></p><p><Link href="/shipping">الشحن والتوصيل</Link></p><p><Link href="/privacy">سياسة الخصوصية</Link></p></div>
+    </div><div className="container footer-bottom"><span>© 2026 Atabeh Royal Carpet</span><span>جميع الحقوق محفوظة</span></div><div className="container footer-credit">Everest Solutions</div></footer>
+  </>;
+}
