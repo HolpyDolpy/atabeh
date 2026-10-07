@@ -154,3 +154,48 @@ body,button,input,select,textarea{font-weight:600}
 .product-gallery-v5{align-self:start;min-width:0}
 .gallery-thumbs-v5 button{overflow:hidden}.gallery-thumbs-v5 img{width:100%!important;height:100%!important;object-fit:cover!important}
 @media(max-width:900px){.product-main-image-v5{position:relative!important;top:auto!important;aspect-ratio:1/1;max-height:none}}
+/* Even spacing for top category/nav belt */
+.navrow-v7 .container,
+.navrow-v7 .navrow-inner,
+.primary-nav-v7 {
+    width: 100%;
+}
+
+.primary-nav-v7 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.primary-nav-v7 > a,
+.primary-nav-v7 > .mega-v7,
+.primary-nav-v7 > .category-belt-item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Dynamic category belt should also breathe evenly */
+.category-belt-track {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    min-width: 0;
+}
+
+.category-belt-track > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .primary-nav-v7 {
+        justify-content: flex-start;
+        gap: 18px;
+    }
+
+    .category-belt-track {
+        gap: 20px;
+    }
+}
