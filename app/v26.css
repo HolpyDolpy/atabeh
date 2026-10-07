@@ -42,6 +42,7 @@
 .quick-view-v5{border-radius:999px}
 .product-card-v5 .product-body-v5{padding-inline:4px}
 .filters-v5,.mega-panel-v7,.mega-feature-v7,.product-main-image-v5,.price-breakdown,.compact-option,.qty-stepper-v5,.empty-state{border-radius:16px}
+.product-main-image-v5{top:auto}
 .field input,.field select,.field textarea,.sort-form-v5 select,.size-select-v5 select,.filter-search-wrap{border-radius:12px}
 .pattern-swatch,.active-filter-chips-v5 span,.sale-badge,.low-stock-badge{border-radius:10px}
 .mega-panel-v7 a{display:block;padding:8px 12px;margin-inline:-12px}
