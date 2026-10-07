@@ -155,3 +155,22 @@ body,button,input,select,textarea{font-weight:600}
 .product-gallery-v5{align-self:start;min-width:0}
 .gallery-thumbs-v5 button{overflow:hidden}.gallery-thumbs-v5 img{width:100%!important;height:100%!important;object-fit:cover!important}
 @media(max-width:900px){.product-main-image-v5{position:relative!important;top:auto!important;aspect-ratio:1/1;max-height:none}}
+
+/* V26.3 — let ONLY the dynamic type belt use the space toward Help.
+   Keep a deliberate breathing gap beside Deals / العروض. */
+@media (min-width:621px){
+  .primary-nav-v7{min-width:0}
+
+  .category-belt{
+    flex:1 1 auto;
+    max-width:none;
+    min-width:180px;
+    margin-inline-start:24px; /* RTL: space on the right, beside العروض */
+    margin-inline-end:0;      /* allow the belt to extend toward نساعدك تختار */
+  }
+
+  .nav-help{
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+}
