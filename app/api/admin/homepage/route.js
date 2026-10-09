@@ -8,6 +8,7 @@ function cleanText(v,max=500){ return String(v||'').trim().slice(0,max); }
 function cleanLink(v){ const x=cleanText(v,600); if(!x) throw new Error('EMPTY_LINK'); if(!x.startsWith('/')&&!x.startsWith('https://')) throw new Error('BAD_LINK'); return x; }
 function cleanVideo(v){ const x=cleanText(v,1500); if(!x) throw new Error('EMPTY_VIDEO'); if(!x.startsWith('/')&&!x.startsWith('https://')) throw new Error('BAD_VIDEO'); return x; }
 function cleanImageRequired(v){ const x=cleanImageValue(v); if(!x) throw new Error('EMPTY_IMAGE'); return x; }
+function cleanSocial(v){ const x=cleanText(v,700); if(!x) return ''; if(!x.startsWith('https://')) throw new Error('BAD_SOCIAL'); return x; }
 async function save(key,value){ await prisma.siteSetting.upsert({where:{key},update:{value},create:{key,value}}); }
 
 export async function POST(request){
@@ -26,6 +27,9 @@ export async function POST(request){
         data[`promoText${i}`]=cleanText(f.get(`promoText${i}`),400); data[`promoLink${i}`]=cleanLink(f.get(`promoLink${i}`));
       }
       await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
+    }else if(section==='social'){
+      const data={socialInstagram:cleanSocial(f.get('socialInstagram')),socialTikTok:cleanSocial(f.get('socialTikTok')),socialFacebook:cleanSocial(f.get('socialFacebook'))};
+      await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
     }else return NextResponse.json({error:'اختر قسماً صحيحاً للحفظ.'},{status:400});
     return NextResponse.json({ok:true});
   }catch(err){
@@ -36,6 +40,7 @@ export async function POST(request){
     if(m==='EMPTY_LINK') return NextResponse.json({error:'رابط القسم مطلوب.'},{status:400});
     if(m==='BAD_LINK') return NextResponse.json({error:'الرابط غير صالح. استخدم رابطاً يبدأ بـ / أو https://.'},{status:400});
     if(m==='BAD_VIDEO') return NextResponse.json({error:'رابط الفيديو غير صالح.'},{status:400});
+    if(m==='BAD_SOCIAL') return NextResponse.json({error:'رابط التواصل غير صالح. استخدم رابطاً كاملاً يبدأ بـ https://.'},{status:400});
     return NextResponse.json({error:'تعذر حفظ الإعدادات. تحقق من الحقول وحاول مرة أخرى.'},{status:400});
   }
 }

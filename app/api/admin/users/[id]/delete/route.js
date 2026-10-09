@@ -1,22 +1,2 @@
-import { NextResponse } from 'next/server';
-import { requireAdmin } from '../../../../../../lib/auth';
-import { prisma } from '../../../../../../lib/db';
-import { sameOriginOrThrow } from '../../../../../../lib/security';
-
-export async function POST(request,{params}){
-  try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
-  if(!await requireAdmin())return NextResponse.json({error:'انتهت جلسة الإدارة. سجّل الدخول مجدداً.'},{status:401});
-  const {id}=await params;
-  try{
-    const user=await prisma.user.findUnique({where:{id},select:{role:true}});
-    if(!user)return NextResponse.json({error:'الحساب محذوف بالفعل. حدّث الصفحة.'},{status:404});
-    if(user.role==='ADMIN'&&await prisma.user.count({where:{role:'ADMIN'}})<=1)
-      return NextResponse.json({error:'أضف مديراً آخر قبل حذف حساب المدير الأخير.'},{status:409});
-    await prisma.user.delete({where:{id}});
-    return NextResponse.json({ok:true});
-  }catch(error){
-    if(error.code==='P2025')return NextResponse.json({error:'الحساب محذوف بالفعل. حدّث الصفحة.'},{status:404});
-    console.error('User deletion failed',error);
-    return NextResponse.json({error:'تعذر حذف الحساب. حاول مجدداً.'},{status:500});
-  }
-}
+import { NextResponse } from 'next/server';import {requireAdmin} from '../../../../../../lib/auth';import {prisma} from '../../../../../../lib/db';import {sameOriginOrThrow} from '../../../../../../lib/security';
+export async function POST(request,{params}){try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'Forbidden'},{status:403})}const admin=await requireAdmin();if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401});const {id}=await params;if(id===admin.id)return NextResponse.json({error:'You cannot delete your current admin account.'},{status:409});try{const u=await prisma.user.findUnique({where:{id}});if(u?.role==='ADMIN'){const admins=await prisma.user.count({where:{role:'ADMIN'}});if(admins<=1)return NextResponse.json({error:'At least one admin must remain.'},{status:409})}await prisma.user.delete({where:{id}});return NextResponse.redirect(new URL('/admin/users',request.url),303)}catch{return NextResponse.json({error:'Could not delete user; account may be linked to protected records.'},{status:400})}}

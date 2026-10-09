@@ -1,21 +1,2 @@
-import { NextResponse } from 'next/server';
-import { requireAdmin } from '../../../../../../lib/auth';
-import { prisma } from '../../../../../../lib/db';
-import { sameOriginOrThrow } from '../../../../../../lib/security';
-
-export async function POST(request,{params}){
-  try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
-  if(!await requireAdmin())return NextResponse.json({error:'انتهت جلسة الإدارة. سجّل الدخول مجدداً.'},{status:401});
-  const {id}=await params;
-  try{
-    await prisma.$transaction(async tx=>{
-      await tx.product.deleteMany({where:{categoryId:id}});
-      await tx.category.delete({where:{id}});
-    },{timeout:30000});
-    return NextResponse.json({ok:true});
-  }catch(error){
-    if(error.code==='P2025')return NextResponse.json({error:'القسم محذوف بالفعل. حدّث الصفحة.'},{status:404});
-    console.error('Category deletion failed',error);
-    return NextResponse.json({error:'تعذر حذف القسم. حاول مجدداً.'},{status:500});
-  }
-}
+import { NextResponse } from 'next/server';import {requireAdmin} from '../../../../../../lib/auth';import {prisma} from '../../../../../../lib/db';import {sameOriginOrThrow} from '../../../../../../lib/security';
+export async function POST(request,{params}){try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}if(!await requireAdmin())return NextResponse.json({error:'غير مصرح.'},{status:401});const {id}=await params;try{const n=await prisma.product.count({where:{categoryId:id}});if(n>0)return NextResponse.json({error:'لا يمكن حذف هذا النوع لأنه مستخدم في منتجات أو سجلات طلبات. ألغِ خيار «ظاهر في المتجر» لإخفائه بأمان بدلاً من حذفه.'},{status:409});await prisma.category.delete({where:{id}});return request.headers.get('x-requested-with')==='fetch'?NextResponse.json({ok:true}):NextResponse.redirect(new URL('/admin/categories',request.url),303)}catch{return NextResponse.json({error:'تعذر حذف النوع. يمكنك إخفاؤه بدلاً من الحذف.'},{status:400})}}
