@@ -80,7 +80,7 @@ model Product {
   slug        String      @unique
   description String      @db.Text
   categoryId  String
-  category    Category    @relation(fields: [categoryId], references: [id])
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   basePrice   Decimal     @db.Decimal(10,2)
   compareAt   Decimal?    @db.Decimal(10,2)
   image       String
@@ -146,8 +146,8 @@ model OrderItem {
   id        String  @id @default(cuid())
   orderId   String
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String
-  product   Product @relation(fields: [productId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   variantId String?
   sku       String
   name      String

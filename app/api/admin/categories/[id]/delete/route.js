@@ -1,2 +1,18 @@
-import { NextResponse } from 'next/server';import {requireAdmin} from '../../../../../../lib/auth';import {prisma} from '../../../../../../lib/db';import {sameOriginOrThrow} from '../../../../../../lib/security';
-export async function POST(request,{params}){try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}if(!await requireAdmin())return NextResponse.json({error:'غير مصرح.'},{status:401});const {id}=await params;try{const n=await prisma.product.count({where:{categoryId:id}});if(n>0)return NextResponse.json({error:'لا يمكن حذف هذا النوع لأنه مستخدم في منتجات أو سجلات طلبات. ألغِ خيار «ظاهر في المتجر» لإخفائه بأمان بدلاً من حذفه.'},{status:409});await prisma.category.delete({where:{id}});return request.headers.get('x-requested-with')==='fetch'?NextResponse.json({ok:true}):NextResponse.redirect(new URL('/admin/categories',request.url),303)}catch{return NextResponse.json({error:'تعذر حذف النوع. يمكنك إخفاؤه بدلاً من الحذف.'},{status:400})}}
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '../../../../../../lib/auth';
+import { prisma } from '../../../../../../lib/db';
+import { sameOriginOrThrow } from '../../../../../../lib/security';
+
+export async function POST(request,{params}){
+  try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
+  if(!await requireAdmin())return NextResponse.json({error:'غير مصرح.'},{status:401});
+  const {id}=await params;
+  try{
+    await prisma.category.delete({where:{id}});
+    if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true,redirect:'/admin/categories'});
+    return NextResponse.redirect(new URL('/admin/categories',request.url),303);
+  }catch(err){
+    console.error('category delete failed',err);
+    return NextResponse.json({error:'تعذر حذف النوع الآن. حدّث قاعدة البيانات ثم حاول مرة أخرى.'},{status:400});
+  }
+}

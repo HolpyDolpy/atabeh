@@ -1,2 +1,21 @@
-import { NextResponse } from 'next/server';import {requireAdmin} from '../../../../../../lib/auth';import {prisma} from '../../../../../../lib/db';import {sameOriginOrThrow} from '../../../../../../lib/security';
-export async function POST(request,{params}){try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'Forbidden'},{status:403})}const admin=await requireAdmin();if(!admin)return NextResponse.json({error:'Unauthorized'},{status:401});const {id}=await params;if(id===admin.id)return NextResponse.json({error:'You cannot delete your current admin account.'},{status:409});try{const u=await prisma.user.findUnique({where:{id}});if(u?.role==='ADMIN'){const admins=await prisma.user.count({where:{role:'ADMIN'}});if(admins<=1)return NextResponse.json({error:'At least one admin must remain.'},{status:409})}await prisma.user.delete({where:{id}});return NextResponse.redirect(new URL('/admin/users',request.url),303)}catch{return NextResponse.json({error:'Could not delete user; account may be linked to protected records.'},{status:400})}}
+import { NextResponse } from 'next/server';
+import { requireAdmin } from '../../../../../../lib/auth';
+import { prisma } from '../../../../../../lib/db';
+import { sameOriginOrThrow } from '../../../../../../lib/security';
+
+export async function POST(request,{params}){
+  try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
+  const admin=await requireAdmin();
+  if(!admin)return NextResponse.json({error:'غير مصرح.'},{status:401});
+  const {id}=await params;
+  try{
+    await prisma.user.delete({where:{id}});
+    const deletingSelf=id===admin.id;
+    const redirect=deletingSelf?'/login':'/admin/users';
+    if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true,redirect,deletingSelf});
+    return NextResponse.redirect(new URL(redirect,request.url),303);
+  }catch(err){
+    console.error('user delete failed',err);
+    return NextResponse.json({error:'تعذر حذف الحساب الآن. حاول مرة أخرى.'},{status:400});
+  }
+}

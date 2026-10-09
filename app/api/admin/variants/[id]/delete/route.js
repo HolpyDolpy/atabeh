@@ -2,14 +2,20 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../../../lib/auth';
 import { prisma } from '../../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../../lib/security';
+
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
   if(!await requireAdmin())return NextResponse.json({error:'غير مصرح.'},{status:401});
-  const {id}=await params;const f=await request.formData();const productId=String(f.get('productId')||'');
+  const {id}=await params;
   try{
-    const used=await prisma.orderItem.count({where:{variantId:id}});
-    if(used>0)return NextResponse.json({error:'هذا المقاس موجود داخل طلب سابق، لذلك لا يمكن حذفه. عطّل «نشط» لإخفائه من المتجر مع الحفاظ على الطلبات القديمة.'},{status:409});
+    const variant=await prisma.variant.findUnique({where:{id},select:{productId:true}});
+    if(!variant)return NextResponse.json({error:'هذا المقاس غير موجود أو تم حذفه مسبقاً.'},{status:404});
     await prisma.variant.delete({where:{id}});
-    return NextResponse.redirect(new URL(`/admin/products/${productId}`,request.url),303)
-  }catch{return NextResponse.json({error:'تعذر حذف المقاس. جرّب إخفاءه بإلغاء «نشط» بدلاً من الحذف.'},{status:400})}
+    const redirect=`/admin/products/${variant.productId}`;
+    if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true,redirect});
+    return NextResponse.redirect(new URL(redirect,request.url),303);
+  }catch(err){
+    console.error('variant delete failed',err);
+    return NextResponse.json({error:'تعذر حذف المقاس الآن. حاول مرة أخرى.'},{status:400});
+  }
 }

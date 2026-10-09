@@ -174,3 +174,13 @@ body,button,input,select,textarea{font-weight:600}
     white-space:nowrap;
   }
 }
+
+/* V26.4 — clean destructive-action confirmation */
+.admin-confirm-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:rgba(24,14,16,.58);backdrop-filter:blur(5px)}
+.admin-confirm-dialog{width:min(440px,100%);background:#fffaf4;border:1px solid #eadbce;border-radius:20px;padding:26px;box-shadow:0 28px 80px rgba(31,18,20,.3);text-align:right}
+.admin-confirm-icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#f8e5e6;color:#8b2435;font-size:25px;font-weight:900;margin-bottom:14px}
+.admin-confirm-dialog h3{margin:0 0 10px;font-size:22px;color:#43252d}.admin-confirm-dialog p{margin:0;color:#695b56;line-height:1.8;font-size:14px}
+.admin-confirm-item{margin-top:14px;padding:11px 13px;border-radius:12px;background:#f4ece4;border:1px solid #eadfd5;font-weight:800;overflow-wrap:anywhere}
+.admin-confirm-warning{margin-top:12px;color:#8b2435;font-size:12px;font-weight:800}.admin-confirm-error{margin-top:14px}
+.admin-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}.admin-inline-form{display:flex;align-items:center;gap:8px}
+@media(max-width:560px){.admin-confirm-dialog{padding:22px 18px;border-radius:16px}.admin-confirm-actions{display:grid;grid-template-columns:1fr 1fr}.admin-confirm-actions .btn{width:100%;padding-inline:10px}}

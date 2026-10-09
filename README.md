@@ -276,3 +276,7 @@ The product admin now follows a simple parent/child carpet workflow:
 - Texture/detail bubble is active by default on product pages and can be turned off by the shopper.
 - The detail bubble follows the selected color + pattern close-up image and stays active when the shopper switches carpet variations.
 - Product pages now show up to eight related products, preferring the same category and filling with other active products so the shopper always has a next step.
+
+## V26.4 deletion behavior
+
+Admin delete buttons now use a confirmation dialog and friendly Arabic error handling. Product/order history is preserved when deleting catalog products by making `OrderItem.productId` nullable and using `onDelete: SetNull`; category deletion cascades through current catalog products. After deploying this version, apply the Prisma schema to the target database with `npx.cmd prisma db push` while `DATABASE_URL` points to that database.
