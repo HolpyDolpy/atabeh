@@ -3,6 +3,7 @@ import './redesign.css';
 import './v24.css';
 import './v25.css';
 import './v26.css';
+import './home-showcase.css';
 import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
