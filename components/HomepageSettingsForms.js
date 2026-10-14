@@ -17,6 +17,7 @@ async function saveForm(form){
 export default function HomepageSettingsForms({settings}){
   const [heroBusy,setHeroBusy]=useState(false), [heroError,setHeroError]=useState(''), [heroSuccess,setHeroSuccess]=useState('');
   const [promoBusy,setPromoBusy]=useState(false), [promoError,setPromoError]=useState(''), [promoSuccess,setPromoSuccess]=useState('');
+  const [showcaseCards,setShowcaseCards]=useState(()=>{try{const parsed=JSON.parse(settings.showcaseCards||'[]');return Array.isArray(parsed)?parsed:[]}catch{return []}}),[showcaseBusy,setShowcaseBusy]=useState(false),[showcaseError,setShowcaseError]=useState(''),[showcaseSuccess,setShowcaseSuccess]=useState('');
   const [socialBusy,setSocialBusy]=useState(false), [socialError,setSocialError]=useState(''), [socialSuccess,setSocialSuccess]=useState('');
 
   async function submitHero(e){
@@ -42,6 +43,20 @@ export default function HomepageSettingsForms({settings}){
     try{await saveForm(f);setSocialSuccess('تم حفظ روابط التواصل الاجتماعي.')}catch(err){setSocialError(err?.message||'تعذر حفظ روابط التواصل.')}finally{setSocialBusy(false)}
   }
 
+  function updateShowcase(index,key,value){setShowcaseCards(old=>old.map((card,i)=>i===index?{...card,[key]:value}:card));}
+  async function submitShowcase(e){
+    e.preventDefault();if(showcaseBusy)return;
+    const items=showcaseCards.map(card=>({title:String(card.title||'').trim(),description:String(card.description||'').trim(),image:String(card.image||'').trim(),link:String(card.link||'').trim(),size:card.size==='large'?'large':'small'}));
+    if(items.some(card=>!card.title||!card.image||!card.link)){setShowcaseError('لكل بطاقة عنوان وصورة ورابط. يمكنك حذف البطاقة غير المكتملة.');setShowcaseSuccess('');return}
+    setShowcaseBusy(true);setShowcaseError('');setShowcaseSuccess('');
+    try{
+      const fd=new FormData();fd.set('section','showcase');fd.set('showcaseCards',JSON.stringify(items));
+      const res=await fetch('/api/admin/homepage',{method:'POST',body:fd,headers:{'x-requested-with':'fetch'}});
+      const json=await res.json().catch(()=>({}));if(!res.ok)throw new Error(json.error||'تعذر الحفظ');
+      setShowcaseSuccess('تم حفظ شريط البطاقات بنجاح.');
+    }catch(err){setShowcaseError(err?.message||'تعذر حفظ الشريط.')}finally{setShowcaseBusy(false)}
+  }
+  
   async function submitPromo(e){
     e.preventDefault(); if(promoBusy) return;
     const f=e.currentTarget, fd=new FormData(f);
@@ -66,11 +81,19 @@ export default function HomepageSettingsForms({settings}){
         <button className="btn btn-primary" type="submit" disabled={heroBusy}>{heroBusy?'جاري الحفظ...':'حفظ الفيديو'}</button>
       </form>
     </div>
-    <div className="admin-card-v6"><h2>صور الصفحة الرئيسية</h2><p className="small">كل قسم يحتاج صورة وعنواناً ورابطاً. لن يتم حفظ قسم فارغ.</p>
-      <form onSubmit={submitPromo} noValidate data-no-global-loading="true"><input type="hidden" name="section" value="promo"/>
-        <div className="admin-home-grid">{[1,2].map(i=><div className="admin-home-panel" key={i}><h3>القسم {i===1?'الأول':'الثاني'}</h3><AdminImagePicker name={`promoImage${i}`} label="الصورة" defaultValue={settings[`promoImage${i}`]}/><div className="field"><label>العنوان</label><input name={`promoTitle${i}`} defaultValue={settings[`promoTitle${i}`]}/></div><div className="field"><label>الوصف</label><textarea name={`promoText${i}`} rows="3" defaultValue={settings[`promoText${i}`]}/></div><div className="field"><label>الرابط</label><input name={`promoLink${i}`} defaultValue={settings[`promoLink${i}`]} placeholder="/shop"/></div></div>)}</div>
-        <ErrorBox message={promoError}/><SuccessBox message={promoSuccess}/>
-        <button className="btn btn-primary" type="submit" disabled={promoBusy}>{promoBusy?'جاري الحفظ...':'حفظ أقسام الصفحة الرئيسية'}</button>
+    <div className="admin-card-v6"><h2>شريط المجموعات وأعمالنا</h2><p className="small">أضف عدد البطاقات الذي تريده حتى 24 بطاقة. اختر حجم كل صورة واسحب الشريط في الصفحة الرئيسية. الصور من أعمالكم الحقيقية، بدون أي تعديل تلقائي.</p>
+      <form onSubmit={submitShowcase} noValidate data-no-global-loading="true">
+        <div className="admin-home-grid">{showcaseCards.map((card,i)=><div className="admin-home-panel" key={i}>
+          <div className="showcase-admin-toolbar"><strong>بطاقة {i+1}</strong><button type="button" onClick={()=>setShowcaseCards(old=>old.filter((_,j)=>j!==i))}>حذف</button></div>
+          <div className="field"><label>رابط الصورة المستخدم</label><input value={card.image||''} onChange={e=>updateShowcase(i,'image',e.target.value)} placeholder="/images/your-photo.jpg" required/></div>
+          <div className="field"><label>العنوان</label><input value={card.title||''} onChange={e=>updateShowcase(i,'title',e.target.value)} required/></div>
+          <div className="field"><label>الوصف</label><textarea rows="2" value={card.description||''} onChange={e=>updateShowcase(i,'description',e.target.value)}/></div>
+          <div className="field"><label>الرابط</label><input value={card.link||''} onChange={e=>updateShowcase(i,'link',e.target.value)} placeholder="/shop" required/></div>
+          <div className="field"><label>حجم البطاقة</label><select value={card.size||'small'} onChange={e=>updateShowcase(i,'size',e.target.value)}><option value="small">صغيرة</option><option value="large">كبيرة</option></select></div>
+        </div>)}</div>
+        <div className="showcase-admin-actions"><button type="button" className="btn btn-outline" disabled={showcaseCards.length>=24} onClick={()=>setShowcaseCards(old=>[...old,{title:'',description:'',image:'',link:'/shop',size:'small'}])}>+ إضافة بطاقة</button>
+        <button className="btn btn-primary" type="submit" disabled={showcaseBusy}>{showcaseBusy?'جاري الحفظ...':'حفظ شريط الأعمال'}</button></div>
+        <ErrorBox message={showcaseError}/><SuccessBox message={showcaseSuccess}/>
       </form>
     </div>
 
