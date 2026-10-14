@@ -29,7 +29,7 @@ export async function POST(request){
       await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
     }else if(section==='showcase'){
       const raw=String(f.get('showcaseCards')||'[]');
-      if(raw.length>40000) throw new Error('BAD_SHOWCASE');
+      if(raw.length>24*2_000_000+50000) throw new Error('BAD_SHOWCASE');
       let cards;try{cards=JSON.parse(raw)}catch{throw new Error('BAD_SHOWCASE')}
       if(!Array.isArray(cards)||cards.length>24) throw new Error('BAD_SHOWCASE');
       const validated=cards.map(card=>{
