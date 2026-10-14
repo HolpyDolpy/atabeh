@@ -8,68 +8,69 @@ function ErrorBox({message}){return message?<div className="form-error" role="al
 function SuccessBox({message}){return message?<div className="notice success-notice" role="status">{message}</div>:null}
 
 async function saveForm(form){
-  const r=await fetch('/api/admin/homepage',{method:'POST',body:new FormData(form),headers:{'x-requested-with':'fetch'}});
-  const data=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(data.error||'تعذر الحفظ. تحقق من الحقول وحاول مرة أخرى.');
+  const response=await fetch('/api/admin/homepage',{method:'POST',body:new FormData(form),headers:{'x-requested-with':'fetch'}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error||'تعذر الحفظ. تحقق من الحقول وحاول مرة أخرى.');
   return data;
 }
 
 export default function HomepageSettingsForms({settings}){
-  const [heroBusy,setHeroBusy]=useState(false), [heroError,setHeroError]=useState(''), [heroSuccess,setHeroSuccess]=useState('');
-  const [promoBusy,setPromoBusy]=useState(false), [promoError,setPromoError]=useState(''), [promoSuccess,setPromoSuccess]=useState('');
-  const [showcaseCards,setShowcaseCards]=useState(()=>{try{const parsed=JSON.parse(settings.showcaseCards||'[]');return Array.isArray(parsed)?parsed:[]}catch{return []}}),[showcaseBusy,setShowcaseBusy]=useState(false),[showcaseError,setShowcaseError]=useState(''),[showcaseSuccess,setShowcaseSuccess]=useState('');
-  const [socialBusy,setSocialBusy]=useState(false), [socialError,setSocialError]=useState(''), [socialSuccess,setSocialSuccess]=useState('');
+  const [heroBusy,setHeroBusy]=useState(false),[heroError,setHeroError]=useState(''),[heroSuccess,setHeroSuccess]=useState('');
+  const [showcaseBusy,setShowcaseBusy]=useState(false),[showcaseError,setShowcaseError]=useState(''),[showcaseSuccess,setShowcaseSuccess]=useState('');
+  const [showcaseTitle,setShowcaseTitle]=useState(settings.showcaseTitle||'من أعمالنا');
+  const [showcaseCards,setShowcaseCards]=useState(()=>{
+    try{
+      const parsed=JSON.parse(settings.showcaseCards||'[]');
+      return Array.isArray(parsed)?parsed.slice(0,24).map((card,index)=>({id:`saved-${index}`,...card,size:card?.size==='large'?'large':'small'})):[];
+    }catch{return []}
+  });
+  const [socialBusy,setSocialBusy]=useState(false),[socialError,setSocialError]=useState(''),[socialSuccess,setSocialSuccess]=useState('');
 
-  async function submitHero(e){
-    e.preventDefault(); if(heroBusy) return;
-    const f=e.currentTarget, fd=new FormData(f);
-    const video=String(fd.get('heroVideo')||'').trim();
-    const poster=String(fd.get('heroPoster')||'').trim();
-    if(!video){setHeroError('أضف فيديو للواجهة الرئيسية أولاً.');setHeroSuccess('');return}
-    if(!poster){setHeroError('أضف صورة غلاف للفيديو حتى لا تظهر مساحة فارغة قبل التشغيل.');setHeroSuccess('');return}
+  async function submitHero(event){
+    event.preventDefault();if(heroBusy)return;
+    const form=event.currentTarget,data=new FormData(form);
+    if(!String(data.get('heroVideo')||'').trim()){setHeroError('أضف فيديو للواجهة الرئيسية أولاً.');setHeroSuccess('');return}
+    if(!String(data.get('heroPoster')||'').trim()){setHeroError('أضف صورة غلاف للفيديو حتى لا تظهر مساحة فارغة قبل التشغيل.');setHeroSuccess('');return}
     setHeroBusy(true);setHeroError('');setHeroSuccess('');
-    try{await saveForm(f);setHeroSuccess('تم حفظ فيديو الواجهة وصورته بنجاح.')}catch(err){setHeroError(err?.message||'تعذر حفظ فيديو الواجهة.')}finally{setHeroBusy(false)}
+    try{await saveForm(form);setHeroSuccess('تم حفظ فيديو الواجهة وصورته بنجاح.')}catch(error){setHeroError(error?.message||'تعذر حفظ فيديو الواجهة.')}finally{setHeroBusy(false)}
   }
 
-
-  async function submitSocial(e){
-    e.preventDefault(); if(socialBusy) return;
-    const f=e.currentTarget, fd=new FormData(f);
+  async function submitSocial(event){
+    event.preventDefault();if(socialBusy)return;
+    const form=event.currentTarget,data=new FormData(form);
     for(const key of ['socialInstagram','socialTikTok','socialFacebook']){
-      const value=String(fd.get(key)||'').trim();
-      if(value && !value.startsWith('https://')){setSocialError('روابط التواصل يجب أن تبدأ بـ https://');setSocialSuccess('');return}
+      const value=String(data.get(key)||'').trim();
+      if(value&&!value.startsWith('https://')){setSocialError('روابط التواصل يجب أن تبدأ بـ https://');setSocialSuccess('');return}
     }
     setSocialBusy(true);setSocialError('');setSocialSuccess('');
-    try{await saveForm(f);setSocialSuccess('تم حفظ روابط التواصل الاجتماعي.')}catch(err){setSocialError(err?.message||'تعذر حفظ روابط التواصل.')}finally{setSocialBusy(false)}
+    try{await saveForm(form);setSocialSuccess('تم حفظ روابط التواصل الاجتماعي.')}catch(error){setSocialError(error?.message||'تعذر حفظ روابط التواصل.')}finally{setSocialBusy(false)}
   }
 
-  function updateShowcase(index,key,value){setShowcaseCards(old=>old.map((card,i)=>i===index?{...card,[key]:value}:card));}
-  async function submitShowcase(e){
-    e.preventDefault();if(showcaseBusy)return;
-    const items=showcaseCards.map(card=>({title:String(card.title||'').trim(),description:String(card.description||'').trim(),image:String(card.image||'').trim(),link:String(card.link||'').trim(),size:card.size==='large'?'large':'small'}));
-    if(items.some(card=>!card.title||!card.image||!card.link)){setShowcaseError('لكل بطاقة عنوان وصورة ورابط. يمكنك حذف البطاقة غير المكتملة.');setShowcaseSuccess('');return}
+  function updateShowcaseCard(id,key,value){setShowcaseCards(cards=>cards.map(card=>card.id===id?{...card,[key]:value}:card))}
+  function addShowcaseCard(){
+    setShowcaseCards(cards=>cards.length>=24?cards:[...cards,{id:`new-${Date.now()}-${cards.length}`,title:'',description:'',image:'',link:'',size:'small'}]);
+    setShowcaseError('');setShowcaseSuccess('');
+  }
+  function removeShowcaseCard(id){setShowcaseCards(cards=>cards.filter(card=>card.id!==id));setShowcaseError('');setShowcaseSuccess('')}
+  function moveShowcaseCard(index,direction){
+    const target=index+direction;if(target<0||target>=showcaseCards.length)return;
+    setShowcaseCards(cards=>{const next=[...cards];[next[index],next[target]]=[next[target],next[index]];return next});
+  }
+
+  async function submitShowcase(event){
+    event.preventDefault();if(showcaseBusy)return;
+    const cards=showcaseCards.map(({title,description,image,link,size})=>({title:String(title||'').trim(),description:String(description||'').trim(),image:String(image||'').trim(),link:String(link||'').trim(),size:size==='large'?'large':'small'}));
+    const missingIndex=cards.findIndex(card=>!card.title||!card.image);
+    if(missingIndex>=0){setShowcaseError(`أضف صورة وعنواناً للعمل رقم ${missingIndex+1}.`);setShowcaseSuccess('');return}
+    const badLinkIndex=cards.findIndex(card=>card.link&&!card.link.startsWith('/')&&!card.link.startsWith('https://'));
+    if(badLinkIndex>=0){setShowcaseError(`رابط العمل رقم ${badLinkIndex+1} يجب أن يبدأ بـ / أو https://`);setShowcaseSuccess('');return}
     setShowcaseBusy(true);setShowcaseError('');setShowcaseSuccess('');
     try{
-      const fd=new FormData();fd.set('section','showcase');fd.set('showcaseCards',JSON.stringify(items));
-      const res=await fetch('/api/admin/homepage',{method:'POST',body:fd,headers:{'x-requested-with':'fetch'}});
-      const json=await res.json().catch(()=>({}));if(!res.ok)throw new Error(json.error||'تعذر الحفظ');
-      setShowcaseSuccess('تم حفظ شريط البطاقات بنجاح.');
-    }catch(err){setShowcaseError(err?.message||'تعذر حفظ الشريط.')}finally{setShowcaseBusy(false)}
-  }
-  
-  async function submitPromo(e){
-    e.preventDefault(); if(promoBusy) return;
-    const f=e.currentTarget, fd=new FormData(f);
-    for(const i of [1,2]){
-      const image=String(fd.get(`promoImage${i}`)||'').trim();
-      const title=String(fd.get(`promoTitle${i}`)||'').trim();
-      const link=String(fd.get(`promoLink${i}`)||'').trim();
-      if(!image){setPromoError(`أضف صورة للقسم ${i===1?'الأول':'الثاني'}.`);setPromoSuccess('');return}
-      if(!title){setPromoError(`اكتب عنوان القسم ${i===1?'الأول':'الثاني'}.`);setPromoSuccess('');return}
-      if(!link){setPromoError(`أضف رابطاً للقسم ${i===1?'الأول':'الثاني'}.`);setPromoSuccess('');return}
-    }
-    setPromoBusy(true);setPromoError('');setPromoSuccess('');
-    try{await saveForm(f);setPromoSuccess('تم حفظ أقسام الصفحة الرئيسية بنجاح.')}catch(err){setPromoError(err?.message||'تعذر حفظ أقسام الصفحة الرئيسية.')}finally{setPromoBusy(false)}
+      const data=new FormData();data.set('section','showcase');data.set('showcaseTitle',showcaseTitle);data.set('showcaseCards',JSON.stringify(cards));
+      const response=await fetch('/api/admin/homepage',{method:'POST',body:data,headers:{'x-requested-with':'fetch'}});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'تعذر الحفظ.');
+      setShowcaseSuccess('تم حفظ حزام أعمالنا بنجاح.');
+    }catch(error){setShowcaseError(error?.message||'تعذر حفظ حزام أعمالنا.')}finally{setShowcaseBusy(false)}
   }
 
   return <>
@@ -81,19 +82,20 @@ export default function HomepageSettingsForms({settings}){
         <button className="btn btn-primary" type="submit" disabled={heroBusy}>{heroBusy?'جاري الحفظ...':'حفظ الفيديو'}</button>
       </form>
     </div>
-    <div className="admin-card-v6"><h2>شريط المجموعات وأعمالنا</h2><p className="small">أضف عدد البطاقات الذي تريده حتى 24 بطاقة. اختر حجم كل صورة واسحب الشريط في الصفحة الرئيسية. الصور من أعمالكم الحقيقية، بدون أي تعديل تلقائي.</p>
+
+    <div className="admin-card-v6"><div className="admin-showcase-heading-v28"><div><h2>حزام «من أعمالنا»</h2><p className="small">أضف حتى 24 صندوقاً، اختر لكل واحد حجماً كبيراً أو صغيراً، ورتبها كما تريد. الرابط اختياري.</p></div><button className="btn btn-soft" type="button" onClick={addShowcaseCard} disabled={showcaseCards.length>=24}>+ إضافة صندوق</button></div>
       <form onSubmit={submitShowcase} noValidate data-no-global-loading="true">
-        <div className="admin-home-grid">{showcaseCards.map((card,i)=><div className="admin-home-panel" key={i}>
-          <div className="showcase-admin-toolbar"><strong>بطاقة {i+1}</strong><button type="button" onClick={()=>setShowcaseCards(old=>old.filter((_,j)=>j!==i))}>حذف</button></div>
-          <AdminImagePicker key={`showcase-photo-${i}`} name={`showcase-photo-${i}`} label="صورة البطاقة" defaultValue={card.image||""} onValueChange={value=>updateShowcase(i,"image",value)}/>
-          <div className="field"><label>العنوان</label><input value={card.title||''} onChange={e=>updateShowcase(i,'title',e.target.value)} required/></div>
-          <div className="field"><label>الوصف</label><textarea rows="2" value={card.description||''} onChange={e=>updateShowcase(i,'description',e.target.value)}/></div>
-          <div className="field"><label>الرابط</label><input value={card.link||''} onChange={e=>updateShowcase(i,'link',e.target.value)} placeholder="/shop" required/></div>
-          <div className="field"><label>حجم البطاقة</label><select value={card.size||'small'} onChange={e=>updateShowcase(i,'size',e.target.value)}><option value="small">صغيرة</option><option value="large">كبيرة</option></select></div>
-        </div>)}</div>
-        <div className="showcase-admin-actions"><button type="button" className="btn btn-outline" disabled={showcaseCards.length>=24} onClick={()=>setShowcaseCards(old=>[...old,{title:'',description:'',image:'',link:'/shop',size:'small'}])}>+ إضافة بطاقة</button>
-        <button className="btn btn-primary" type="submit" disabled={showcaseBusy}>{showcaseBusy?'جاري الحفظ...':'حفظ شريط الأعمال'}</button></div>
+        <div className="field"><label>عنوان الحزام</label><input value={showcaseTitle} onChange={event=>setShowcaseTitle(event.target.value)} maxLength="120"/></div>
+        {showcaseCards.length?<div className="admin-home-grid admin-showcase-grid-v28">{showcaseCards.map((card,index)=><div className="admin-home-panel" key={card.id}>
+          <div className="admin-showcase-item-head-v28"><h3>العمل {index+1}</h3><div className="admin-showcase-order-v28"><button className="btn btn-soft" type="button" onClick={()=>moveShowcaseCard(index,-1)} disabled={index===0}>رفع</button><button className="btn btn-soft" type="button" onClick={()=>moveShowcaseCard(index,1)} disabled={index===showcaseCards.length-1}>خفض</button><button className="btn btn-danger" type="button" onClick={()=>removeShowcaseCard(card.id)}>حذف</button></div></div>
+          <AdminImagePicker name={`showcase-photo-${card.id}`} label="الصورة" defaultValue={card.image||''} onValueChange={value=>updateShowcaseCard(card.id,'image',value)}/>
+          <div className="field"><label>العنوان</label><input value={card.title||''} onChange={event=>updateShowcaseCard(card.id,'title',event.target.value)} maxLength="120"/></div>
+          <div className="field"><label>الوصف (اختياري)</label><textarea rows="3" value={card.description||''} onChange={event=>updateShowcaseCard(card.id,'description',event.target.value)} maxLength="400"/></div>
+          <div className="field"><label>الرابط (اختياري)</label><input value={card.link||''} onChange={event=>updateShowcaseCard(card.id,'link',event.target.value)} placeholder="/shop أو https://..."/></div>
+          <div className="field"><label>حجم الصندوق</label><select value={card.size||'small'} onChange={event=>updateShowcaseCard(card.id,'size',event.target.value)}><option value="small">صغير</option><option value="large">كبير</option></select></div>
+        </div>)}</div>:<div className="admin-empty admin-showcase-empty-v28">لا توجد أعمال مضافة. اضغط «إضافة صندوق» لبدء الحزام.</div>}
         <ErrorBox message={showcaseError}/><SuccessBox message={showcaseSuccess}/>
+        <button className="btn btn-primary" type="submit" disabled={showcaseBusy}>{showcaseBusy?'جاري الحفظ...':'حفظ حزام أعمالنا'}</button>
       </form>
     </div>
 

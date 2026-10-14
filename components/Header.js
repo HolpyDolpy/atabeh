@@ -7,7 +7,12 @@ import { Icon } from './Icons';
 import { prisma } from '../lib/db';
 
 export default async function Header(){
-  const categories=await prisma.category.findMany({where:{active:true},orderBy:[{sortOrder:'asc'},{name:'asc'}],select:{name:true,slug:true}});
+  const [categories,productCandidates]=await Promise.all([
+    prisma.category.findMany({where:{active:true},orderBy:[{sortOrder:'asc'},{name:'asc'}],select:{name:true,slug:true}}),
+    prisma.product.findMany({where:{active:true},orderBy:{updatedAt:'desc'},take:12,select:{name:true,slug:true,image:true,category:{select:{name:true}}}})
+  ]);
+  const offset=productCandidates.length?Math.floor(Date.now()/86400000)%productCandidates.length:0;
+  const menuProducts=[...productCandidates.slice(offset),...productCandidates.slice(0,offset)].slice(0,3);
   return <>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <div className="utilitybar"><div className="container utility-inner">
@@ -30,7 +35,7 @@ export default async function Header(){
       </div>
 
       <div className="navrow navrow-v7"><div className="container navrow-inner navrow-inner-v7">
-        <MegaMenu categories={categories}/>
+        <MegaMenu categories={categories} products={menuProducts}/>
 
         <nav className="primary-nav primary-nav-v7" aria-label="التنقل الرئيسي">
           <Link className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>
