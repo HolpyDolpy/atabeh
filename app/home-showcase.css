@@ -1,0 +1,23 @@
+/* Atabeh editorial homepage showcase */
+.atabeh-showcase-section{background:#272125;color:#fff;padding-block:64px 70px}
+.atabeh-showcase-section .eyebrow{color:#d2b996}
+.atabeh-showcase-section h2{color:#fff}
+.atabeh-showcase-section .section-copy{color:#d5c8c4}
+.carousel-rail--showcase .carousel-track{display:flex;align-items:stretch;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:4px;padding:8px 4px 20px;cursor:grab;user-select:none}
+.carousel-rail--showcase .carousel-track::-webkit-scrollbar{display:none}
+.atabeh-showcase-card{position:relative;display:block;flex:none;scroll-snap-align:start;overflow:hidden;border-radius:16px;min-height:340px;background:#403a39;color:#fff;isolation:isolate}
+.atabeh-showcase-card--small{width:clamp(205px,24vw,310px)}
+.atabeh-showcase-card--large{width:clamp(320px,45vw,590px)}
+.atabeh-showcase-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease;filter:saturate(.87)}
+.atabeh-showcase-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(14,12,12,.8) 100%);pointer-events:none}
+.atabeh-showcase-caption{position:absolute;z-index:1;bottom:0;right:0;left:0;display:grid;gap:5px;padding:25px 22px}
+.atabeh-showcase-caption strong{font-size:clamp(19px,2vw,25px);line-height:1.4}
+.atabeh-showcase-caption small{font-size:13px;color:#f1e6da;line-height:1.65}
+.atabeh-showcase-card:hover img{transform:scale(1.035)}
+.atabeh-showcase-section .carousel-progress{background:#574b4d}
+.atabeh-mixed-section{background:#fffaf4}
+.showcase-admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}
+.showcase-admin-toolbar button{background:#fff3ee;border:1px solid #d9aba2;border-radius:9px;padding:7px 14px;color:#7f2734;cursor:pointer}
+.showcase-admin-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+@media(max-width:650px){.atabeh-showcase-section{padding-block:44px 50px}.atabeh-showcase-card{min-height:275px}.atabeh-showcase-card--small{width:60vw}.atabeh-showcase-card--large{width:84vw}.atabeh-showcase-caption{padding:18px}}
+@media(prefers-reduced-motion:reduce){.atabeh-showcase-card img{transition:none}}

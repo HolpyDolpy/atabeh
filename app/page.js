@@ -36,6 +36,44 @@ async function SaleSection(){
   return <section className="section section-v7 home-sale-section"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link" href="/sale">كل العروض</Link></div><CarouselRail label="العروض">{products.map(p=><ProductCard key={p.id} product={p}/>)}</CarouselRail></div></section>;
 }
 
+function readShowcaseCards(raw){
+  try{
+    const cards=JSON.parse(raw||'[]');
+    if(!Array.isArray(cards))return [];
+    return cards.filter(c=>c&&typeof c==='object'&&c.title&&c.image&&c.link).slice(0,24);
+  }catch{return []}
+}
+
+async function MixedDiscoverySection(){
+  const items=await prisma.product.findMany({
+    where:{active:true,variants:{some:{active:true,stock:{gt:0}}}},
+    include:{category:true,variants:{where:{active:true,stock:{gt:0}},select:{stock:true,active:true}}},
+    orderBy:{updatedAt:'desc'},take:60
+  });
+  if(!items.length)return null;
+  const day=Math.floor(Date.now()/86400000);
+  const hash=value=>{const s=String(value);let h=(day+1)*2654435761;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+  const shuffled=[...items].sort((a,b)=>hash(a.id)-hash(b.id));
+  const chosen=[];const seen=new Set();
+  for(const p of shuffled){if(!seen.has(p.categoryId)){chosen.push(p);seen.add(p.categoryId)}if(chosen.length>=4)break}
+  for(const p of shuffled){if(chosen.length>=10)break;if(!chosen.some(x=>x.id===p.id))chosen.push(p)}
+  return <section className="section section-v7 atabeh-mixed-section"><div className="container">
+    <div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات متجددة</span><h2>من كل زاوية في عتبة</h2><p className="section-copy">تشكيلة متنوعة من المنتجات المتوفرة، تتجدد يومياً.</p></div><Link className="text-link" href="/shop">تصفح كل المنتجات</Link></div>
+    <CarouselRail label="اكتشف منتجات متنوعة">{chosen.map(p=><ProductCard key={p.id} product={p}/>)}</CarouselRail>
+  </div></section>
+}
+
+function WorkShowcase({cards}){
+  if(!cards.length)return null;
+  return <section className="section section-v7 atabeh-showcase-section"><div className="container">
+    <div className="section-head section-head-v7"><div><span className="eyebrow">من أعمالنا</span><h2>لمسات من عتبة على أرض الواقع</h2><p className="section-copy">صور من مشاريعنا ومجموعاتنا — اختر ما يلهمك.</p></div></div>
+    <CarouselRail label="من أعمالنا" kind="showcase">{cards.map((card,i)=><Link href={card.link} key={i} className={`atabeh-showcase-card atabeh-showcase-card--${card.size==='large'?'large':'small'}`}>
+      <img src={card.image} alt={card.title} loading="lazy" decoding="async"/>
+      <span className="atabeh-showcase-caption"><strong>{card.title}</strong>{card.description&&<small>{card.description}</small>}</span>
+    </Link>)}</CarouselRail>
+  </div></section>
+}
+
 async function EmptyCatalogHint(){
   const total=await prisma.product.count({where:{active:true}});
   if(total) return null;
@@ -46,6 +84,7 @@ function SectionSkeleton(){ return <section className="section"><PageSkeleton co
 
 export default async function Home(){
   const home=await getHomeSettings();
+  const showcaseCards=readShowcaseCards(home.showcaseCards);
   return <main id="main-content">
     <section className="hero-full-v27" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="metadata" poster={home.heroPoster} aria-hidden="true"><source src={home.heroVideo}/></video>
@@ -65,10 +104,8 @@ export default async function Home(){
     <Suspense fallback={null}><SaleSection/></Suspense>
     <Suspense fallback={<SectionSkeleton/>}><BestSection/></Suspense>
 
-    <section className="section section-v7 home-promo-section"><div className="container"><CarouselRail label="مجموعات مختارة" kind="promos">
-      <Link href={home.promoLink1} className="home-promo-card"><img src={home.promoImage1} alt={home.promoTitle1} loading="lazy" decoding="async"/><div className="home-promo-overlay"><strong>{home.promoTitle1}</strong><span>{home.promoText1}</span></div></Link>
-      <Link href={home.promoLink2} className="home-promo-card"><img src={home.promoImage2} alt={home.promoTitle2} loading="lazy" decoding="async"/><div className="home-promo-overlay"><strong>{home.promoTitle2}</strong><span>{home.promoText2}</span></div></Link>
-    </CarouselRail></div></section>
+    <WorkShowcase cards={showcaseCards}/>
+    <Suspense fallback={<SectionSkeleton/>}><MixedDiscoverySection/></Suspense>
 
     <section className="section section-v7 compact-v7"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">كيف تختار؟</span><h2>ثلاث خطوات فقط</h2><p className="section-copy">اختر النوع، ثم المقاس والخيارات، وبعدها أضف للسلة أو تواصل معنا مباشرة.</p></div></div><div className="journey-grid"><div><b>1</b><span><strong>اختر النوع</strong><small>ابدأ من القسم أو استخدم البحث.</small></span></div><div><b>2</b><span><strong>حدد المقاس</strong><small>اختر اللون والنقشة وشاهد السعر حسب المقاس.</small></span></div><div><b>3</b><span><strong>أكمل الطلب</strong><small>أضف للسلة أو أرسله عبر واتساب.</small></span></div></div></div></section>
 

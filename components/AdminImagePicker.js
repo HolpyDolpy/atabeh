@@ -37,8 +37,9 @@ async function compressImage(file) {
   }
 }
 
-export default function AdminImagePicker({ name='image', label='الصورة', defaultValue='', required=false }) {
+export default function AdminImagePicker({ name='image', label='الصورة', defaultValue='', required=false, onValueChange }) {
   const [value, setValue] = useState(defaultValue || '');
+  function changeValue(next){setValue(next);onValueChange?.(next);}
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [showUrl, setShowUrl] = useState(false);
@@ -48,7 +49,7 @@ export default function AdminImagePicker({ name='image', label='الصورة', d
   async function onFile(file) {
     if (!file) return;
     setBusy(true); setError('');
-    try { setValue(await compressImage(file)); }
+    try { changeValue(await compressImage(file)); }
     catch (e) { setError(e?.message || 'تعذر معالجة الصورة.'); }
     finally { setBusy(false); }
   }
@@ -61,11 +62,11 @@ export default function AdminImagePicker({ name='image', label='الصورة', d
       <button className="btn btn-soft" type="button" onClick={()=>uploadRef.current?.click()} disabled={busy}>{busy?'جاري تجهيز الصورة...':'رفع صورة'}</button>
       <button className="btn btn-soft" type="button" onClick={()=>cameraRef.current?.click()} disabled={busy}>التقاط صورة الآن</button>
       <button className="btn btn-soft" type="button" onClick={()=>setShowUrl(v=>!v)}>{showUrl?'إخفاء الرابط':'استخدام رابط'}</button>
-      {value && <button className="btn btn-danger" type="button" onClick={()=>setValue('')}>إزالة</button>}
+      {value && <button className="btn btn-danger" type="button" onClick={()=>changeValue('')}>إزالة</button>}
     </div>
     <input ref={uploadRef} className="admin-file-input" type="file" accept="image/*" onChange={e=>onFile(e.target.files?.[0])}/>
     <input ref={cameraRef} className="admin-file-input" type="file" accept="image/*" capture="environment" onChange={e=>onFile(e.target.files?.[0])}/>
-    {showUrl && <input className="admin-image-url" value={value.startsWith('data:image/')?'':value} onChange={e=>setValue(e.target.value)} placeholder="الصق رابط HTTPS / مسار صورة"/>}
+    {showUrl && <input className="admin-image-url" value={value.startsWith('data:image/')?'':value} onChange={e=>changeValue(e.target.value)} placeholder="الصق رابط HTTPS / مسار صورة"/>}
     {preview && <div className="admin-image-preview"><img src={value} alt="معاينة الصورة"/></div>}
     <p className="small">على الهاتف زر «التقاط صورة الآن» يفتح الكاميرا الخلفية. يتم ضغط الصورة قبل الإرسال.</p>
     {error && <p className="inline-warning">{error}</p>}

@@ -27,6 +27,18 @@ export async function POST(request){
         data[`promoText${i}`]=cleanText(f.get(`promoText${i}`),400); data[`promoLink${i}`]=cleanLink(f.get(`promoLink${i}`));
       }
       await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
+    }else if(section==='showcase'){
+      const raw=String(f.get('showcaseCards')||'[]');
+      if(raw.length>24*2_000_000+50000) throw new Error('BAD_SHOWCASE');
+      let cards;try{cards=JSON.parse(raw)}catch{throw new Error('BAD_SHOWCASE')}
+      if(!Array.isArray(cards)||cards.length>24) throw new Error('BAD_SHOWCASE');
+      const validated=cards.map(card=>{
+        if(!card||typeof card!=='object')throw new Error('BAD_SHOWCASE');
+        const title=cleanText(card.title,100),image=cleanImageRequired(card.image),link=cleanLink(card.link);
+        if(!title)throw new Error('EMPTY_SHOWCASE_TITLE');
+        return {title,image,link,description:cleanText(card.description,250),size:card.size==='large'?'large':'small'};
+      });
+      await save('showcaseCards',JSON.stringify(validated));
     }else if(section==='social'){
       const data={socialInstagram:cleanSocial(f.get('socialInstagram')),socialTikTok:cleanSocial(f.get('socialTikTok')),socialFacebook:cleanSocial(f.get('socialFacebook'))};
       await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
@@ -34,6 +46,8 @@ export async function POST(request){
     return NextResponse.json({ok:true});
   }catch(err){
     const m=String(err?.message||'');
+    if(m==='BAD_SHOWCASE') return NextResponse.json({error:'تعذر حفظ البطاقات. تحقق من البيانات (24 بطاقة كحد أقصى).'}, {status:400});
+    if(m==='EMPTY_SHOWCASE_TITLE') return NextResponse.json({error:'عنوان البطاقة مطلوب.'},{status:400});
     if(m==='EMPTY_VIDEO') return NextResponse.json({error:'أضف فيديو للواجهة الرئيسية أولاً.'},{status:400});
     if(m==='EMPTY_IMAGE') return NextResponse.json({error:'الصورة مطلوبة. اختر صورة قبل الحفظ.'},{status:400});
     if(m.startsWith('EMPTY_TITLE_')) return NextResponse.json({error:'عنوان القسم مطلوب. لا يمكن حفظ قسم فارغ.'},{status:400});
