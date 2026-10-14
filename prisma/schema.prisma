@@ -89,6 +89,11 @@ model Product {
   bestseller  Boolean     @default(false)
   isNew       Boolean     @default(false)
   active      Boolean     @default(true)
+  customSizeEnabled Boolean @default(false)
+  customSizeMinWidth Decimal? @db.Decimal(6,2)
+  customSizeMaxWidth Decimal? @db.Decimal(6,2)
+  customSizeMinLength Decimal? @db.Decimal(6,2)
+  customSizeMaxLength Decimal? @db.Decimal(6,2)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   variants    Variant[]

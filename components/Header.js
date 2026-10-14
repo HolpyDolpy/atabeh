@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import HeaderAccount, { HeaderAccountFallback } from './HeaderAccount';
 import CategoryBelt from './CategoryBelt';
+import MegaMenu from './MegaMenu';
 import { Icon } from './Icons';
 import { prisma } from '../lib/db';
 
@@ -29,14 +30,7 @@ export default async function Header(){
       </div>
 
       <div className="navrow navrow-v7"><div className="container navrow-inner navrow-inner-v7">
-        <details className="mega mega-v7">
-          <summary><Icon name="menu" size={18}/> كل الأقسام</summary>
-          <div className="mega-panel mega-panel-v7 mega-panel-v7--text-only">
-            <div><h4>الأنواع المتاحة</h4>{categories.length?categories.slice(0,Math.ceil(categories.length/2)).map(c=><Link key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>):<span className="small">تصفح المتجر لاكتشاف المتاح.</span>}</div>
-            <div><h4>المزيد من الأنواع</h4>{categories.slice(Math.ceil(categories.length/2)).map(c=><Link key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>)}<Link href="/shop">كل السجاد</Link></div>
-            <div><h4>تصفح سريع</h4><Link href="/sale">العروض</Link><Link href="/shop?filter=new">وصل حديثاً</Link><Link href="/shop?filter=best">الأكثر طلباً</Link><Link href="/shop">عرض جميع المنتجات</Link></div>
-          </div>
-        </details>
+        <MegaMenu categories={categories}/>
 
         <nav className="primary-nav primary-nav-v7" aria-label="التنقل الرئيسي">
           <Link className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>

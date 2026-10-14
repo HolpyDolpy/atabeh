@@ -17,10 +17,15 @@ export async function POST(request){
         const variant=await tx.variant.findUnique({where:{id:requested.variantId},include:{product:true}});
         if(!variant||!variant.active||!variant.product.active||variant.productId!==requested.productId) throw new Error('INVALID_ITEM');
         if(variant.stock<requested.quantity) throw new Error('OUT_OF_STOCK');
-        const pricing=calculateCarpetPrice(variant.size,variant.price);
+        const hasCustom=requested.customWidth!==undefined||requested.customLength!==undefined;
+        if(hasCustom&&!variant.product.customSizeEnabled)throw new Error('INVALID_CUSTOM_SIZE');
+        if(hasCustom&&(requested.customWidth===undefined||requested.customLength===undefined))throw new Error('INVALID_CUSTOM_SIZE');
+        if(hasCustom){const p=variant.product,w=requested.customWidth,l=requested.customLength;if(w<Number(p.customSizeMinWidth)||w>Number(p.customSizeMaxWidth)||l<Number(p.customSizeMinLength)||l>Number(p.customSizeMaxLength))throw new Error('INVALID_CUSTOM_SIZE')}
+        const orderSize=hasCustom?`${requested.customWidth}x${requested.customLength}`:variant.size;
+        const pricing=calculateCarpetPrice(orderSize,variant.price);
         if(!pricing) throw new Error('INVALID_SIZE');
         const unit=pricing.total;const line=unit*requested.quantity;subtotal+=line;
-        items.push({productId:variant.productId,variantId:variant.id,sku:variant.sku,name:variant.product.name,size:variant.size,color:variant.color,pattern:variant.pattern,quantity:requested.quantity,unitPrice:unit,lineTotal:line});
+        items.push({productId:variant.productId,variantId:variant.id,sku:variant.sku,name:variant.product.name,size:orderSize,color:variant.color,pattern:variant.pattern,quantity:requested.quantity,unitPrice:unit,lineTotal:line});
       }
       subtotal=Math.round(subtotal);
       const shipping=subtotal>=500?0:25;const total=subtotal+shipping;
@@ -41,6 +46,7 @@ export async function POST(request){
   }catch(err){
     if(err.message==='OUT_OF_STOCK')return NextResponse.json({error:'أحد المنتجات لم يعد متوفراً بالكمية المطلوبة.'},{status:409});
     if(err.message==='INVALID_SIZE')return NextResponse.json({error:'أحد المقاسات غير صالح للحساب. تواصل مع الإدارة.'},{status:409});
+    if(err.message==='INVALID_CUSTOM_SIZE')return NextResponse.json({error:'القياس الخاص غير مسموح أو خارج الحدود المتاحة.'},{status:409});
     if(err.message==='INVALID_ITEM')return NextResponse.json({error:'أحد عناصر السلة لم يعد متاحاً.'},{status:409});
     return NextResponse.json({error:'تعذر إنشاء الطلب. حاول مرة أخرى.'},{status:400})
   }
