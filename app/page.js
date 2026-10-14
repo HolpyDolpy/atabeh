@@ -52,7 +52,7 @@ async function MixedDiscoverySection(){
   });
   if(!items.length)return null;
   const day=Math.floor(Date.now()/86400000);
-  const hash=s=>{let h=(day+1)*2654435761;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+  const hash=value=>{const s=String(value);let h=(day+1)*2654435761;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
   const shuffled=[...items].sort((a,b)=>hash(a.id)-hash(b.id));
   const chosen=[];const seen=new Set();
   for(const p of shuffled){if(!seen.has(p.categoryId)){chosen.push(p);seen.add(p.categoryId)}if(chosen.length>=4)break}
