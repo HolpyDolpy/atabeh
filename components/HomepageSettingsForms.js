@@ -85,7 +85,7 @@ export default function HomepageSettingsForms({settings}){
       <form onSubmit={submitShowcase} noValidate data-no-global-loading="true">
         <div className="admin-home-grid">{showcaseCards.map((card,i)=><div className="admin-home-panel" key={i}>
           <div className="showcase-admin-toolbar"><strong>بطاقة {i+1}</strong><button type="button" onClick={()=>setShowcaseCards(old=>old.filter((_,j)=>j!==i))}>حذف</button></div>
-          <div className="field"><label>رابط الصورة المستخدم</label><input value={card.image||''} onChange={e=>updateShowcase(i,'image',e.target.value)} placeholder="/images/your-photo.jpg" required/></div>
+          <AdminImagePicker key={`showcase-photo-${i}`} name={`showcase-photo-${i}`} label="صورة البطاقة" defaultValue={card.image||""} onValueChange={value=>updateShowcase(i,"image",value)}/>
           <div className="field"><label>العنوان</label><input value={card.title||''} onChange={e=>updateShowcase(i,'title',e.target.value)} required/></div>
           <div className="field"><label>الوصف</label><textarea rows="2" value={card.description||''} onChange={e=>updateShowcase(i,'description',e.target.value)}/></div>
           <div className="field"><label>الرابط</label><input value={card.link||''} onChange={e=>updateShowcase(i,'link',e.target.value)} placeholder="/shop" required/></div>
