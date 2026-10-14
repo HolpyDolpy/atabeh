@@ -25,6 +25,7 @@ export function buildCartWhatsAppText(cart) {
     const details = [
       x.color ? `لون: ${x.color}` : '',
       x.pattern ? `نقشة: ${x.pattern}` : '',
+      x.thickness ? `سماكة: ${x.thickness}` : '',
       x.size ? `مقاس: ${x.size}` : ''
     ].filter(Boolean).join(' | ');
     const price = x.unitPrice != null ? ` | ${Math.round(Number(x.unitPrice) * (x.quantity || 1))} ₪` : '';

@@ -2,10 +2,11 @@ import AdminImagePicker from '../../../../components/AdminImagePicker';
 import VariantCreateForm from '../../../../components/VariantCreateForm';
 import AdminDeleteButton from '../../../../components/AdminDeleteButton';
 import CustomSizeSettingsForm from '../../../../components/CustomSizeSettingsForm';
+import ProductOptionsSettingsForm from '../../../../components/ProductOptionsSettingsForm';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '../../../../lib/db';
-import { detailKey, parseCustomSizeConfig, parseDetailEntries } from '../../../../lib/variantDetails';
+import { detailKey, parseCustomSizeConfig, parseDetailEntries, parseProductOptions } from '../../../../lib/variantDetails';
 
 function groupVariants(variants,detailImages){
  const groups=new Map();
@@ -20,7 +21,7 @@ export default async function EditProduct({params}){
   prisma.category.findMany({orderBy:{sortOrder:'asc'}})
  ]);
  if(!product)notFound();
- const detailImages=parseDetailEntries(product.gallery||[]),customSize=parseCustomSizeConfig(product.gallery||[]);
+ const detailImages=parseDetailEntries(product.gallery||[]),customSize=parseCustomSizeConfig(product.gallery||[]),productOptions=parseProductOptions(product.gallery||[]);
  const groups=groupVariants(product.variants,detailImages);
  return <>
   <div className="admin-topbar"><div><h1>إدارة: {product.name}</h1><p className="small">فكّر فيها كشجرة: المنتج الرئيسي أولاً، ثم تحته كل لون/نقشة مع عدة مقاسات.</p></div><div className="admin-actions"><Link className="btn btn-soft" href={`/product/${product.slug}`}>عرض المنتج</Link><Link className="btn btn-soft" href="/admin/products">رجوع</Link></div></div>
@@ -37,5 +38,6 @@ export default async function EditProduct({params}){
 
   <div className="admin-card-v6"><h2>منطقة خطرة</h2><p className="small">يمكنك حذف المنتج نهائياً. الطلبات القديمة ستحتفظ بنسخة الاسم والسعر والخصائص التي كانت موجودة وقت الطلب.</p><AdminDeleteButton endpoint={`/api/admin/products/${product.id}/delete`} label="حذف المنتج نهائياً" title="حذف المنتج؟" message="سيتم حذف المنتج وكل المقاسات التابعة له نهائياً." itemName={product.name} redirectTo="/admin/products"/></div>
   <div className="admin-card-v6 custom-measure-admin"><div className="admin-step-banner"><b>لوحة القياس الخاص</b><span>فعّلها للمنتجات التي تُقص حسب الطلب مثل العشب. سيكتب الزبون العرض والطول ويرى السعر فوراً.</span></div><CustomSizeSettingsForm productId={product.id} config={customSize}/></div>
+  <div className="admin-card-v6"><div className="admin-step-banner"><b>خيارات الزبون</b><span>يمكنك إخفاء النقشة أو تفعيل السماكة وإعطاء كل سماكة سعراً مستقلاً للمتر المربع.</span></div><ProductOptionsSettingsForm productId={product.id} config={productOptions}/></div>
  </>;
 }

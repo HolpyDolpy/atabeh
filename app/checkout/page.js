@@ -4,7 +4,7 @@ import { getWhatsAppHref } from '../../components/WhatsAppOrderButton';
 
 function orderWhatsAppText(order, customer) {
   const lines = (order.items || []).map((x, i) => {
-    const details = [x.color ? `لون: ${x.color}` : '',x.pattern ? `نقشة: ${x.pattern}` : '',x.size ? `مقاس: ${x.size}` : ''].filter(Boolean).join(' | ');
+    const details = [x.color ? `لون: ${x.color}` : '',x.pattern ? `التفاصيل: ${x.pattern}` : '',x.size ? `مقاس: ${x.size}` : ''].filter(Boolean).join(' | ');
     return `${i + 1}. ${x.name}${details ? ` — ${details}` : ''} × ${x.quantity} — ${Math.round(Number(x.lineTotal))} ₪`;
   });
   return ['طلب جديد — عتبة للسجاد',`رقم الطلب: ${order.orderNumber}`,'',`الاسم: ${customer.customerName}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city}`,`العنوان: ${customer.addressLine1}${customer.addressLine2 ? `، ${customer.addressLine2}` : ''}`,customer.notes ? `ملاحظات: ${customer.notes}` : '','', 'تفاصيل الطلب:',...lines,'',`المجموع الفرعي: ${Math.round(Number(order.subtotal))} ₪`,`التوصيل: ${Math.round(Number(order.shipping))} ₪`,`الإجمالي: ${Math.round(Number(order.total))} ₪`].filter(Boolean).join('\n');

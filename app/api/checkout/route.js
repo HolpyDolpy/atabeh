@@ -3,7 +3,7 @@ import { prisma } from '../../../lib/db';
 import { checkoutSchema } from '../../../lib/validators';
 import { clientIp, rateLimit, sameOriginOrThrow, sha256 } from '../../../lib/security';
 import { calculateCarpetPrice } from '../../../lib/pricing';
-import { parseCustomSizeConfig } from '../../../lib/variantDetails';
+import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
@@ -20,14 +20,19 @@ export async function POST(request){
         if(variant.stock<requested.quantity) throw new Error('OUT_OF_STOCK');
         const hasCustom=requested.customWidth!==undefined||requested.customLength!==undefined;
         const customConfig=parseCustomSizeConfig(variant.product.gallery);
+        const productOptions=parseProductOptions(variant.product.gallery);
         if(hasCustom&&!customConfig.enabled)throw new Error('INVALID_CUSTOM_SIZE');
         if(hasCustom&&(requested.customWidth===undefined||requested.customLength===undefined))throw new Error('INVALID_CUSTOM_SIZE');
-        if(hasCustom){const w=requested.customWidth,l=requested.customLength;if(w<customConfig.minWidth||w>customConfig.maxWidth||l<customConfig.minLength||l>customConfig.maxLength)throw new Error('INVALID_CUSTOM_SIZE')}
+        if(hasCustom){const w=requested.customWidth,l=requested.customLength,widthValid=customConfig.widthMode==='fixed'?Math.abs(w-customConfig.fixedWidth)<0.0001:w>=customConfig.minWidth&&w<=customConfig.maxWidth,lengthValid=customConfig.lengthMode==='fixed'?Math.abs(l-customConfig.fixedLength)<0.0001:l>=customConfig.minLength&&l<=customConfig.maxLength;if(!widthValid||!lengthValid)throw new Error('INVALID_CUSTOM_SIZE')}
         const orderSize=hasCustom?`${requested.customWidth}x${requested.customLength}`:variant.size;
-        const pricing=calculateCarpetPrice(orderSize,variant.price);
+        const thickness=productOptions.thicknessEnabled?productOptions.thicknesses.find(x=>x.label===requested.thickness):null;
+        if(productOptions.thicknessEnabled&&!thickness)throw new Error('INVALID_THICKNESS');
+        if(!productOptions.thicknessEnabled&&requested.thickness)throw new Error('INVALID_THICKNESS');
+        const pricing=calculateCarpetPrice(orderSize,thickness?thickness.price:variant.price);
         if(!pricing) throw new Error('INVALID_SIZE');
         const unit=pricing.total;const line=unit*requested.quantity;subtotal+=line;
-        items.push({productId:variant.productId,variantId:variant.id,sku:variant.sku,name:variant.product.name,size:orderSize,color:variant.color,pattern:variant.pattern,quantity:requested.quantity,unitPrice:unit,lineTotal:line});
+        const orderPattern=[productOptions.patternEnabled?variant.pattern:null,thickness?`السماكة: ${thickness.label}`:null].filter(Boolean).join(' • ')||null;
+        items.push({productId:variant.productId,variantId:variant.id,sku:variant.sku,name:variant.product.name,size:orderSize,color:variant.color,pattern:orderPattern,quantity:requested.quantity,unitPrice:unit,lineTotal:line});
       }
       subtotal=Math.round(subtotal);
       const shipping=subtotal>=500?0:25;const total=subtotal+shipping;
@@ -49,6 +54,7 @@ export async function POST(request){
     if(err.message==='OUT_OF_STOCK')return NextResponse.json({error:'أحد المنتجات لم يعد متوفراً بالكمية المطلوبة.'},{status:409});
     if(err.message==='INVALID_SIZE')return NextResponse.json({error:'أحد المقاسات غير صالح للحساب. تواصل مع الإدارة.'},{status:409});
     if(err.message==='INVALID_CUSTOM_SIZE')return NextResponse.json({error:'القياس الخاص غير مسموح أو خارج الحدود المتاحة.'},{status:409});
+    if(err.message==='INVALID_THICKNESS')return NextResponse.json({error:'خيار السماكة غير متاح لهذا المنتج.'},{status:409});
     if(err.message==='INVALID_ITEM')return NextResponse.json({error:'أحد عناصر السلة لم يعد متاحاً.'},{status:409});
     return NextResponse.json({error:'تعذر إنشاء الطلب. حاول مرة أخرى.'},{status:400})
   }
