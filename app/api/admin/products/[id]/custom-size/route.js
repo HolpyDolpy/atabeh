@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../../../lib/auth';
 import { prisma } from '../../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../../lib/security';
-import { setCustomSizeConfig } from '../../../../../../lib/variantDetails';
+import { parseProductOptions, setCustomSizeConfig } from '../../../../../../lib/variantDetails';
 
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -20,6 +20,7 @@ export async function POST(request,{params}){
   if(enabled&&lengthMode==='fixed'&&(!Number.isFinite(fixedLength)||fixedLength<=0||fixedLength>50))return NextResponse.json({error:'الطول الثابت يجب أن يكون أكبر من صفر ولا يزيد عن 50 متراً.'},{status:400});
   const product=await prisma.product.findUnique({where:{id},select:{gallery:true}});
   if(!product)return NextResponse.json({error:'المنتج غير موجود.'},{status:404});
+  if(!enabled&&parseProductOptions(product.gallery).simpleProductEnabled)return NextResponse.json({error:'لا يمكن إيقاف القياس الخاص أثناء تفعيل وضع المنتج البسيط.'},{status:400});
   const config={enabled,minWidth:values.customSizeMinWidth,maxWidth:values.customSizeMaxWidth,minLength:values.customSizeMinLength,maxLength:values.customSizeMaxLength,widthMode,lengthMode,fixedWidth:widthMode==='fixed'?fixedWidth:values.customSizeMinWidth,fixedLength:lengthMode==='fixed'?fixedLength:values.customSizeMinLength};
   await prisma.product.update({where:{id},data:{gallery:setCustomSizeConfig(product.gallery,config)}});
   if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true});

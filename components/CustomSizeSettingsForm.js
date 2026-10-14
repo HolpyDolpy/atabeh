@@ -13,7 +13,7 @@ function validate(values){
   return '';
 }
 
-export default function CustomSizeSettingsForm({productId,config}){
+export default function CustomSizeSettingsForm({productId,config,requiredBySimpleProduct=false}){
   const [enabled,setEnabled]=useState(config.enabled),[widthMode,setWidthMode]=useState(config.widthMode||'flexible'),[lengthMode,setLengthMode]=useState(config.lengthMode||'flexible'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
   const router=useRouter();
   async function submit(event){
@@ -35,7 +35,7 @@ export default function CustomSizeSettingsForm({productId,config}){
     }catch(err){setError(err?.message||'تعذر حفظ إعدادات القياس الخاص. حاول مرة أخرى.')}finally{setBusy(false)}
   }
   return <form onSubmit={submit} noValidate data-no-global-loading="true">
-    <label><input type="checkbox" name="customSizeEnabled" value="true" checked={enabled} onChange={e=>{setEnabled(e.target.checked);setError('');setSuccess('')}} disabled={busy}/> السماح للزبون بقياس خاص</label>
+    {requiredBySimpleProduct&&<input type="hidden" name="customSizeEnabled" value="true"/>}<label><input type="checkbox" name={requiredBySimpleProduct?undefined:'customSizeEnabled'} value="true" checked={enabled} onChange={e=>{setEnabled(e.target.checked);setError('');setSuccess('')}} disabled={busy||requiredBySimpleProduct}/> السماح للزبون بقياس خاص</label>{requiredBySimpleProduct&&<p className="small">القياس الخاص مطلوب ما دام وضع «المنتج البسيط» مفعّلاً.</p>}
     <input type="hidden" name="customSizeWidthMode" value={widthMode}/><input type="hidden" name="customSizeLengthMode" value={lengthMode}/>
     <div className="dimension-mode-grid">
       <fieldset><legend>العرض</legend><label><input type="radio" checked={widthMode==='flexible'} onChange={()=>setWidthMode('flexible')} disabled={busy}/> يكتبه الزبون</label><label><input type="radio" checked={widthMode==='fixed'} onChange={()=>setWidthMode('fixed')} disabled={busy}/> ثابت من الإدارة</label>{widthMode==='fixed'&&<div className="field"><label>العرض الثابت (م)</label><input type="number" inputMode="decimal" step="0.01" min="0.01" max="20" name="customSizeFixedWidth" defaultValue={config.fixedWidth}/></div>}</fieldset>

@@ -18,7 +18,7 @@ async function ShopContent({params}){
   const [baseProducts,categories,variantOptions]=await Promise.all([
     prisma.product.findMany({where,include:{category:true,variants:{where:{active:true},select:{color:true,pattern:true,size:true,sku:true,stock:true,active:true}}},orderBy,take:q?220:filter==='sale'?120:60}),
     prisma.category.findMany({where:{active:true},orderBy:{sortOrder:'asc'}}),
-    prisma.variant.findMany({where:{active:true},select:{size:true,pattern:true}})
+    prisma.variant.findMany({where:{active:true},select:{size:true,pattern:true,sku:true}})
   ]);
   let products=filter==='sale'?baseProducts.filter(isOnSale):baseProducts;
   let fuzzyUsed=false;
@@ -27,7 +27,7 @@ async function ShopContent({params}){
     products=ranked.slice(0,60).map(x=>x.product);
     fuzzyUsed=products.length>0 && !products.some(p=>String(p.name).toLowerCase().includes(q.toLowerCase()));
   } else products=products.slice(0,60);
-  const rawSizes=[...new Set(variantOptions.map(v=>v.size).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  const rawSizes=[...new Set(variantOptions.filter(v=>!v.sku.startsWith('AT-SIMPLE-')).map(v=>v.size).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const rawPatterns=[...new Set(variantOptions.map(v=>v.pattern).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const activeCategory=categories.find(c=>c.slug===category);
   const activeFilters=[q&&`بحث: ${q}`,activeCategory?.name,size&&`مقاس ${size}`,pattern&&pattern,filter==='new'&&'وصل حديثاً',filter==='best'&&'الأكثر طلباً',filter==='sale'&&'العروض'].filter(Boolean);

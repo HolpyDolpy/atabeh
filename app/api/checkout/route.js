@@ -21,6 +21,8 @@ export async function POST(request){
         const hasCustom=requested.customWidth!==undefined||requested.customLength!==undefined;
         const customConfig=parseCustomSizeConfig(variant.product.gallery);
         const productOptions=parseProductOptions(variant.product.gallery);
+        if(productOptions.simpleProductEnabled&&variant.sku!==productOptions.simpleVariantSku)throw new Error('INVALID_ITEM');
+        if(productOptions.simpleProductEnabled&&!hasCustom)throw new Error('INVALID_CUSTOM_SIZE');
         if(hasCustom&&!customConfig.enabled)throw new Error('INVALID_CUSTOM_SIZE');
         if(hasCustom&&(requested.customWidth===undefined||requested.customLength===undefined))throw new Error('INVALID_CUSTOM_SIZE');
         if(hasCustom){const w=requested.customWidth,l=requested.customLength,widthValid=customConfig.widthMode==='fixed'?Math.abs(w-customConfig.fixedWidth)<0.0001:w>=customConfig.minWidth&&w<=customConfig.maxWidth,lengthValid=customConfig.lengthMode==='fixed'?Math.abs(l-customConfig.fixedLength)<0.0001:l>=customConfig.minLength&&l<=customConfig.maxLength;if(!widthValid||!lengthValid)throw new Error('INVALID_CUSTOM_SIZE')}
