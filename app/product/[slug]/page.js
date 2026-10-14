@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '../../../lib/db';
 import ProductConfigurator from '../../../components/ProductConfigurator';
 import ProductCard from '../../../components/ProductCard';
+import { parseCustomSizeConfig } from '../../../lib/variantDetails';
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
@@ -41,7 +42,8 @@ export default async function ProductPage({ params }) {
     related = [...related, ...fallback];
   }
 
-  const safe = JSON.parse(JSON.stringify(product));
+  const customSize=parseCustomSizeConfig(product.gallery);
+  const safe = JSON.parse(JSON.stringify({...product,customSizeEnabled:customSize.enabled,customSizeMinWidth:customSize.minWidth,customSizeMaxWidth:customSize.maxWidth,customSizeMinLength:customSize.minLength,customSizeMaxLength:customSize.maxLength}));
   const safeRelated = JSON.parse(JSON.stringify(related));
 
   return (

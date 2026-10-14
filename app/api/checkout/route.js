@@ -3,6 +3,7 @@ import { prisma } from '../../../lib/db';
 import { checkoutSchema } from '../../../lib/validators';
 import { clientIp, rateLimit, sameOriginOrThrow, sha256 } from '../../../lib/security';
 import { calculateCarpetPrice } from '../../../lib/pricing';
+import { parseCustomSizeConfig } from '../../../lib/variantDetails';
 
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
@@ -18,9 +19,10 @@ export async function POST(request){
         if(!variant||!variant.active||!variant.product.active||variant.productId!==requested.productId) throw new Error('INVALID_ITEM');
         if(variant.stock<requested.quantity) throw new Error('OUT_OF_STOCK');
         const hasCustom=requested.customWidth!==undefined||requested.customLength!==undefined;
-        if(hasCustom&&!variant.product.customSizeEnabled)throw new Error('INVALID_CUSTOM_SIZE');
+        const customConfig=parseCustomSizeConfig(variant.product.gallery);
+        if(hasCustom&&!customConfig.enabled)throw new Error('INVALID_CUSTOM_SIZE');
         if(hasCustom&&(requested.customWidth===undefined||requested.customLength===undefined))throw new Error('INVALID_CUSTOM_SIZE');
-        if(hasCustom){const p=variant.product,w=requested.customWidth,l=requested.customLength;if(w<Number(p.customSizeMinWidth)||w>Number(p.customSizeMaxWidth)||l<Number(p.customSizeMinLength)||l>Number(p.customSizeMaxLength))throw new Error('INVALID_CUSTOM_SIZE')}
+        if(hasCustom){const w=requested.customWidth,l=requested.customLength;if(w<customConfig.minWidth||w>customConfig.maxWidth||l<customConfig.minLength||l>customConfig.maxLength)throw new Error('INVALID_CUSTOM_SIZE')}
         const orderSize=hasCustom?`${requested.customWidth}x${requested.customLength}`:variant.size;
         const pricing=calculateCarpetPrice(orderSize,variant.price);
         if(!pricing) throw new Error('INVALID_SIZE');
