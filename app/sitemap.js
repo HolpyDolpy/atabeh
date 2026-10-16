@@ -1,6 +1,5 @@
 import { prisma } from '../lib/db';
 import { absoluteUrl } from '../lib/seo';
-import { publicMediaUrl } from '../lib/publicMedia';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +20,7 @@ export default async function sitemap() {
   try {
     const products = await prisma.product.findMany({
       where: { active: true },
-      select: { id: true, slug: true, image: true, updatedAt: true },
+      select: { slug: true, image: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' }
     });
     return [
@@ -31,7 +30,7 @@ export default async function sitemap() {
         lastModified: product.updatedAt,
         changeFrequency: 'weekly',
         priority: 0.8,
-        images: product.image ? [absoluteUrl(publicMediaUrl(product.image,'product',product.id))] : undefined
+        images: product.image ? [product.image.startsWith('http') ? product.image : absoluteUrl(product.image)] : undefined
       }))
     ];
   } catch {

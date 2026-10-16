@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import ProductCard from '../components/ProductCard';
 import PageSkeleton from '../components/PageSkeleton';
 import { Icon } from '../components/Icons';
-import { getPublicHomeSettings, parseShowcaseCards } from '../lib/siteSettings';
+import { getHomeSettings, parseShowcaseCards } from '../lib/siteSettings';
 import { isOnSale } from '../lib/sale';
 import CarouselRail from '../components/CarouselRail';
 import StoreImage from '../components/StoreImage';
@@ -84,7 +84,7 @@ async function CatalogSections(){
 }
 
 export default async function Home(){
-  const home=await getPublicHomeSettings();
+  const home=await getHomeSettings();
   return <main id="main-content">
     <section className="hero-full-v27" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="none" poster={home.heroPoster} aria-hidden="true">{home.heroVideo==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}<source src={home.heroVideo}/></video>
