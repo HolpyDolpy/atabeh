@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard';
 import { Icon } from '../../components/Icons';
 
 export const dynamic = 'force-dynamic';
+export const metadata={title:'عروض السجاد',description:'اكتشف عروض عتبة على السجاد والموكيت، واختر المقاس المناسب لتشاهد السعر النهائي قبل الطلب.',alternates:{canonical:'/sale'}};
 
 export default async function SalePage() {
   const candidates = await prisma.product.findMany({

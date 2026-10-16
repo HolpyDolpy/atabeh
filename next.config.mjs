@@ -3,10 +3,25 @@ const nextConfig = {
   poweredByHeader: false,
   images: {
     dangerouslyAllowSVG: false,
-    contentDispositionType: 'attachment'
+    contentDispositionType: 'attachment',
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 86400,
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: '**.public.blob.vercel-storage.com' },
+      { protocol: 'https', hostname: '**.blob.vercel-storage.com' }
+    ]
   },
   async headers() {
     return [
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
+      },
+      {
+        source: '/videos/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }]
+      },
       {
         source: '/:path*',
         headers: [

@@ -1,1 +1,2 @@
+export const metadata={title:'تواصل معنا',description:'تواصل مع عتبة للسجاد للاستفسار عن المنتجات والمقاسات والألوان والنقشات والتوصيل.',alternates:{canonical:'/contact'}};
 export default function Contact(){return <main id="main-content" className="container"><div className="auth-card"><h1>تواصل معنا</h1><p>ضع هنا رقم الهاتف، واتساب، عنوان المعرض، وأوقات الدوام الخاصة بمتجرك.</p><div className="notice">هذه الصفحة جاهزة للتخصيص ببيانات عتبة الفعلية.</div></div></main>}

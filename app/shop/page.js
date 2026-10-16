@@ -6,6 +6,12 @@ import PageSkeleton from '../../components/PageSkeleton';
 import { scoreProduct } from '../../lib/fuzzySearch';
 import { isOnSale } from '../../lib/sale';
 
+export const metadata = {
+  title: 'تسوّق السجاد والموكيت',
+  description: 'تصفح سجاد وموكيت عتبة حسب النوع واللون والنقشة والمقاس، واختر المقاس المناسب لتعرف السعر النهائي قبل الطلب.',
+  alternates: { canonical: '/shop' }
+};
+
 async function ShopContent({params}){
   const category=String(params?.category||'').slice(0,80), filter=String(params?.filter||'').slice(0,20), size=String(params?.size||'').slice(0,40), pattern=String(params?.pattern||'').slice(0,80), q=String(params?.q||'').slice(0,80).trim(), sort=String(params?.sort||'featured').slice(0,20);
   const where={active:true};

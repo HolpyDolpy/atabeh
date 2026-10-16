@@ -95,6 +95,10 @@ model Product {
   orderItems  OrderItem[]
 
   @@index([categoryId, active])
+  @@index([active, updatedAt])
+  @@index([active, categoryId, createdAt])
+  @@index([active, bestseller, createdAt])
+  @@index([active, isNew, createdAt])
 }
 
 model Variant {
@@ -114,6 +118,7 @@ model Variant {
   updatedAt DateTime @updatedAt
 
   @@index([productId, active])
+  @@index([active, size, pattern])
 }
 
 model Order {

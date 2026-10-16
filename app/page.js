@@ -7,12 +7,15 @@ import { Icon } from '../components/Icons';
 import { getHomeSettings, parseShowcaseCards } from '../lib/siteSettings';
 import { isOnSale } from '../lib/sale';
 import CarouselRail from '../components/CarouselRail';
+import StoreImage from '../components/StoreImage';
+
+export const metadata = { alternates: { canonical: '/' } };
 
 async function CategorySection(){
   const categories=await prisma.category.findMany({where:{active:true},orderBy:[{sortOrder:'asc'},{name:'asc'}],take:5});
   return <section id="collections" className="section section-v7 category-section-v7"><div className="container">
     <div className="section-head section-head-v7"><div><span className="eyebrow">اكتشف المجموعة</span><h2>ابدأ من النوع الذي يناسب بيتك</h2><p className="section-copy">سجاد يناسب ذوقك، من أول نظرة.</p></div><Link className="text-link" href="/shop">عرض كل السجاد</Link></div>
-    {categories.length?<div className={`category-mosaic-v28 category-mosaic-v28--${categories.length}`}>{categories.map((category,index)=><Link key={category.id} className={`category-mosaic-card-v28 ${index===0?'category-mosaic-card-v28--featured':''}`} href={`/shop?category=${category.slug}`}><img src={category.image||'/images/rug-1.png'} alt={category.name} loading={index===0?'eager':'lazy'} decoding="async"/><div><span>{index===0?'المجموعة المختارة':'تصفح المجموعة'}</span><strong>{category.name}</strong><em>اكتشف الآن <b aria-hidden="true">←</b></em></div></Link>)}</div>:<div className="admin-template-box">نعمل على تجهيز مجموعاتنا. تواصل معنا لمساعدتك في الاختيار.</div>}
+    {categories.length?<div className={`category-mosaic-v28 category-mosaic-v28--${categories.length}`}>{categories.map((category,index)=><Link key={category.id} className={`category-mosaic-card-v28 ${index===0?'category-mosaic-card-v28--featured':''}`} href={`/shop?category=${category.slug}`}><StoreImage src={category.image||'/images/rug-1.png'} alt={`تشكيلة ${category.name}`} fill priority={index===0} sizes={index===0?'(max-width: 760px) 100vw, 50vw':'(max-width: 760px) 50vw, 25vw'}/><div><span>{index===0?'المجموعة المختارة':'تصفح المجموعة'}</span><strong>{category.name}</strong><em>اكتشف الآن <b aria-hidden="true">←</b></em></div></Link>)}</div>:<div className="admin-template-box">نعمل على تجهيز مجموعاتنا. تواصل معنا لمساعدتك في الاختيار.</div>}
   </div></section>;
 }
 
@@ -56,8 +59,8 @@ async function MixedDiscoverySection(){
 
 function ShowcaseCard({card,index}){
   const className=`home-showcase-card-v28 home-showcase-card-v28--${card.size}`;
-  if(card.link) return <Link href={card.link} className={className}><img src={card.image} alt={card.title} loading="lazy" decoding="async"/><div><span>{String(index+1).padStart(2,'0')}</span><strong>{card.title}</strong>{card.description&&<small>{card.description}</small>}</div></Link>;
-  return <article className={className}><img src={card.image} alt={card.title} loading="lazy" decoding="async"/><div><span>{String(index+1).padStart(2,'0')}</span><strong>{card.title}</strong>{card.description&&<small>{card.description}</small>}</div></article>;
+  if(card.link) return <Link href={card.link} className={className}><StoreImage src={card.image} alt={card.title} fill sizes={card.size==='large'?'(max-width: 620px) 86vw, 45vw':'(max-width: 620px) 64vw, 24vw'}/><div><span>{String(index+1).padStart(2,'0')}</span><strong>{card.title}</strong>{card.description&&<small>{card.description}</small>}</div></Link>;
+  return <article className={className}><StoreImage src={card.image} alt={card.title} fill sizes={card.size==='large'?'(max-width: 620px) 86vw, 45vw':'(max-width: 620px) 64vw, 24vw'}/><div><span>{String(index+1).padStart(2,'0')}</span><strong>{card.title}</strong>{card.description&&<small>{card.description}</small>}</div></article>;
 }
 
 function WorkShowcase({home}){
@@ -81,7 +84,7 @@ export default async function Home(){
   const home=await getHomeSettings();
   return <main id="main-content">
     <section className="hero-full-v27" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
-      <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="metadata" poster={home.heroPoster} aria-hidden="true"><source src={home.heroVideo}/></video>
+      <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="none" poster={home.heroPoster} aria-hidden="true"><source src={home.heroVideo}/></video>
       <div className="container hero-content-v27"><div className="hero-copy-v27">
         <span className="hero-kicker-v24"><span aria-hidden="true"/> Atabeh Royal Carpet</span>
         <h1>سجاد يغيّر <em>إحساس المكان.</em></h1>

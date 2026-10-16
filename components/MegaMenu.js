@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Icon } from './Icons';
+import StoreImage from './StoreImage';
 
 export default function MegaMenu({ categories,products=[] }) {
   const ref=useRef(null);
@@ -20,7 +21,7 @@ export default function MegaMenu({ categories,products=[] }) {
     <div className="mega-panel mega-panel-v7 mega-panel-v28" onClick={e=>{if(e.target.closest('a'))close()}}>
       <div><h4>الأنواع المتاحة</h4>{visibleCategories.length?visibleCategories.slice(0,middle).map(c=><Link key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>):<span className="small">تصفح المتجر لاكتشاف المتاح.</span>}</div>
       <div><h4>المزيد من الأنواع</h4>{visibleCategories.slice(middle).map(c=><Link key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>)}<Link href="/shop">كل السجاد</Link></div>
-      <div className="mega-products-v28"><div className="mega-products-heading-v28"><span>اختيارات تتجدد</span><Link href="/shop">عرض الكل ←</Link></div>{products.length?<div className="mega-products-grid-v28">{products.map((product,i)=><Link key={product.slug} href={`/product/${product.slug}`} className={`mega-product-card-v28 ${i===0?'mega-product-card-v28--featured':''}`}><img src={product.image||'/images/rug-1.png'} alt={product.name}/><span><small>{product.category?.name||'من تشكيلتنا'}</small><strong>{product.name}</strong></span></Link>)}</div>:<div className="mega-products-empty-v28"><strong>اكتشف تشكيلتنا</strong><span>المنتجات التي تضيفها ستظهر هنا تلقائياً.</span><Link href="/shop">عرض كل السجاد ←</Link></div>}</div>
+      <div className="mega-products-v28"><div className="mega-products-heading-v28"><span>اختيارات تتجدد</span><Link href="/shop">عرض الكل ←</Link></div>{products.length?<div className="mega-products-grid-v28">{products.map((product,i)=><Link key={product.slug} href={`/product/${product.slug}`} className={`mega-product-card-v28 ${i===0?'mega-product-card-v28--featured':''}`}><StoreImage src={product.image||'/images/rug-1.png'} alt={product.name} fill sizes="220px"/><span><small>{product.category?.name||'من تشكيلتنا'}</small><strong>{product.name}</strong></span></Link>)}</div>:<div className="mega-products-empty-v28"><strong>اكتشف تشكيلتنا</strong><span>المنتجات التي تضيفها ستظهر هنا تلقائياً.</span><Link href="/shop">عرض كل السجاد ←</Link></div>}</div>
     </div>
   </details>;
 }

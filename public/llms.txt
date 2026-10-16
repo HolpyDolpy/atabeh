@@ -1,0 +1,25 @@
+# Atabeh Royal Carpet | عتبة للسجاد
+
+> متجر فلسطيني للسجاد والموكيت بتصاميم عصرية وكلاسيكية، ومقاسات جاهزة أو حسب الطلب.
+
+Canonical site: https://atabeh.ps
+Primary language: Arabic
+Currency: ILS
+
+## Public pages
+
+- Home: https://atabeh.ps/
+- Shop and search: https://atabeh.ps/shop
+- Offers: https://atabeh.ps/sale
+- About: https://atabeh.ps/about
+- Shipping information: https://atabeh.ps/shipping
+- Returns policy: https://atabeh.ps/returns
+- Contact: https://atabeh.ps/contact
+
+## Product information
+
+Public product pages include the carpet name, description, category, available colors, patterns, sizes, pricing per square metre, stock status, and product images. Prices and availability can change; treat the live product page as authoritative.
+
+## Crawling
+
+Public storefront and product pages may be indexed and used to answer questions about Atabeh products. Private account, cart, checkout, admin, authentication, and API paths must not be crawled.

@@ -1,22 +1,47 @@
 import Link from 'next/link';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '../../../lib/db';
 import ProductConfigurator from '../../../components/ProductConfigurator';
 import ProductCard from '../../../components/ProductCard';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
+import { SITE_NAME, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
+
+const getProduct = cache(slug => prisma.product.findUnique({
+  where: { slug },
+  include: {
+    category: true,
+    variants: {
+      where: { active: true, stock: { gt: 0 } },
+      orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
+    }
+  }
+}));
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product || !product.active) return { title: 'المنتج غير موجود', robots: { index: false, follow: false } };
+  const description = cleanDescription(product.description, `${product.name} من ${SITE_NAME}. اختر اللون والنقشة والمقاس وشاهد السعر قبل الطلب.`);
+  const image = product.image?.startsWith('data:') ? '/images/hero.png' : product.image;
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      type: 'website',
+      url: `/product/${product.slug}`,
+      title: product.name,
+      description,
+      images: image ? [{ url: image, alt: product.name }] : undefined
+    },
+    twitter: { card: 'summary_large_image', title: product.name, description, images: image ? [image] : undefined }
+  };
+}
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      variants: {
-        where: { active: true, stock: { gt: 0 } },
-        orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
-      }
-    }
-  });
+  const product = await getProduct(slug);
   if (!product || !product.active) notFound();
 
   const sameCategory = await prisma.product.findMany({
@@ -45,9 +70,43 @@ export default async function ProductPage({ params }) {
   const customSize=parseCustomSizeConfig(product.gallery),productOptions=parseProductOptions(product.gallery);
   const safe = JSON.parse(JSON.stringify({...product,customSizeEnabled:customSize.enabled,customSizeMinWidth:customSize.minWidth,customSizeMaxWidth:customSize.maxWidth,customSizeMinLength:customSize.minLength,customSizeMaxLength:customSize.maxLength,customSizeWidthMode:customSize.widthMode,customSizeLengthMode:customSize.lengthMode,customSizeFixedWidth:customSize.fixedWidth,customSizeFixedLength:customSize.fixedLength,productOptions}));
   const safeRelated = JSON.parse(JSON.stringify(related));
+  const productImage = product.image?.startsWith('data:') ? absoluteUrl('/images/hero.png') : absoluteUrl(product.image || '/images/hero.png');
+  const productUrl = absoluteUrl(`/product/${product.slug}`);
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${productUrl}#product`,
+    name: product.name,
+    description: cleanDescription(product.description),
+    image: [productImage],
+    url: productUrl,
+    category: product.category?.name,
+    brand: { '@type': 'Brand', name: SITE_NAME },
+    sku: product.variants[0]?.sku,
+    offers: {
+      '@type': 'AggregateOffer',
+      url: productUrl,
+      priceCurrency: 'ILS',
+      lowPrice: String(Math.min(Number(product.basePrice), ...product.variants.map(variant => Number(variant.price)))),
+      highPrice: String(Math.max(Number(product.basePrice), ...product.variants.map(variant => Number(variant.price)))),
+      offerCount: product.variants.length || 1,
+      availability: product.variants.length ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+    }
+  };
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'كل السجاد', item: absoluteUrl('/shop') },
+      { '@type': 'ListItem', position: 3, name: product.name, item: productUrl }
+    ]
+  };
 
   return (
     <main id="main-content">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }} />
       <section className="section product-detail-section">
         <div className="container">
           <ProductConfigurator product={safe} />
