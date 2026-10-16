@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Icon } from './Icons';
-import { getHomeSettings } from '../lib/siteSettings';
+import { getPublicHomeSettings } from '../lib/siteSettings';
 
 export default async function Footer(){
-  const settings=await getHomeSettings();
+  const settings=await getPublicHomeSettings();
   const socials=[
     {key:'socialInstagram',label:'Instagram',icon:'instagram'},
     {key:'socialTikTok',label:'TikTok',icon:'tiktok'},

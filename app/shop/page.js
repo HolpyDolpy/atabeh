@@ -6,6 +6,7 @@ import PageSkeleton from '../../components/PageSkeleton';
 import { scoreProduct } from '../../lib/fuzzySearch';
 import { isOnSale } from '../../lib/sale';
 import { getCatalogFilterOptions } from '../../lib/catalogCache';
+import { PRODUCT_CARD_SELECT, toPublicProductCard } from '../../lib/publicMedia';
 
 export const metadata = {
   title: 'تسوّق السجاد والموكيت',
@@ -23,7 +24,7 @@ async function ShopContent({params}){
   if(size||pattern) where.variants={some:{active:true,...(size?{size}:{}),...(pattern?{pattern}:{})}};
   const orderBy = sort==='price-asc'?[{basePrice:'asc'}]:sort==='price-desc'?[{basePrice:'desc'}]:sort==='name'?[{name:'asc'}]:[{featured:'desc'},{bestseller:'desc'},{name:'asc'}];
   const [baseProducts,filterOptions]=await Promise.all([
-    prisma.product.findMany({where,include:{category:true,variants:{where:{active:true},select:{color:true,pattern:true,size:true,sku:true,stock:true,active:true}}},orderBy,take:q?220:filter==='sale'?120:60}),
+    prisma.product.findMany({where,select:{...PRODUCT_CARD_SELECT,description:true,variants:{where:{active:true},select:{color:true,pattern:true,size:true,sku:true,stock:true,active:true}}},orderBy,take:q?220:filter==='sale'?120:60}),
     getCatalogFilterOptions()
   ]);
   const {categories,variantOptions}=filterOptions;
@@ -34,6 +35,7 @@ async function ShopContent({params}){
     products=ranked.slice(0,60).map(x=>x.product);
     fuzzyUsed=products.length>0 && !products.some(p=>String(p.name).toLowerCase().includes(q.toLowerCase()));
   } else products=products.slice(0,60);
+  products=products.map(toPublicProductCard);
   const rawSizes=[...new Set(variantOptions.filter(v=>!v.sku.startsWith('AT-SIMPLE-')).map(v=>v.size).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const rawPatterns=[...new Set(variantOptions.map(v=>v.pattern).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
   const activeCategory=categories.find(c=>c.slug===category);
