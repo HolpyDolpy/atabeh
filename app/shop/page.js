@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard';
 import PageSkeleton from '../../components/PageSkeleton';
 import { scoreProduct } from '../../lib/fuzzySearch';
 import { isOnSale } from '../../lib/sale';
+import { getCatalogFilterOptions } from '../../lib/catalogCache';
 
 export const metadata = {
   title: 'تسوّق السجاد والموكيت',
@@ -21,11 +22,11 @@ async function ShopContent({params}){
   if(filter==='sale') where.compareAt={not:null};
   if(size||pattern) where.variants={some:{active:true,...(size?{size}:{}),...(pattern?{pattern}:{})}};
   const orderBy = sort==='price-asc'?[{basePrice:'asc'}]:sort==='price-desc'?[{basePrice:'desc'}]:sort==='name'?[{name:'asc'}]:[{featured:'desc'},{bestseller:'desc'},{name:'asc'}];
-  const [baseProducts,categories,variantOptions]=await Promise.all([
+  const [baseProducts,filterOptions]=await Promise.all([
     prisma.product.findMany({where,include:{category:true,variants:{where:{active:true},select:{color:true,pattern:true,size:true,sku:true,stock:true,active:true}}},orderBy,take:q?220:filter==='sale'?120:60}),
-    prisma.category.findMany({where:{active:true},orderBy:{sortOrder:'asc'}}),
-    prisma.variant.findMany({where:{active:true},select:{size:true,pattern:true,sku:true}})
+    getCatalogFilterOptions()
   ]);
+  const {categories,variantOptions}=filterOptions;
   let products=filter==='sale'?baseProducts.filter(isOnSale):baseProducts;
   let fuzzyUsed=false;
   if(q){

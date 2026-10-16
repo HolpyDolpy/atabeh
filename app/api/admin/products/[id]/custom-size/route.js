@@ -3,6 +3,7 @@ import { requireAdmin } from '../../../../../../lib/auth';
 import { prisma } from '../../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../../lib/security';
 import { parseProductOptions, setCustomSizeConfig } from '../../../../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../../../../lib/cacheInvalidation';
 
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -23,6 +24,7 @@ export async function POST(request,{params}){
   if(!enabled&&parseProductOptions(product.gallery).simpleProductEnabled)return NextResponse.json({error:'لا يمكن إيقاف القياس الخاص أثناء تفعيل وضع المنتج البسيط.'},{status:400});
   const config={enabled,minWidth:values.customSizeMinWidth,maxWidth:values.customSizeMaxWidth,minLength:values.customSizeMinLength,maxLength:values.customSizeMaxLength,widthMode,lengthMode,fixedWidth:widthMode==='fixed'?fixedWidth:values.customSizeMinWidth,fixedLength:lengthMode==='fixed'?fixedLength:values.customSizeMinLength};
   await prisma.product.update({where:{id},data:{gallery:setCustomSizeConfig(product.gallery,config)}});
+  invalidateCatalog();
   if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true});
   return NextResponse.redirect(new URL(`/admin/products/${id}`,request.url),303);
 }

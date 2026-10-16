@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '../../../../../../lib/auth';
 import { prisma } from '../../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../../lib/security';
+import { invalidateCatalog } from '../../../../../../lib/cacheInvalidation';
 
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -9,6 +10,7 @@ export async function POST(request,{params}){
   const {id}=await params;
   try{
     await prisma.category.delete({where:{id}});
+    invalidateCatalog();
     if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true,redirect:'/admin/categories'});
     return NextResponse.redirect(new URL('/admin/categories',request.url),303);
   }catch(err){

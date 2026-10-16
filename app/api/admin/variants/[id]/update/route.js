@@ -5,6 +5,7 @@ import { sameOriginOrThrow } from '../../../../../../lib/security';
 import { cleanImageValue } from '../../../../../../lib/imageInput';
 import { parseCarpetSizeMeters } from '../../../../../../lib/pricing';
 import { detailKey, parseDetailEntries, setDetailEntry } from '../../../../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../../../../lib/cacheInvalidation';
 
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -43,6 +44,7 @@ export async function POST(request,{params}){
       ops.push(prisma.product.update({where:{id:productId},data:{gallery:nextGallery}}));
     }
     await prisma.$transaction(ops);
+    invalidateCatalog();
     return NextResponse.redirect(new URL(`/admin/products/${productId}`,request.url),303)
   }catch{return NextResponse.json({error:'تعذر حفظ الخيار.'},{status:400})}
 }

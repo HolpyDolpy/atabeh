@@ -4,6 +4,7 @@ import { checkoutSchema } from '../../../lib/validators';
 import { clientIp, rateLimit, sameOriginOrThrow, sha256 } from '../../../lib/security';
 import { calculateCarpetPrice } from '../../../lib/pricing';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../lib/cacheInvalidation';
 
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
@@ -43,6 +44,7 @@ export async function POST(request){
       return order;
     },{isolationLevel:'Serializable'});
     const saved=await prisma.order.findUnique({where:{id:result.id},include:{items:true}});
+    invalidateCatalog();
     return NextResponse.json({
       ok:true,
       orderNumber:result.orderNumber,

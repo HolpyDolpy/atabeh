@@ -4,6 +4,7 @@ import { prisma } from '../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../lib/security';
 import { cleanImageValue } from '../../../../lib/imageInput';
 import { setCustomSizeConfig } from '../../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../../lib/cacheInvalidation';
 function makeSlug(name){const base=String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90);return base||`product-${Date.now().toString(36)}`}
 export async function POST(request){
   try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -16,6 +17,6 @@ export async function POST(request){
   if(!name)return NextResponse.json({error:'اكتب اسم المنتج.'},{status:400});if(!categoryId)return NextResponse.json({error:'اختر النوع / المنشأ.'},{status:400});if(!Number.isFinite(basePrice)||basePrice<0)return NextResponse.json({error:'اكتب سعر المتر المربع بشكل صحيح.'},{status:400});if(!image)return NextResponse.json({error:'أضف الصورة الأساسية للمنتج.'},{status:400});
   if(compareAt!==null&&(!Number.isFinite(compareAt)||compareAt<=basePrice))return NextResponse.json({error:'السعر السابق يجب أن يكون أعلى من السعر الحالي.'},{status:400});
   const customConfig={enabled:customSizeEnabled,minWidth:customBounds.customSizeMinWidth,maxWidth:customBounds.customSizeMaxWidth,minLength:customBounds.customSizeMinLength,maxLength:customBounds.customSizeMaxLength};
-  let slug=makeSlug(name);for(let i=0;i<4;i++){try{const created=await prisma.product.create({data:{name,slug,description,categoryId,basePrice,compareAt,image,gallery:setCustomSizeConfig([image],customConfig),featured:f.get('featured')==='true',bestseller:f.get('bestseller')==='true',isNew:f.get('isNew')==='true',active:true}});return request.headers.get('x-requested-with')==='fetch'?NextResponse.json({ok:true,id:created.id}):NextResponse.redirect(new URL('/admin/products',request.url),303)}catch(e){if(e?.code==='P2002'){slug=`${makeSlug(name)}-${Math.random().toString(36).slice(2,6)}`;continue}return NextResponse.json({error:'تعذر إضافة المنتج. حاول مرة أخرى.'},{status:400})}}
+  let slug=makeSlug(name);for(let i=0;i<4;i++){try{const created=await prisma.product.create({data:{name,slug,description,categoryId,basePrice,compareAt,image,gallery:setCustomSizeConfig([image],customConfig),featured:f.get('featured')==='true',bestseller:f.get('bestseller')==='true',isNew:f.get('isNew')==='true',active:true}});invalidateCatalog();return request.headers.get('x-requested-with')==='fetch'?NextResponse.json({ok:true,id:created.id}):NextResponse.redirect(new URL('/admin/products',request.url),303)}catch(e){if(e?.code==='P2002'){slug=`${makeSlug(name)}-${Math.random().toString(36).slice(2,6)}`;continue}return NextResponse.json({error:'تعذر إضافة المنتج. حاول مرة أخرى.'},{status:400})}}
   return NextResponse.json({error:'تعذر إنشاء معرف داخلي للمنتج.'},{status:400});
 }

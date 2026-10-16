@@ -5,6 +5,7 @@ import { sameOriginOrThrow } from '../../../../../../lib/security';
 import { cleanImageValue } from '../../../../../../lib/imageInput';
 import { parseCarpetSizeMeters } from '../../../../../../lib/pricing';
 import { setDetailEntry } from '../../../../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../../../../lib/cacheInvalidation';
 
 function sku(){return `AT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,8).toUpperCase()}`}
 
@@ -42,6 +43,7 @@ export async function POST(request,{params}){
     const ops=sizes.map(size=>prisma.variant.create({data:{productId:id,sku:sku(),size,color,colorHex,pattern,image,price:product.basePrice,stock,active:true}}));
     if(detailImage)ops.push(prisma.product.update({where:{id},data:{gallery:setDetailEntry(product.gallery,color,pattern,detailImage)}}));
     await prisma.$transaction(ops);
+    invalidateCatalog();
     return request.headers.get('x-requested-with')==='fetch'
       ?NextResponse.json({ok:true,count:sizes.length})
       :NextResponse.redirect(new URL(`/admin/products/${id}`,request.url),303);

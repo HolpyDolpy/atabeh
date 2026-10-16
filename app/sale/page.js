@@ -1,18 +1,14 @@
 import Link from 'next/link';
-import { prisma } from '../../lib/db';
 import { isOnSale } from '../../lib/sale';
 import ProductCard from '../../components/ProductCard';
 import { Icon } from '../../components/Icons';
+import { getSaleCatalog } from '../../lib/catalogCache';
 
-export const dynamic = 'force-dynamic';
+export const revalidate=300;
 export const metadata={title:'عروض السجاد',description:'اكتشف عروض عتبة على السجاد والموكيت، واختر المقاس المناسب لتشاهد السعر النهائي قبل الطلب.',alternates:{canonical:'/sale'}};
 
 export default async function SalePage() {
-  const candidates = await prisma.product.findMany({
-    where: { active: true, compareAt: { not: null } },
-    include: { category: true, variants: { where: { active: true, stock: { gt: 0 } }, select: { stock: true, active: true } } },
-    orderBy: { updatedAt: 'desc' }, take: 120
-  });
+  const candidates=await getSaleCatalog();
   const products = candidates.filter(isOnSale);
   return <main id="main-content">
     <div className="sale-page-hero"><div className="container"><span className="eyebrow"><Icon name="tag" size={17}/> عروض عتبة</span><h1>سجاد تحبه، بسعر أجمل.</h1><p>المنتجات التي لها سعر سابق أعلى من السعر الحالي تظهر هنا تلقائياً. اختر المقاس لترى السعر النهائي قبل الطلب.</p></div></div>

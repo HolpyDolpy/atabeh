@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { prisma } from '../../../lib/db';
 import ProductConfigurator from '../../../components/ProductConfigurator';
@@ -7,7 +8,7 @@ import ProductCard from '../../../components/ProductCard';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { SITE_NAME, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
 
-const getProduct = cache(slug => prisma.product.findUnique({
+const productQuery=unstable_cache(slug => prisma.product.findUnique({
   where: { slug },
   include: {
     category: true,
@@ -16,7 +17,27 @@ const getProduct = cache(slug => prisma.product.findUnique({
       orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
     }
   }
-}));
+}),['product-by-slug-v1'],{revalidate:300,tags:['catalog']});
+const getProduct=cache(productQuery);
+
+const relatedQuery=unstable_cache(async(productId,categoryId)=>{
+  const sameCategory=await prisma.product.findMany({
+    where:{active:true,categoryId,id:{not:productId}},
+    include:{category:true,variants:{where:{active:true,stock:{gt:0}},select:{stock:true,active:true}}},
+    orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
+    take:8
+  });
+  if(sameCategory.length>=8)return sameCategory;
+  const existingIds=[productId,...sameCategory.map(item=>item.id)];
+  const fallback=await prisma.product.findMany({
+    where:{active:true,id:{notIn:existingIds}},
+    include:{category:true,variants:{where:{active:true,stock:{gt:0}},select:{stock:true,active:true}}},
+    orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
+    take:8-sameCategory.length
+  });
+  return [...sameCategory,...fallback];
+},['related-products-v1'],{revalidate:300,tags:['catalog']});
+const getRelatedProducts=cache(relatedQuery);
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -44,28 +65,7 @@ export default async function ProductPage({ params }) {
   const product = await getProduct(slug);
   if (!product || !product.active) notFound();
 
-  const sameCategory = await prisma.product.findMany({
-    where: {
-      active: true,
-      categoryId: product.categoryId,
-      id: { not: product.id }
-    },
-    include: { category: true, variants: { where: { active: true, stock: { gt: 0 } }, select: { stock: true, active: true } } },
-    orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
-    take: 8
-  });
-
-  let related = sameCategory;
-  if (related.length < 8) {
-    const existingIds = [product.id, ...related.map(item => item.id)];
-    const fallback = await prisma.product.findMany({
-      where: { active: true, id: { notIn: existingIds } },
-      include: { category: true, variants: { where: { active: true, stock: { gt: 0 } }, select: { stock: true, active: true } } },
-      orderBy: [{ featured: 'desc' }, { bestseller: 'desc' }, { createdAt: 'desc' }],
-      take: 8 - related.length
-    });
-    related = [...related, ...fallback];
-  }
+  const related=await getRelatedProducts(product.id,product.categoryId);
 
   const customSize=parseCustomSizeConfig(product.gallery),productOptions=parseProductOptions(product.gallery);
   const safe = JSON.parse(JSON.stringify({...product,customSizeEnabled:customSize.enabled,customSizeMinWidth:customSize.minWidth,customSizeMaxWidth:customSize.maxWidth,customSizeMinLength:customSize.minLength,customSizeMaxLength:customSize.maxLength,customSizeWidthMode:customSize.widthMode,customSizeLengthMode:customSize.lengthMode,customSizeFixedWidth:customSize.fixedWidth,customSizeFixedLength:customSize.fixedLength,productOptions}));

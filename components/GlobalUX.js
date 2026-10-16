@@ -10,13 +10,13 @@ export default function GlobalUX(){
   const startedAt=useRef(0);
 
   useEffect(()=>{
-    const MIN_VISIBLE=420;
+    const MIN_VISIBLE=0;
     function begin(nextLabel='جاري فتح الصفحة...'){
       startedAt.current=Date.now();
       setLabel(nextLabel);
       setBusy(true);
       clearTimeout(clearTimer.current);
-      clearTimer.current=setTimeout(()=>setBusy(false),12000);
+      clearTimer.current=setTimeout(()=>setBusy(false),5000);
     }
     function end(){
       const elapsed=Date.now()-startedAt.current;

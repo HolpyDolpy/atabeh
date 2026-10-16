@@ -4,13 +4,10 @@ import HeaderAccount, { HeaderAccountFallback } from './HeaderAccount';
 import CategoryBelt from './CategoryBelt';
 import MegaMenu from './MegaMenu';
 import { Icon } from './Icons';
-import { prisma } from '../lib/db';
+import { getNavigationCatalog } from '../lib/catalogCache';
 
 export default async function Header(){
-  const [categories,productCandidates]=await Promise.all([
-    prisma.category.findMany({where:{active:true},orderBy:[{sortOrder:'asc'},{name:'asc'}],select:{name:true,slug:true}}),
-    prisma.product.findMany({where:{active:true},orderBy:{updatedAt:'desc'},take:12,select:{name:true,slug:true,image:true,category:{select:{name:true}}}})
-  ]);
+  const {categories,productCandidates}=await getNavigationCatalog();
   const offset=productCandidates.length?Math.floor(Date.now()/86400000)%productCandidates.length:0;
   const menuProducts=[...productCandidates.slice(offset),...productCandidates.slice(0,offset)].slice(0,3);
   return <>

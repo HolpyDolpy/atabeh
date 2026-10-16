@@ -3,6 +3,7 @@ import { requireAdmin } from '../../../../lib/auth';
 import { sameOriginOrThrow } from '../../../../lib/security';
 import { cleanImageValue } from '../../../../lib/imageInput';
 import { prisma } from '../../../../lib/db';
+import { invalidateSiteSettings } from '../../../../lib/cacheInvalidation';
 
 function cleanText(v,max=500){ return String(v||'').trim().slice(0,max); }
 function cleanOptionalLink(v){ const x=cleanText(v,600); if(!x) return ''; if(!x.startsWith('/')&&!x.startsWith('https://')) throw new Error('BAD_LINK'); return x; }
@@ -36,6 +37,7 @@ export async function POST(request){
       const data={socialInstagram:cleanSocial(f.get('socialInstagram')),socialTikTok:cleanSocial(f.get('socialTikTok')),socialFacebook:cleanSocial(f.get('socialFacebook'))};
       await Promise.all(Object.entries(data).map(([k,v])=>save(k,v)));
     }else return NextResponse.json({error:'اختر قسماً صحيحاً للحفظ.'},{status:400});
+    invalidateSiteSettings();
     return NextResponse.json({ok:true});
   }catch(err){
     const m=String(err?.message||'');

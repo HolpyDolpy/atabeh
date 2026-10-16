@@ -3,6 +3,7 @@ import { requireAdmin } from '../../../../../../lib/auth';
 import { prisma } from '../../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../../lib/security';
 import { parseCustomSizeConfig, setCustomSizeConfig, setProductOptions } from '../../../../../../lib/variantDetails';
+import { invalidateCatalog } from '../../../../../../lib/cacheInvalidation';
 
 export async function POST(request,{params}){
   try{sameOriginOrThrow(request)}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
@@ -27,5 +28,6 @@ export async function POST(request,{params}){
     operations.push(simpleVariant?prisma.variant.update({where:{id:simpleVariant.id},data}):prisma.variant.create({data:{productId:id,sku:simpleVariantSku,...data}}));
   }else if(simpleVariant)operations.push(prisma.variant.update({where:{id:simpleVariant.id},data:{active:false}}));
   await prisma.$transaction(operations);
+  invalidateCatalog();
   return NextResponse.json({ok:true});
 }
