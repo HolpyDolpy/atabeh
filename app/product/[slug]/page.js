@@ -7,36 +7,40 @@ import ProductConfigurator from '../../../components/ProductConfigurator';
 import ProductCard from '../../../components/ProductCard';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { SITE_NAME, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
+import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from '../../../lib/publicMedia';
 
-const productQuery=unstable_cache(slug => prisma.product.findUnique({
-  where: { slug },
-  include: {
-    category: true,
-    variants: {
-      where: { active: true, stock: { gt: 0 } },
-      orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
+const productQuery=unstable_cache(async slug => {
+  const product=await prisma.product.findUnique({
+    where: { slug },
+    include: {
+      category: true,
+      variants: {
+        where: { active: true, stock: { gt: 0 } },
+        orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
+      }
     }
-  }
-}),['product-by-slug-v1'],{revalidate:300,tags:['catalog']});
+  });
+  return toPublicProductDetail(product);
+},['product-by-slug-v2'],{revalidate:300,tags:['catalog']});
 const getProduct=cache(productQuery);
 
 const relatedQuery=unstable_cache(async(productId,categoryId)=>{
   const sameCategory=await prisma.product.findMany({
     where:{active:true,categoryId,id:{not:productId}},
-    include:{category:true,variants:{where:{active:true,stock:{gt:0}},select:{stock:true,active:true}}},
+    select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
     take:8
   });
-  if(sameCategory.length>=8)return sameCategory;
+  if(sameCategory.length>=8)return sameCategory.map(toPublicProductCard);
   const existingIds=[productId,...sameCategory.map(item=>item.id)];
   const fallback=await prisma.product.findMany({
     where:{active:true,id:{notIn:existingIds}},
-    include:{category:true,variants:{where:{active:true,stock:{gt:0}},select:{stock:true,active:true}}},
+    select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
     take:8-sameCategory.length
   });
-  return [...sameCategory,...fallback];
-},['related-products-v1'],{revalidate:300,tags:['catalog']});
+  return [...sameCategory,...fallback].map(toPublicProductCard);
+},['related-products-v2'],{revalidate:300,tags:['catalog']});
 const getRelatedProducts=cache(relatedQuery);
 
 export async function generateMetadata({ params }) {
@@ -44,7 +48,7 @@ export async function generateMetadata({ params }) {
   const product = await getProduct(slug);
   if (!product || !product.active) return { title: 'المنتج غير موجود', robots: { index: false, follow: false } };
   const description = cleanDescription(product.description, `${product.name} من ${SITE_NAME}. اختر اللون والنقشة والمقاس وشاهد السعر قبل الطلب.`);
-  const image = product.image?.startsWith('data:') ? '/images/hero.png' : product.image;
+  const image = product.image || '/images/hero.png';
   return {
     title: product.name,
     description,
@@ -70,7 +74,7 @@ export default async function ProductPage({ params }) {
   const customSize=parseCustomSizeConfig(product.gallery),productOptions=parseProductOptions(product.gallery);
   const safe = JSON.parse(JSON.stringify({...product,customSizeEnabled:customSize.enabled,customSizeMinWidth:customSize.minWidth,customSizeMaxWidth:customSize.maxWidth,customSizeMinLength:customSize.minLength,customSizeMaxLength:customSize.maxLength,customSizeWidthMode:customSize.widthMode,customSizeLengthMode:customSize.lengthMode,customSizeFixedWidth:customSize.fixedWidth,customSizeFixedLength:customSize.fixedLength,productOptions}));
   const safeRelated = JSON.parse(JSON.stringify(related));
-  const productImage = product.image?.startsWith('data:') ? absoluteUrl('/images/hero.png') : absoluteUrl(product.image || '/images/hero.png');
+  const productImage = absoluteUrl(product.image || '/images/hero.png');
   const productUrl = absoluteUrl(`/product/${product.slug}`);
   const productSchema = {
     '@context': 'https://schema.org',
