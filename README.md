@@ -240,9 +240,9 @@ npm.cmd run seed
 
 ## Cloudflare staging and R2 media
 
-The Cloudflare Worker is built with `npm run preview` or deployed with `npm run deploy`. It requires an R2 bucket binding named `PRODUCT_MEDIA`; the checked-in `wrangler.jsonc` points that binding at `atabeh-media`.
+The Cloudflare Worker is built with `npm run preview` or deployed with `npm run deploy`. The initial staging Worker is named `atabeh-store-staging` and does not require DNS changes.
 
-Set `MEDIA_PUBLIC_URL` to the bucket's public `https://pub-….r2.dev` URL in staging. If it is left blank in local development, uploaded objects are served through `/api/media/r2/`. Admin image and video uploads are authenticated and stored in R2. The Admin media migration action safely copies embedded database images and existing Vercel Blob media to R2, updating each database URL only after its object is written successfully.
+R2 is optional and currently postponed. When it is enabled later, add a bucket binding named `PRODUCT_MEDIA` and set `MEDIA_PUBLIC_URL` to the bucket's public `https://pub-….r2.dev` URL. Admin media routes return a setup error while that binding is absent instead of losing or partially saving uploads.
 
 Keep old Vercel Blob objects available until the migration reports that all media is already in R2 and the storefront has been checked. Supabase remains PostgreSQL, so the application uses its pooled connection through `DATABASE_URL` without changing the Prisma models.
 
