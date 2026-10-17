@@ -16,8 +16,8 @@ export default function EmbeddedMediaMigration(){
         const response=await fetch('/api/admin/media/migrate',{method:'POST'});
         const json=await response.json().catch(()=>({}));
         if(!response.ok) throw new Error(json.error||'تعذر نقل الصور القديمة.');
-        if(json.done){setMessage(completed?`تم نقل ${completed} صورة. لم تعد صور المنتجات تمر عبر خادم الموقع.`:'كل الصور محفوظة بالفعل في التخزين السريع.');return}
-        if(json.migrated){completed+=1;setMigrated(completed);setMessage(`تم نقل ${completed} صورة${json.label?` — ${json.label}`:''}`)}
+        if(json.done){setMessage(completed?`تم نقل ${completed} ملف إلى Cloudflare R2.`:'كل الصور والفيديوهات محفوظة بالفعل في Cloudflare R2.');return}
+        if(json.migrated){completed+=1;setMigrated(completed);setMessage(`تم نقل ${completed} ملف${json.label?` — ${json.label}`:''}`)}
       }
       throw new Error('عدد الصور كبير جداً لإكماله في جلسة واحدة. اضغط الزر مرة أخرى للمتابعة.');
     }catch(e){setError(e?.message||'تعذر نقل الصور القديمة.');}
@@ -25,9 +25,9 @@ export default function EmbeddedMediaMigration(){
   }
 
   return <div className="admin-card-v6 media-migration-card">
-    <h2>تقليل Fast Origin Transfer</h2>
-    <p>الصور القديمة المحفوظة داخل قاعدة البيانات تمر عبر خادم الموقع. انقلها مرة واحدة إلى التخزين المباشر لإيقاف استهلاك Fast Origin لكل صورة جديدة يفتحها الزوار.</p>
-    <button className="btn btn-primary" type="button" onClick={start} disabled={busy}>{busy?`جاري النقل${migrated?` (${migrated})`:''}`:'نقل الصور القديمة الآن'}</button>
+    <h2>نقل الوسائط إلى Cloudflare R2</h2>
+    <p>ينقل هذا الإجراء الصور والفيديوهات القديمة من قاعدة البيانات أو Vercel Blob إلى Cloudflare R2، ثم يحدّث الرابط فقط بعد نجاح كل ملف.</p>
+    <button className="btn btn-primary" type="button" onClick={start} disabled={busy}>{busy?`جاري النقل${migrated?` (${migrated})`:''}`:'نقل الوسائط القديمة الآن'}</button>
     {busy&&<div className="upload-progress"><span className="media-migration-progress"/></div>}
     {message&&<p className="small media-migration-message" aria-live="polite">{message}</p>}
     {error&&<p className="inline-warning" role="alert">{error}</p>}

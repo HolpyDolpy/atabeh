@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { upload } from '@vercel/blob/client';
+import { uploadMedia } from '../lib/clientMediaUpload';
 
 export default function AdminVideoPicker({name='heroVideo', label='فيديو الواجهة', defaultValue=''}) {
   const [value,setValue]=useState(defaultValue||'');
@@ -24,18 +24,14 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
     setBusy(true);setError('');setProgress(0);
     try{
       const safe=(file.name||'hero-video').replace(/[^a-zA-Z0-9._-]+/g,'-');
-      const blob=await upload(`homepage/${safe}`,file,{
-        access:'public',
-        handleUploadUrl:'/api/admin/upload/video',
-        multipart:true,
-        onUploadProgress:({percentage})=>setProgress(Math.round(percentage||0))
-      });
+      const uploadFile=new File([file],safe,{type:file.type});
+      const blob=await uploadMedia(uploadFile,'video',setProgress);
       setValue(blob.url);
       setProgress(100);
     }catch(e){
       const msg=String(e?.message||'');
-      if(msg.includes('BLOB')||msg.toLowerCase().includes('token')){
-        setError('خدمة رفع الفيديو غير مهيأة بشكل صحيح. تحقق من Vercel Blob ثم أعد المحاولة.');
+      if(msg.includes('R2')||msg.includes('غير مهيأ')){
+        setError('خدمة Cloudflare R2 غير مهيأة بعد.');
       }else if(msg.includes('مصرح')||msg.toLowerCase().includes('unauthorized')){
         setError('انتهت جلسة الإدارة أو لا تملك الصلاحية. سجّل الدخول من جديد ثم حاول مرة أخرى.');
       }else{
@@ -56,7 +52,7 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
     {busy&&<div className="upload-progress" aria-label={`تم رفع ${progress}%`}><span style={{width:`${progress}%`}}/></div>}
     {showUrl&&<input className="admin-image-url" value={value} onChange={e=>setValue(e.target.value)} placeholder="https://.../video.mp4 أو /videos/hero-loop.mp4"/>}
     {value&&<div className="admin-video-preview"><video src={value} controls muted playsInline preload="metadata"/></div>}
-    <p className="small">يفضل MP4 بحجم مناسب للويب. الرفع الكبير يتم مباشرة إلى Vercel Blob حتى لا يعلق الموقع.</p>
+    <p className="small">يفضل MP4 بحجم مناسب للويب. يتم حفظ الفيديو في Cloudflare R2.</p>
     {error&&<p className="inline-warning">{error}</p>}
   </div>;
 }

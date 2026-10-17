@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run preview`; never commit real values.
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+APP_URL="http://127.0.0.1:8787"
+NEXT_PUBLIC_WHATSAPP_NUMBER="972599085646"
+SESSION_COOKIE_NAME="atabeh_session"
+# Leave blank in local preview to serve R2 objects through /api/media/r2/.
+# In Cloudflare staging, use the bucket's public https://pub-....r2.dev URL.
+MEDIA_PUBLIC_URL=""

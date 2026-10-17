@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ['@prisma/client', '.prisma/client'],
   images: {
     dangerouslyAllowSVG: false,
     contentDispositionType: 'attachment',
@@ -8,6 +9,7 @@ const nextConfig = {
     minimumCacheTTL: 86400,
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: '**.r2.dev' },
       { protocol: 'https', hostname: '**.public.blob.vercel-storage.com' },
       { protocol: 'https', hostname: '**.blob.vercel-storage.com' }
     ]
@@ -31,10 +33,14 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
           { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
-          { key: 'Content-Security-Policy', value: "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com; media-src 'self' blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; font-src 'self' data:; connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+          { key: 'Content-Security-Policy', value: "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.r2.dev https://*.public.blob.vercel-storage.com; media-src 'self' blob: https://*.r2.dev https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
         ]
       }
     ];
   }
 };
 export default nextConfig;
+
+if (process.env.NODE_ENV === 'development') {
+  import('@opennextjs/cloudflare').then(module => module.initOpenNextCloudflareForDev());
+}

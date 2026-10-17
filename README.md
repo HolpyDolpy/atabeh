@@ -200,7 +200,7 @@ Admin category/product/variant forms support image upload and mobile camera capt
 
 ### Email verification with Resend
 
-Add these server-side environment variables locally and in Vercel:
+Add these server-side environment variables locally and in the hosting provider:
 
 ```env
 RESEND_API_KEY="re_..."
@@ -238,8 +238,13 @@ npm.cmd run seed
 - Search uses fuzzy matching across product names, category/type, colors, patterns, sizes and SKU, so close spellings can still produce results.
 - V14 adds the SiteSetting Prisma model; run `npx.cmd prisma db push` after upgrading.
 
-## V16: homepage video upload
-The admin homepage editor can upload MP4/WebM/MOV videos directly to Vercel Blob. Connect a **Vercel Blob** store to the Vercel project so `BLOB_READ_WRITE_TOKEN` is added automatically. Client uploads are used so large videos do not pass through the Vercel Function body limit.
+## Cloudflare staging and R2 media
+
+The Cloudflare Worker is built with `npm run preview` or deployed with `npm run deploy`. It requires an R2 bucket binding named `PRODUCT_MEDIA`; the checked-in `wrangler.jsonc` points that binding at `atabeh-media`.
+
+Set `MEDIA_PUBLIC_URL` to the bucket's public `https://pub-….r2.dev` URL in staging. If it is left blank in local development, uploaded objects are served through `/api/media/r2/`. Admin image and video uploads are authenticated and stored in R2. The Admin media migration action safely copies embedded database images and existing Vercel Blob media to R2, updating each database URL only after its object is written successfully.
+
+Keep old Vercel Blob objects available until the migration reports that all media is already in R2 and the storefront has been checked. Supabase remains PostgreSQL, so the application uses its pooled connection through `DATABASE_URL` without changing the Prisma models.
 
 The **Add Type** form now submits in-place with inline Arabic validation. Invalid input or duplicate slugs no longer reload/reset the entire form.
 

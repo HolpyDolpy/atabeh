@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { upload } from '@vercel/blob/client';
+import { uploadMedia } from '../lib/clientMediaUpload';
 
 function canvasBlob(canvas, type, quality) {
   return new Promise((resolve, reject) => canvas.toBlob(
@@ -62,18 +62,13 @@ export default function AdminImagePicker({ name='image', label='الصورة', d
       const extension = compressed.type === 'image/webp' ? 'webp' : 'jpg';
       const base = String(file.name || 'product-image').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 80) || 'product-image';
       const uploadFile = new File([compressed], `${base}.${extension}`, { type: compressed.type });
-      const result = await upload(`images/${base}.${extension}`, uploadFile, {
-        access: 'public',
-        handleUploadUrl: '/api/admin/upload/image',
-        multipart: false,
-        onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage || 0))
-      });
+      const result = await uploadMedia(uploadFile,'image',setProgress);
       changeValue(result.url);
       setProgress(100);
     }
     catch (e) {
       const message = String(e?.message || '');
-      if (message.includes('BLOB') || message.toLowerCase().includes('token')) setError('خدمة رفع الصور غير مهيأة. اربط Vercel Blob بالمشروع ثم حاول مرة أخرى.');
+      if (message.includes('R2') || message.includes('غير مهيأ')) setError('خدمة Cloudflare R2 غير مهيأة بعد.');
       else if (message.includes('مصرح') || message.toLowerCase().includes('unauthorized')) setError('انتهت جلسة الإدارة. سجّل الدخول من جديد ثم حاول مرة أخرى.');
       else setError(message || 'تعذر معالجة الصورة أو رفعها.');
     }
