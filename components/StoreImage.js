@@ -2,6 +2,10 @@ import Image from 'next/image';
 
 function canUseOptimizer(src) {
   const value = String(src || '');
+  // Database-backed media is already compressed and served with immutable CDN
+  // caching. Sending it through /_next/image adds another server round-trip and
+  // can make a page of product photos stall on a cold deployment.
+  if (value.startsWith('/api/media/')) return false;
   return value.startsWith('/') || /^https:\/\/images\.unsplash\.com\//i.test(value) || /^https:\/\/[^/]+\.blob\.vercel-storage\.com\//i.test(value) || /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//i.test(value);
 }
 

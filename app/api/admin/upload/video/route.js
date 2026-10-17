@@ -13,9 +13,9 @@ export async function POST(request){
         }
         return {
           allowedContentTypes:['video/mp4','video/webm','video/quicktime'],
-          maximumSizeInBytes:250*1024*1024,
+          maximumSizeInBytes:40*1024*1024,
           addRandomSuffix:true,
-          cacheControlMaxAge:60*60*24*30
+          cacheControlMaxAge:60*60*24*365
         };
       },
       // Blob calls this endpoint again from Vercel after the browser upload finishes.

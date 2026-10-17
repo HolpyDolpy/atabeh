@@ -8,6 +8,7 @@ import { isOnSale } from '../lib/sale';
 import CarouselRail from '../components/CarouselRail';
 import StoreImage from '../components/StoreImage';
 import { getHomepageCatalog } from '../lib/catalogCache';
+import HeroMedia from '../components/HeroMedia';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
@@ -87,7 +88,7 @@ export default async function Home(){
   const home=await getPublicHomeSettings();
   return <main id="main-content">
     <section className="hero-full-v27" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
-      <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="none" poster={home.heroPoster} aria-hidden="true">{home.heroVideo==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}<source src={home.heroVideo}/></video>
+      <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
       <div className="container hero-content-v27"><div className="hero-copy-v27">
         <span className="hero-kicker-v24"><span aria-hidden="true"/> Atabeh Royal Carpet</span>
         <h1>سجاد يغيّر <em>إحساس المكان.</em></h1>

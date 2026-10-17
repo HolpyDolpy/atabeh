@@ -44,6 +44,8 @@ export async function GET(_request,{params}){
     'Content-Type':`image/${mime}`,
     'Content-Length':String(body.length),
     'Cache-Control':'public, max-age=31536000, immutable',
+    'CDN-Cache-Control':'public, max-age=31536000, immutable',
+    'Vercel-CDN-Cache-Control':'public, max-age=31536000, immutable',
     'X-Content-Type-Options':'nosniff'
   }});
 }

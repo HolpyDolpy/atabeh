@@ -17,8 +17,8 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
       setError('اختر فيديو MP4 أو WebM أو MOV.');
       return;
     }
-    if(file.size>250*1024*1024){
-      setError('حجم الفيديو كبير جداً. الحد الأقصى 250MB.');
+    if(file.size>40*1024*1024){
+      setError('حجم الفيديو كبير جداً للواجهة الرئيسية. الحد الأقصى 40MB لتقليل استهلاك البيانات وتسريع الموقع.');
       return;
     }
     setBusy(true);setError('');setProgress(0);
