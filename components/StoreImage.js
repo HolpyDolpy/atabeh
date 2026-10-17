@@ -2,11 +2,12 @@ import Image from 'next/image';
 
 function canUseOptimizer(src) {
   const value = String(src || '');
-  // Database-backed media is already compressed and served with immutable CDN
-  // caching. Sending it through /_next/image adds another server round-trip and
-  // can make a page of product photos stall on a cold deployment.
+  // Database-backed and Blob media are already compressed and CDN-cached.
+  // Sending either through /_next/image adds an origin/transform round trip,
+  // which increases Fast Origin Transfer and can stall a cold product grid.
   if (value.startsWith('/api/media/')) return false;
-  return value.startsWith('/') || /^https:\/\/images\.unsplash\.com\//i.test(value) || /^https:\/\/[^/]+\.blob\.vercel-storage\.com\//i.test(value) || /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//i.test(value);
+  if (/^https:\/\/[^/]+\.(?:public\.)?blob\.vercel-storage\.com\//i.test(value)) return false;
+  return value.startsWith('/') || /^https:\/\/images\.unsplash\.com\//i.test(value);
 }
 
 export default function StoreImage({ src, alt, priority = false, fill = false, sizes, width, height, ...props }) {
