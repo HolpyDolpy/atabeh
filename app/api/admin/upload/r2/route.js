@@ -42,21 +42,24 @@ export async function POST(request){
     const contentType=String(request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
     if(!rule.allowed.has(contentType)) return Response.json({error:'صيغة الملف غير مدعومة.'},{status:415});
 
-    const declaredSize=Number(request.headers.get('content-length')||0);
+    // Browser XHR sends File bytes with a known Content-Length. Require it
+    // rather than buffering an unknown-size upload in the Worker.
+    const lengthHeader=request.headers.get('content-length');
+    const declaredSize=Number(lengthHeader);
+    if(!lengthHeader || !Number.isSafeInteger(declaredSize) || declaredSize<=0){
+      return Response.json({error:'تعذر تحديد حجم الملف. حاول إعادة الرفع.'},{status:411});
+    }
     if(declaredSize>rule.max) return Response.json({error:'حجم الملف أكبر من الحد المسموح.'},{status:413});
-
-    const body=await request.arrayBuffer();
-    if(!body.byteLength) return Response.json({error:'الملف فارغ.'},{status:400});
-    if(body.byteLength>rule.max) return Response.json({error:'حجم الملف أكبر من الحد المسموح.'},{status:413});
+    if(!request.body) return Response.json({error:'الملف فارغ.'},{status:400});
 
     const extension=EXTENSIONS[contentType];
     const base=safeBaseName(url.searchParams.get('name'),kind==='image'?'product-image':'hero-video');
     const key=`${rule.folder}/${Date.now()}-${crypto.randomUUID()}-${base}.${extension}`;
-    const stored=await putProductMedia(key,body,{
+    const stored=await putProductMedia(key,request.body,{
       contentType,
       metadata:{uploadedBy:'atabeh-admin',kind}
     });
-    return Response.json({...stored,size:body.byteLength});
+    return Response.json({...stored,size:declaredSize});
   }catch(error){
     console.error('R2 upload error:',error);
     const setup=String(error?.message||'').includes('R2_PRODUCT_MEDIA_NOT_CONFIGURED');
