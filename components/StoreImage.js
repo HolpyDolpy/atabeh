@@ -1,5 +1,16 @@
 import Image from 'next/image';
 
+const OPTIMIZED_STATIC_IMAGES = new Map([
+  ['/images/hero.png', '/images/hero.webp'],
+  ['/images/rug-1.png', '/images/rug-1.webp'],
+  ['/images/rug-2.png', '/images/rug-2.webp'],
+  ['/images/rug-3.png', '/images/rug-3.webp'],
+  ['/images/rug-beige.png', '/images/rug-beige.webp'],
+  ['/images/rug-blue.png', '/images/rug-blue.webp'],
+  ['/images/rug-burgundy.png', '/images/rug-burgundy.webp'],
+  ['/images/rug-gray.png', '/images/rug-gray.webp']
+]);
+
 function canUseOptimizer(src) {
   const value = String(src || '');
   // Database-backed and Blob media are already compressed and CDN-cached.
@@ -11,7 +22,8 @@ function canUseOptimizer(src) {
 }
 
 export default function StoreImage({ src, alt, priority = false, fill = false, sizes, width, height, ...props }) {
-  const safeSrc = src || '/images/rug-1.png';
+  const originalSrc = String(src || '/images/rug-1.webp');
+  const safeSrc = OPTIMIZED_STATIC_IMAGES.get(originalSrc) || originalSrc;
   if (!canUseOptimizer(safeSrc)) {
     return <img src={safeSrc} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : undefined} {...props} />;
   }

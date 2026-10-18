@@ -34,13 +34,13 @@ export const metadata = {
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [{ url: '/images/hero.png', width: 1200, height: 1200, alt: SITE_NAME }]
+    images: [{ url: '/images/hero.webp', width: 1200, height: 1200, alt: SITE_NAME }]
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/images/hero.png']
+    images: ['/images/hero.webp']
   },
   robots: {
     index: true,

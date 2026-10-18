@@ -48,7 +48,7 @@ export async function generateMetadata({ params }) {
   const product = await getProduct(slug);
   if (!product || !product.active) return { title: 'المنتج غير موجود', robots: { index: false, follow: false } };
   const description = cleanDescription(product.description, `${product.name} من ${SITE_NAME}. اختر اللون والنقشة والمقاس وشاهد السعر قبل الطلب.`);
-  const image = product.image || '/images/hero.png';
+  const image = product.image || '/images/hero.webp';
   return {
     title: product.name,
     description,
@@ -74,7 +74,7 @@ export default async function ProductPage({ params }) {
   const customSize=parseCustomSizeConfig(product.gallery),productOptions=parseProductOptions(product.gallery);
   const safe = JSON.parse(JSON.stringify({...product,customSizeEnabled:customSize.enabled,customSizeMinWidth:customSize.minWidth,customSizeMaxWidth:customSize.maxWidth,customSizeMinLength:customSize.minLength,customSizeMaxLength:customSize.maxLength,customSizeWidthMode:customSize.widthMode,customSizeLengthMode:customSize.lengthMode,customSizeFixedWidth:customSize.fixedWidth,customSizeFixedLength:customSize.fixedLength,productOptions}));
   const safeRelated = JSON.parse(JSON.stringify(related));
-  const productImage = absoluteUrl(product.image || '/images/hero.png');
+  const productImage = absoluteUrl(product.image || '/images/hero.webp');
   const productUrl = absoluteUrl(`/product/${product.slug}`);
   const productSchema = {
     '@context': 'https://schema.org',
