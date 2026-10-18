@@ -31,7 +31,19 @@ async function loadImage(type,id){
   return '';
 }
 
-export async function GET(_request,{params}){
+export async function GET(request,{params}){
+  // An immutable, versioned media URL is safe to cache at the edge. Avoid
+  // repeatedly querying PostgreSQL and decoding legacy base64 on hot paths.
+  // Cache API is best effort and unavailable during Node.js development.
+  const requestUrl=new URL(request.url);
+  const cacheable=request.method==='GET' && requestUrl.searchParams.has('v');
+  const edgeCache=cacheable&&typeof caches!=='undefined'?caches.default:null;
+  if(edgeCache){
+    try{
+      const hit=await edgeCache.match(request);
+      if(hit) return hit;
+    }catch(error){console.warn('Media cache lookup failed:',error?.message||error)}
+  }
   const {type,id}=await params;
   const source=await loadImage(String(type||''),String(id||''));
   if(!isEmbeddedImage(source)) return new NextResponse('Not found',{status:404});
@@ -40,7 +52,7 @@ export async function GET(_request,{params}){
   const mime=match[1].toLowerCase()==='jpg'?'jpeg':match[1].toLowerCase();
   let body;
   try{body=Buffer.from(match[2],'base64')}catch{return new NextResponse('Invalid image',{status:422})}
-  return new NextResponse(body,{headers:{
+  const response=new NextResponse(body,{headers:{
     'Content-Type':`image/${mime}`,
     'Content-Length':String(body.length),
     'Cache-Control':'public, max-age=31536000, immutable',
@@ -48,4 +60,11 @@ export async function GET(_request,{params}){
     'Vercel-CDN-Cache-Control':'public, max-age=31536000, immutable',
     'X-Content-Type-Options':'nosniff'
   }});
+  if(edgeCache){
+    // Best-effort write. Avoid blocking a successful image response if the
+    // Worker is configured without Cache API support.
+    try{await edgeCache.put(request,response.clone())}
+    catch(error){console.warn('Media cache write failed:',error?.message||error)}
+  }
+  return response;
 }
