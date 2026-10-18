@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check data-copy script syntax (no database access)
+        run: node --check scripts/copy-postgres-to-supabase.mjs
       - name: Build OpenNext Cloudflare Worker
         run: npx opennextjs-cloudflare build
       - name: Check secrets required for staging deployment
@@ -37,3 +39,9 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
       - name: Deploy existing staging Worker (production domain unchanged)
         run: npx opennextjs-cloudflare deploy
+      - name: Bind existing staging Worker to Supabase (never touches Vercel)
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL || secrets.DATABASE_URL }}
+        shell: bash
+        run: |
+          printf '%s' "$STAGING_DATABASE_URL" | npx wrangler secret put DATABASE_URL --name atabeh-store-staging
