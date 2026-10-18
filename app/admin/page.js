@@ -4,23 +4,33 @@ import Link from 'next/link';
 import { prisma } from '../../lib/db';
 import EmbeddedMediaMigration from '../../components/EmbeddedMediaMigration';
 
+// Aggregate dashboard totals inside PostgreSQL rather than issuing seven
+// Prisma statements and serializing seven independent result objects on the
+// resource-constrained Cloudflare Worker. These are read-only statistics.
 async function loadAdminStats(){
   try{
-    const values=await prisma.$transaction([
-      prisma.product.count(),
-      prisma.category.count(),
-      prisma.user.count(),
-      prisma.order.count(),
-      prisma.order.count({where:{status:'PENDING'}}),
-      prisma.order.aggregate({_sum:{total:true},where:{status:{in:['PAID','PROCESSING','SHIPPED','DELIVERED']}}}),
-      prisma.variant.count({where:{active:true,stock:{lte:3}}})
-    ]);
-    return {available:true,values};
+    const rows = await prisma.$queryRaw`
+      SELECT
+        (SELECT COUNT(*)::integer FROM "Product") AS "products",
+        (SELECT COUNT(*)::integer FROM "Category") AS "categories",
+        (SELECT COUNT(*)::integer FROM "User") AS "users",
+        (SELECT COUNT(*)::integer FROM "Order") AS "orders",
+        (SELECT COUNT(*)::integer FROM "Order" WHERE "status" = 'PENDING') AS "pending",
+        COALESCE(
+          (SELECT SUM("total") FROM "Order"
+            WHERE "status" IN ('PAID', 'PROCESSING', 'SHIPPED', 'DELIVERED')),
+          0
+        ) AS "revenue",
+        (SELECT COUNT(*)::integer FROM "Variant"
+          WHERE "active" = true AND "stock" <= 3) AS "lowStock"
+    `;
+    const s=rows[0];
+    return {available:true,values:[
+      s.products,s.categories,s.users,s.orders,s.pending,
+      {_sum:{total:s.revenue}},s.lowStock
+    ]};
   }catch(error){
-    // Statistics must never block access to the controls below them. In
-    // particular, a temporary aggregate/query failure should not prevent an
-    // administrator from repairing or migrating catalog media.
-    console.error('Admin dashboard statistics unavailable:',error);
+    console.error('Admin dashboard statistics unavailable:',error?.code||error?.message||error);
     return {available:false,values:[0,0,0,0,0,{_sum:{total:0}},0]};
   }
 }
