@@ -1,3 +1,5 @@
+import { requireAdmin } from '../../../../lib/auth';
+import { redirect } from 'next/navigation';
 import AdminImagePicker from '../../../../components/AdminImagePicker';
 import VariantCreateForm from '../../../../components/VariantCreateForm';
 import AdminDeleteButton from '../../../../components/AdminDeleteButton';
@@ -15,6 +17,7 @@ function groupVariants(variants,detailImages){
 }
 
 export default async function EditProduct({params}){
+  if(!await requireAdmin()) redirect('/login');
  const {id}=await params;
  const [product,categories]=await Promise.all([
   prisma.product.findUnique({where:{id},include:{category:true,variants:{orderBy:[{color:'asc'},{pattern:'asc'},{size:'asc'}]}}}),
