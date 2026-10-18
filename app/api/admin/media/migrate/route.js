@@ -38,7 +38,9 @@ async function loadMedia(source){
   const embedded=parseEmbedded(source);
   if(embedded) return embedded;
   if(!isVercelBlob(source)) return null;
-  const response=await fetch(source,{redirect:'follow'});
+  let response;
+  try{response=await fetch(source,{redirect:'follow',signal:AbortSignal.timeout(12_000)})}
+  catch{throw new Error('MEDIA_DOWNLOAD_FAILED')}
   if(!response.ok) throw new Error(`MEDIA_DOWNLOAD_${response.status}`);
   const declaredSize=Number(response.headers.get('content-length')||0);
   if(declaredSize>MAX_MEDIA_BYTES) throw new Error('MEDIA_TOO_LARGE');
@@ -50,36 +52,62 @@ async function loadMedia(source){
   return {body,contentType,extension};
 }
 
-async function nextCandidate(){
+function candidateKey(candidate){
+  return createHash('sha256')
+    .update(`${candidate.kind}:${candidate.id||''}:${candidate.index??''}:${candidate.source||''}`)
+    .digest('hex')
+    .slice(0,24);
+}
+
+function availableCandidate(candidates,skipped){
+  return candidates.find(candidate=>!skipped.has(candidateKey(candidate)))||null;
+}
+
+async function nextCandidate(skipped){
   const oldImage={OR:[{image:{startsWith:'data:image/'}},{image:{contains:'blob.vercel-storage.com'}}]};
-  const product=await prisma.product.findFirst({where:oldImage,select:{id:true,image:true}});
-  if(product) return {kind:'product',id:product.id,source:product.image,label:'صورة منتج'};
-  const category=await prisma.category.findFirst({where:oldImage,select:{id:true,image:true}});
-  if(category) return {kind:'category',id:category.id,source:category.image,label:'صورة قسم'};
-  const variant=await prisma.variant.findFirst({where:oldImage,select:{id:true,image:true}});
-  if(variant) return {kind:'variant',id:variant.id,source:variant.image,label:'صورة سجادة فرعية'};
+  const products=await prisma.product.findMany({where:oldImage,select:{id:true,image:true},take:500});
+  const product=availableCandidate(products.map(row=>({kind:'product',id:row.id,source:row.image,label:'صورة منتج'})),skipped);
+  if(product) return product;
+  const categories=await prisma.category.findMany({where:oldImage,select:{id:true,image:true},take:500});
+  const category=availableCandidate(categories.map(row=>({kind:'category',id:row.id,source:row.image,label:'صورة قسم'})),skipped);
+  if(category) return category;
+  const variants=await prisma.variant.findMany({where:oldImage,select:{id:true,image:true},take:500});
+  const variant=availableCandidate(variants.map(row=>({kind:'variant',id:row.id,source:row.image,label:'صورة سجادة فرعية'})),skipped);
+  if(variant) return variant;
 
   for(const key of ['heroPoster','heroVideo']){
     const row=await prisma.siteSetting.findUnique({where:{key},select:{value:true}});
-    if(isOldMedia(row?.value)) return {kind:key,source:row.value,label:key==='heroVideo'?'فيديو الواجهة':'غلاف الواجهة'};
+    const candidate={kind:key,source:row?.value,label:key==='heroVideo'?'فيديو الواجهة':'غلاف الواجهة'};
+    if(isOldMedia(row?.value)&&!skipped.has(candidateKey(candidate))) return candidate;
   }
 
   const showcase=await prisma.siteSetting.findUnique({where:{key:'showcaseCards'},select:{value:true}});
   try{
     const cards=JSON.parse(showcase?.value||'[]');
-    const index=Array.isArray(cards)?cards.findIndex(card=>isOldMedia(card?.image)):-1;
-    if(index>=0) return {kind:'showcase',index,source:cards[index].image,original:showcase.value,cards,label:'صورة من أعمالنا'};
+    if(Array.isArray(cards)){
+      for(let index=0;index<cards.length;index++){
+        if(!isOldMedia(cards[index]?.image)) continue;
+        const candidate={kind:'showcase',index,source:cards[index].image,original:showcase.value,cards,label:'صورة من أعمالنا'};
+        if(!skipped.has(candidateKey(candidate))) return candidate;
+      }
+    }
   }catch{}
 
-  const products=await prisma.product.findMany({where:{gallery:{isEmpty:false}},select:{id:true,gallery:true}});
-  for(const row of products){
+  const galleryProducts=await prisma.product.findMany({where:{gallery:{isEmpty:false}},select:{id:true,gallery:true}});
+  for(const row of galleryProducts){
     for(let index=0;index<row.gallery.length;index++){
       const item=row.gallery[index];
-      if(isOldMedia(item)) return {kind:'gallery',id:row.id,index,source:item,gallery:row.gallery,label:'صورة معرض'};
+      if(isOldMedia(item)){
+        const candidate={kind:'gallery',id:row.id,index,source:item,gallery:row.gallery,label:'صورة معرض'};
+        if(!skipped.has(candidateKey(candidate))) return candidate;
+      }
       if(typeof item==='string'&&item.startsWith(DETAIL_PREFIX)){
         try{
           const payload=JSON.parse(item.slice(DETAIL_PREFIX.length));
-          if(isOldMedia(payload?.image)) return {kind:'detail',id:row.id,index,source:payload.image,gallery:row.gallery,payload,label:'صورة تفاصيل'};
+          if(isOldMedia(payload?.image)){
+            const candidate={kind:'detail',id:row.id,index,source:payload.image,gallery:row.gallery,payload,label:'صورة تفاصيل'};
+            if(!skipped.has(candidateKey(candidate))) return candidate;
+          }
         }catch{}
       }
     }
@@ -104,12 +132,28 @@ async function saveUrl(candidate,url){
   return 0;
 }
 
-export async function POST(){
+export async function POST(request){
   if(!await requireAdmin()) return Response.json({error:'غير مصرح.'},{status:401});
+  let candidate;
   try{
-    const candidate=await nextCandidate();
+    const body=await request.json().catch(()=>({}));
+    const skipped=new Set(Array.isArray(body?.skip)?body.skip.filter(value=>typeof value==='string').slice(0,1000):[]);
+    candidate=await nextCandidate(skipped);
     if(!candidate) return Response.json({done:true});
-    const media=await loadMedia(candidate.source);
+    let media;
+    try{media=await loadMedia(candidate.source)}
+    catch(error){
+      const code=String(error?.message||'');
+      const recoverable=code.startsWith('MEDIA_DOWNLOAD_')||code==='MEDIA_TYPE_UNSUPPORTED'||code==='MEDIA_TOO_LARGE';
+      if(recoverable){
+        const reason=code==='MEDIA_TOO_LARGE'?'الملف القديم أكبر من الحد المسموح':
+          code==='MEDIA_TYPE_UNSUPPORTED'?'صيغة الملف القديم غير مدعومة':
+          code==='MEDIA_DOWNLOAD_403'||code==='MEDIA_DOWNLOAD_401'?'رابط Vercel القديم غير متاح أو انتهت صلاحيته':
+          'تعذر تنزيل الملف من التخزين القديم';
+        return Response.json({done:false,skipped:true,skip:candidateKey(candidate),label:candidate.label,reason});
+      }
+      throw error;
+    }
     if(!media) return Response.json({error:'صيغة الملف القديم غير مدعومة.'},{status:422});
     const hash=createHash('sha256').update(media.body).digest('hex');
     const folder=media.contentType.startsWith('video/')?'homepage/migrated':'images/migrated';
@@ -122,6 +166,8 @@ export async function POST(){
   }catch(error){
     console.error('R2 media migration error:',error);
     const setup=String(error?.message||'').includes('R2_PRODUCT_MEDIA_NOT_CONFIGURED');
-    return Response.json({error:setup?'خدمة Cloudflare R2 غير مهيأة بعد.':'تعذر نقل الملفات القديمة. حاول مرة أخرى.'},{status:setup?503:500});
+    const rawCode=String(error?.code||'');
+    const code=/^[A-Z0-9_]{2,80}$/.test(rawCode)?rawCode:setup?'R2_PRODUCT_MEDIA_NOT_CONFIGURED':'MIGRATION_FAILED';
+    return Response.json({error:setup?'خدمة Cloudflare R2 غير مهيأة بعد.':'تعذر نقل الملفات القديمة. حاول مرة أخرى.',code,label:candidate?.label||null},{status:setup?503:500});
   }
 }

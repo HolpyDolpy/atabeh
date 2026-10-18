@@ -10,13 +10,27 @@ export default function EmbeddedMediaMigration(){
 
   async function start(){
     setBusy(true);setMigrated(0);setMessage('جاري البحث عن الصور القديمة...');setError('');
-    let completed=0;
+    let completed=0,failed=0;
+    const skipped=new Set();
     try{
       for(let attempt=0;attempt<1000;attempt++){
-        const response=await fetch('/api/admin/media/migrate',{method:'POST'});
+        const response=await fetch('/api/admin/media/migrate',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({skip:[...skipped]})
+        });
         const json=await response.json().catch(()=>({}));
-        if(!response.ok) throw new Error(json.error||'تعذر نقل الصور القديمة.');
-        if(json.done){setMessage(completed?`تم نقل ${completed} ملف إلى Cloudflare R2.`:'كل الصور والفيديوهات محفوظة بالفعل في Cloudflare R2.');return}
+        if(!response.ok) throw new Error(`${json.error||'تعذر نقل الصور القديمة.'}${json.code?` (${json.code})`:''}`);
+        if(json.done){
+          if(completed||failed) setMessage(`تم نقل ${completed} ملف إلى Cloudflare R2${failed?`، وتعذر استرجاع ${failed} ملف قديم.`:'.'}`);
+          else setMessage('كل الصور والفيديوهات محفوظة بالفعل في Cloudflare R2.');
+          return;
+        }
+        if(json.skipped&&json.skip){
+          skipped.add(json.skip);failed+=1;
+          setMessage(`تم نقل ${completed} ملف — تعذر استرجاع ${failed}${json.label?` (${json.label})`:''}${json.reason?`: ${json.reason}`:''}`);
+          continue;
+        }
         if(json.migrated){completed+=1;setMigrated(completed);setMessage(`تم نقل ${completed} ملف${json.label?` — ${json.label}`:''}`)}
       }
       throw new Error('عدد الصور كبير جداً لإكماله في جلسة واحدة. اضغط الزر مرة أخرى للمتابعة.');
