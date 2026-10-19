@@ -12,16 +12,21 @@ import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from 
 const productQuery=unstable_cache(async slug => {
   const product=await prisma.product.findUnique({
     where: { slug },
-    include: {
-      category: true,
-      variants: {
-        where: { active: true, stock: { gt: 0 } },
-        orderBy: [{ color: 'asc' }, { pattern: 'asc' }, { price: 'asc' }, { size: 'asc' }]
+    select: {
+      id:true, name:true, slug:true, description:true, categoryId:true,
+      basePrice:true, compareAt:true, image:true, gallery:true,
+      active:true, updatedAt:true,
+      category:{select:{name:true}},
+      variants:{
+        where:{active:true,stock:{gt:0}},
+        select:{id:true, sku:true, size:true, color:true, colorHex:true,
+          pattern:true, image:true, price:true, stock:true, active:true, updatedAt:true},
+        orderBy:[{color:'asc'},{pattern:'asc'},{price:'asc'},{size:'asc'}]
       }
     }
   });
   return toPublicProductDetail(product);
-},['product-by-slug-v2'],{revalidate:300,tags:['catalog']});
+},['product-by-slug-v3'],{revalidate:300,tags:['catalog']});
 const getProduct=cache(productQuery);
 
 const relatedQuery=unstable_cache(async(productId,categoryId)=>{
@@ -29,18 +34,18 @@ const relatedQuery=unstable_cache(async(productId,categoryId)=>{
     where:{active:true,categoryId,id:{not:productId}},
     select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
-    take:8
+    take:6
   });
-  if(sameCategory.length>=8)return sameCategory.map(toPublicProductCard);
+  if(sameCategory.length>=6)return sameCategory.map(toPublicProductCard);
   const existingIds=[productId,...sameCategory.map(item=>item.id)];
   const fallback=await prisma.product.findMany({
     where:{active:true,id:{notIn:existingIds}},
     select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
-    take:8-sameCategory.length
+    take:6-sameCategory.length
   });
   return [...sameCategory,...fallback].map(toPublicProductCard);
-},['related-products-v2'],{revalidate:300,tags:['catalog']});
+},['related-products-v3'],{revalidate:300,tags:['catalog']});
 const getRelatedProducts=cache(relatedQuery);
 
 export async function generateMetadata({ params }) {
