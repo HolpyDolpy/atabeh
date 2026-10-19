@@ -141,7 +141,13 @@ async function copyOne(bucket,item){
     written=responseBody.byteLength;
     if(written>MAX_BYTES)throw Error('Media above safe size limit');
     sourceHash.update(responseBody);
-    await bucket.put(key,responseBody,options);
+    // Workerd R2 can classify Node Buffer as an arbitrary ReadableStream.
+    // Provide a real, exact-length ArrayBuffer instead.
+    const bytes=responseBody.buffer.slice(
+      responseBody.byteOffset,
+      responseBody.byteOffset+responseBody.byteLength
+    );
+    await bucket.put(key,bytes,options);
   }else if(expectedSize!==null){
     if(typeof FixedLengthStream!=='function')
       throw Error('FixedLengthStream unavailable in this Worker runtime');
@@ -186,7 +192,10 @@ async function copyOne(bucket,item){
       }
     }finally{reader.releaseLock()}
     if(!written)throw Error('Empty media');
-    await bucket.put(key,Buffer.concat(parts,written),options);
+    const combined=Buffer.concat(parts,written);
+    await bucket.put(key,combined.buffer.slice(
+      combined.byteOffset,combined.byteOffset+combined.byteLength
+    ),options);
   }
   if(written===0||(expectedSize!==null&&expectedSize!==written))
     throw Error('Source length mismatch');
@@ -241,7 +250,9 @@ export async function runAutomaticMediaCopy(env){
       }catch(error){
         state.retry++;
         state.failed++;
-        console.error('Media copy item failed:',item.type,error?.message||error);
+        console.error('Media copy item failed:',item.type,
+          String(item.source||'').startsWith('data:image/')?'embedded-image':'remote-media',
+          error?.message||error);
         if(state.retry>=3){state.retry=0;state.slot++}
         await saveState(bucket,state);
         break; // retry or skip safely at the next scheduled invocation
