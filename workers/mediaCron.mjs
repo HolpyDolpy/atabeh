@@ -127,24 +127,67 @@ async function copyOne(bucket,item){
   if(expectedSize!==null&&(expectedSize<=0||expectedSize>MAX_BYTES))
     throw Error('Media too large or empty');
 
-  // Stream source and destination with a running digest; no 100 MB ArrayBuffer.
+  // Cloudflare R2 rejects generic TransformStream outputs because their
+  // length is unknown. Embedded images are already in a bounded Buffer.
+  // Blob files with Content-Length use FixedLengthStream so videos stay
+  // streamed and do not consume the Worker's 128MB memory budget.
   const sourceHash=createHash('sha256');
   let written=0;
-  const input=Buffer.isBuffer(responseBody)
-    ? new ReadableStream({start(controller){controller.enqueue(responseBody);controller.close()}})
-    : responseBody;
-  const observed=input.pipeThrough(new TransformStream({
-    transform(chunk,controller){
-      written+=chunk.byteLength;
-      if(written>MAX_BYTES)throw Error('Media above 100MB safe limit');
-      sourceHash.update(chunk);
-      controller.enqueue(chunk);
-    }
-  }));
-  await bucket.put(key,observed,{
+  const options={
     httpMetadata:{contentType,cacheControl:'public, max-age=31536000, immutable'},
     customMetadata:{source:'legacy-copy-v1'}
-  });
+  };
+  if(Buffer.isBuffer(responseBody)){
+    written=responseBody.byteLength;
+    if(written>MAX_BYTES)throw Error('Media above safe size limit');
+    sourceHash.update(responseBody);
+    await bucket.put(key,responseBody,options);
+  }else if(expectedSize!==null){
+    if(typeof FixedLengthStream!=='function')
+      throw Error('FixedLengthStream unavailable in this Worker runtime');
+    const fixed=new FixedLengthStream(expectedSize);
+    const writer=fixed.writable.getWriter();
+    const reader=responseBody.getReader();
+    const pump=(async()=>{
+      try{
+        while(true){
+          const {done,value}=await reader.read();
+          if(done)break;
+          written+=value.byteLength;
+          if(written>expectedSize)throw Error('Source exceeded declared length');
+          sourceHash.update(value);
+          await writer.write(value);
+        }
+        if(written!==expectedSize)throw Error('Source shorter than declared length');
+        await writer.close();
+      }catch(error){
+        await writer.abort(error).catch(()=>{});
+        throw error;
+      }finally{
+        reader.releaseLock();
+        writer.releaseLock();
+      }
+    })();
+    await Promise.all([bucket.put(key,fixed.readable,options),pump]);
+  }else{
+    // Unusual Blob origins sometimes omit Content-Length. Safely buffer
+    // only small files; retry oversized files later without exhausting RAM.
+    const parts=[];
+    const reader=responseBody.getReader();
+    try{
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        written+=value.byteLength;
+        if(written>16*1024*1024)
+          throw Error('Unknown-length media over 16MB requires a source size');
+        parts.push(value);
+        sourceHash.update(value);
+      }
+    }finally{reader.releaseLock()}
+    if(!written)throw Error('Empty media');
+    await bucket.put(key,Buffer.concat(parts,written),options);
+  }
   if(written===0||(expectedSize!==null&&expectedSize!==written))
     throw Error('Source length mismatch');
   const stored=await bucket.get(key);
