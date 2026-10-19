@@ -18,7 +18,7 @@ export default async function Header(){
 
     <header className="header header-v7">
       <div className="container header-main header-main-v7">
-        <Link href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/logo.png" alt="Atabeh Royal Carpet"/></Link>
+        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/logo.png" alt="Atabeh Royal Carpet"/></Link>
 
         <form className="site-search site-search-v7" action="/shop" role="search">
           <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث عن سجادة، لون، نقشة أو مقاس..." maxLength={80}/>
@@ -27,7 +27,7 @@ export default async function Header(){
 
         <div className="icon-actions icon-actions-v7">
           <Suspense fallback={<HeaderAccountFallback/>}><HeaderAccount/></Suspense>
-          <Link className="icon-link cart-icon-link" href="/cart" aria-label="سلة التسوق"><Icon name="bag"/><span>السلة</span></Link>
+          <Link prefetch={false} className="icon-link cart-icon-link" href="/cart" aria-label="سلة التسوق"><Icon name="bag"/><span>السلة</span></Link>
         </div>
       </div>
 
@@ -35,11 +35,11 @@ export default async function Header(){
         <MegaMenu categories={categories} products={menuProducts}/>
 
         <nav className="primary-nav primary-nav-v7" aria-label="التنقل الرئيسي">
-          <Link className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>
-          <Link href="/shop">كل السجاد</Link>
-          <Link className="sale-nav-link" href="/sale"><Icon name="tag" size={16}/> العروض</Link>
+          <Link prefetch={false} className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>
+          <Link prefetch={false} href="/shop">كل السجاد</Link>
+          <Link prefetch={false} className="sale-nav-link" href="/sale"><Icon name="tag" size={16}/> العروض</Link>
           <CategoryBelt categories={categories}/>
-          <Link className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
+          <Link prefetch={false} className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
         </nav>
       </div></div>
     </header>
