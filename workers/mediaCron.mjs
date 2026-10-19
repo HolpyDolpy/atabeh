@@ -1,0 +1,217 @@
+// Background copy: read the current staging DB, upload verified media to R2.
+// Never writes to PostgreSQL and never removes the original images/videos.
+// Progress lives in a private R2 object so batches are resumable.
+import pg from 'pg';
+import { createHash } from 'node:crypto';
+import { legacyVersion, legacyR2Key, isLegacyMedia } from '../lib/legacyMediaKeys.js';
+
+const STATE_KEY='system/atabeh-automatic-media-copy-v1.json';
+const MAX_ITEMS_PER_RUN=8;
+const MAX_STEPS=55;
+const MAX_BYTES=100*1024*1024;
+const TABLES=['Product','Category','Variant','Gallery','SiteSetting'];
+const VIDEO_TYPES=new Set(['video/mp4','video/webm','video/quicktime']);
+const IMAGE_TYPES=new Set(['image/jpeg','image/png','image/webp']);
+
+function fresh(){
+  return {phase:0,cursor:'',slot:0,completedCycles:0,copied:0,bytes:0,
+    alreadyPresent:0,ignored:0,failed:0,retry:0,lastRun:''};
+}
+async function loadState(bucket){
+  const result=await bucket.get(STATE_KEY);
+  if(!result)return fresh();
+  try{
+    const value=await result.json();
+    if(value&&Number.isInteger(value.phase)&&value.phase>=0&&value.phase<TABLES.length)
+      return {...fresh(),...value};
+  }catch{}
+  return fresh();
+}
+async function saveState(bucket,state){
+  state.lastRun=new Date().toISOString();
+  await bucket.put(STATE_KEY,JSON.stringify(state),{
+    httpMetadata:{contentType:'application/json',cacheControl:'private, no-store'}
+  });
+}
+function sourceSlots(phase,row){
+  if(phase===0)return [{type:'product',id:row.id,source:row.image,updatedAt:row.updatedAt}];
+  if(phase===1)return [{type:'category',id:row.id,source:row.image}];
+  if(phase===2)return [{type:'variant',id:row.id,source:row.image,updatedAt:row.updatedAt}];
+  if(phase===3)return (row.gallery||[]).map((item,index)=>{
+    if(typeof item==='string'&&item.startsWith('__ATB_DETAIL__')){
+      try{
+        const detail=JSON.parse(item.slice('__ATB_DETAIL__'.length));
+        return {type:'detail',id:row.id+':'+index,source:detail?.image,updatedAt:row.updatedAt};
+      }catch{return null}
+    }
+    return {type:'gallery',id:row.id+':'+index,source:item,updatedAt:row.updatedAt};
+  });
+  const key=row.key;
+  if(key==='showcaseCards'){
+    try{
+      const cards=JSON.parse(row.value);
+      return Array.isArray(cards)?cards.map((card,index)=>({
+        type:'showcase',id:String(index),source:card?.image
+      })):[];
+    }catch{return []}
+  }
+  if(key==='heroPoster'||key==='heroVideo')
+    return [{type:'site',id:key,source:row.value}];
+  return [];
+}
+async function nextSlot(db,state){
+  const phase=state.phase;
+  const sql=phase===0
+    ? 'SELECT id,image,"updatedAt" FROM public."Product" WHERE id > $1 ORDER BY id LIMIT 1'
+    : phase===1
+    ? 'SELECT id,image FROM public."Category" WHERE id > $1 ORDER BY id LIMIT 1'
+    : phase===2
+    ? 'SELECT id,image,"updatedAt" FROM public."Variant" WHERE id > $1 ORDER BY id LIMIT 1'
+    : phase===3
+    ? 'SELECT id,gallery,"updatedAt" FROM public."Product" WHERE id > $1 ORDER BY id LIMIT 1'
+    : 'SELECT "key",value FROM public."SiteSetting" WHERE "key" > $1 ORDER BY "key" LIMIT 1';
+  const {rows}=await db.query(sql,[state.cursor]);
+  if(!rows.length){
+    state.phase++;
+    state.cursor='';
+    state.slot=0;
+    state.retry=0;
+    if(state.phase===TABLES.length){
+      state.phase=0;
+      state.completedCycles++;
+      return {endOfCycle:true};
+    }
+    return null;
+  }
+  const row=rows[0],slots=sourceSlots(phase,row);
+  if(state.slot>=slots.length){
+    state.cursor=phase===4?row.key:row.id;
+    state.slot=0;
+    state.retry=0;
+    return null;
+  }
+  const candidate=slots[state.slot];
+  return {candidate};
+}
+async function copyOne(bucket,item){
+  const {type,id,source,updatedAt}=item;
+  if(!isLegacyMedia(source))return 'ignored';
+  const key=legacyR2Key(type,id,legacyVersion(source,updatedAt));
+  if(!key)throw Error('Invalid legacy media key');
+  const exists=await bucket.head(key);
+  if(exists?.size>0)return 'already';
+
+  let responseBody,contentType,expectedSize;
+  const sourceText=String(source||'');
+  if(sourceText.startsWith('data:image/')){
+    const match=sourceText.match(/^data:image\/(jpeg|jpg|png|webp);base64,([\s\S]+)$/i);
+    if(!match)throw Error('Invalid embedded image');
+    contentType=match[1].toLowerCase()==='jpg'?'image/jpeg':'image/'+match[1].toLowerCase();
+    responseBody=Buffer.from(match[2],'base64');
+    expectedSize=responseBody.byteLength;
+  }else{
+    const sourceResponse=await fetch(sourceText,{
+      redirect:'follow',signal:AbortSignal.timeout(30000)
+    });
+    if(!sourceResponse.ok||!sourceResponse.body)
+      throw Error('Legacy media download HTTP '+sourceResponse.status);
+    contentType=(sourceResponse.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(!IMAGE_TYPES.has(contentType)&&!VIDEO_TYPES.has(contentType))
+      throw Error('Unsupported media content type');
+    const declared=sourceResponse.headers.get('content-length');
+    if(declared&&Number(declared)>MAX_BYTES)throw Error('Media too large');
+    responseBody=sourceResponse.body;
+    expectedSize=declared?Number(declared):null;
+  }
+  if(!expectedSize&&expectedSize!==null)throw Error('Empty media');
+  if(expectedSize!==null&&(expectedSize<=0||expectedSize>MAX_BYTES))
+    throw Error('Media too large or empty');
+
+  // Stream source and destination with a running digest; no 100 MB ArrayBuffer.
+  const sourceHash=createHash('sha256');
+  let written=0;
+  const input=Buffer.isBuffer(responseBody)
+    ? new ReadableStream({start(controller){controller.enqueue(responseBody);controller.close()}})
+    : responseBody;
+  const observed=input.pipeThrough(new TransformStream({
+    transform(chunk,controller){
+      written+=chunk.byteLength;
+      if(written>MAX_BYTES)throw Error('Media above 100MB safe limit');
+      sourceHash.update(chunk);
+      controller.enqueue(chunk);
+    }
+  }));
+  await bucket.put(key,observed,{
+    httpMetadata:{contentType,cacheControl:'public, max-age=31536000, immutable'},
+    customMetadata:{source:'legacy-copy-v1'}
+  });
+  if(written===0||(expectedSize!==null&&expectedSize!==written))
+    throw Error('Source length mismatch');
+  const stored=await bucket.get(key);
+  if(!stored||!('body' in stored)||stored.size!==written)
+    throw Error('R2 object size verification failed');
+  const checkHash=createHash('sha256');
+  const reader=stored.body.getReader();
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      checkHash.update(value);
+    }
+  }finally{reader.releaseLock()}
+  if(checkHash.digest('hex')!==sourceHash.digest('hex'))
+    throw Error('R2 SHA256 verification failed');
+  return {bytes:written};
+}
+export async function runAutomaticMediaCopy(env){
+  if(!env.DATABASE_URL||!env.PRODUCT_MEDIA){
+    console.error('Media copy requires staging DATABASE_URL and PRODUCT_MEDIA binding');
+    return;
+  }
+  const bucket=env.PRODUCT_MEDIA;
+  let state=await loadState(bucket);
+  const db=new pg.Client({
+    connectionString:env.DATABASE_URL,
+    connectionTimeoutMillis:9000,
+    query_timeout:12000
+  });
+  try{
+    await db.connect();
+    let work=0,steps=0;
+    while(work<MAX_ITEMS_PER_RUN&&steps++<MAX_STEPS){
+      const next=await nextSlot(db,state);
+      if(next?.endOfCycle){await saveState(bucket,state);break}
+      if(!next)continue;
+      const item=next.candidate;
+      if(!item){state.slot++;continue}
+      try{
+        const status=await copyOne(bucket,item);
+        if(status==='ignored')state.ignored++;
+        else if(status==='already')state.alreadyPresent++;
+        else if(status&&typeof status.bytes==='number'){
+          state.copied++;state.bytes+=status.bytes;
+        }
+        state.slot++;
+        state.retry=0;
+        work++;
+        await saveState(bucket,state);
+      }catch(error){
+        state.retry++;
+        state.failed++;
+        console.error('Media copy item failed:',item.type,error?.message||error);
+        if(state.retry>=3){state.retry=0;state.slot++}
+        await saveState(bucket,state);
+        break; // retry or skip safely at the next scheduled invocation
+      }
+    }
+    await saveState(bucket,state);
+    console.log('Media copy batch:',JSON.stringify({
+      copied:state.copied,bytes:state.bytes,phase:TABLES[state.phase],
+      completedCycles:state.completedCycles,errors:state.failed
+    }));
+  }catch(error){
+    console.error('Automatic media copy postponed:',error?.message||error);
+  }finally{
+    await db.end().catch(()=>{});
+  }
+}
