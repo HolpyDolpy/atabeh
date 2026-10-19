@@ -47,7 +47,7 @@ export default function CategoryBelt({categories=[]}){
   return <div className="category-belt" aria-label="أنواع السجاد">
     {state.overflow?<button type="button" className="category-belt-arrow category-belt-arrow--left" onClick={()=>move(-1)} disabled={!state.canLeft} aria-label="عرض الأنواع السابقة"><Icon name="chevron" size={16}/></button>:null}
     <div className="category-belt-rail" ref={railRef}>
-      {categories.map(c=><Link key={c.slug} href={`/shop?category=${encodeURIComponent(c.slug)}`}>{c.name}</Link>)}
+      {categories.map(c=><Link prefetch={false} key={c.slug} href={`/shop?category=${encodeURIComponent(c.slug)}`}>{c.name}</Link>)}
     </div>
     {state.overflow?<button type="button" className="category-belt-arrow category-belt-arrow--right" onClick={()=>move(1)} disabled={!state.canRight} aria-label="عرض المزيد من الأنواع"><Icon name="chevron" size={16}/></button>:null}
   </div>;
