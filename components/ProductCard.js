@@ -4,7 +4,7 @@ import { allAvailableSizesLow, isOnSale } from '../lib/sale';
 import StoreImage from './StoreImage';
 export default function ProductCard({product}){
   const sale=isOnSale(product), low=allAvailableSizesLow(product.variants);
-  return <Link href={`/product/${product.slug}`} className="product-card product-card-v5">
+  return <Link prefetch={false} href={`/product/${product.slug}`} className="product-card product-card-v5">
     <div className="product-image-wrap product-image-wrap-v5">
       <div className="product-badges">{sale?<span className="sale-badge">SALE!</span>:product.isNew&&<span className="badge">جديد</span>}{low&&<span className="low-stock-badge">أوشك على النفاد</span>}</div>
       <StoreImage src={product.image} alt={`${product.name} من ${product.category?.name || 'عتبة للسجاد'}`} fill sizes="(max-width: 620px) 46vw, (max-width: 1100px) 30vw, 23vw"/>
