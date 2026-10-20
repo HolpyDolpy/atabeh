@@ -42,24 +42,31 @@ export async function POST(request){
     const contentType=String(request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
     if(!rule.allowed.has(contentType)) return Response.json({error:'صيغة الملف غير مدعومة.'},{status:415});
 
-    // Browser XHR sends File bytes with a known Content-Length. Require it
-    // rather than buffering an unknown-size upload in the Worker.
     const lengthHeader=request.headers.get('content-length');
     const declaredSize=Number(lengthHeader);
-    if(!lengthHeader || !Number.isSafeInteger(declaredSize) || declaredSize<=0){
-      return Response.json({error:'تعذر تحديد حجم الملف. حاول إعادة الرفع.'},{status:411});
+    if(lengthHeader&&(!Number.isSafeInteger(declaredSize)||declaredSize<=0||declaredSize>rule.max)){
+      return Response.json({error:'حجم الملف أكبر من الحد المسموح.'},{status:413});
     }
-    if(declaredSize>rule.max) return Response.json({error:'حجم الملف أكبر من الحد المسموح.'},{status:413});
     if(!request.body) return Response.json({error:'الملف فارغ.'},{status:400});
+    // WebP product images are below 2MB. Buffering this *bounded* payload
+    // yields an exact-length ArrayBuffer, avoiding Workerd R2 stream errors.
+    // Larger videos retain the streaming upload path.
+    const body=kind==='image'?await request.arrayBuffer():request.body;
+    if(kind==='image'&&(!body.byteLength||body.byteLength>rule.max)){
+      return Response.json({error:'حجم الصورة غير صالح.'},{status:413});
+    }
+    if(kind==='video'&&!lengthHeader){
+      return Response.json({error:'تعذر تحديد حجم الفيديو. حاول إعادة الرفع.'},{status:411});
+    }
 
     const extension=EXTENSIONS[contentType];
     const base=safeBaseName(url.searchParams.get('name'),kind==='image'?'product-image':'hero-video');
     const key=`${rule.folder}/${Date.now()}-${crypto.randomUUID()}-${base}.${extension}`;
-    const stored=await putProductMedia(key,request.body,{
+    const stored=await putProductMedia(key,body,{
       contentType,
       metadata:{uploadedBy:'atabeh-admin',kind}
     });
-    return Response.json({...stored,size:declaredSize});
+    return Response.json({...stored,size:kind==='image'?body.byteLength:declaredSize});
   }catch(error){
     console.error('R2 upload error:',error);
     const setup=String(error?.message||'').includes('R2_PRODUCT_MEDIA_NOT_CONFIGURED');
