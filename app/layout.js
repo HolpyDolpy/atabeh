@@ -8,6 +8,7 @@ import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
 import GlobalUX from '../components/GlobalUX';
+import { Suspense } from 'react';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 
 export const metadata = {
@@ -80,7 +81,7 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl">
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
-        <GlobalUX />
+        <Suspense fallback={null}><GlobalUX /></Suspense>
         <Header />
         {children}
         <Footer />
