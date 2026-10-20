@@ -39,10 +39,8 @@ export default function GlobalUX(){
       begin('جاري تطبيق طلبك...');
     }
 
-    const originalPush=history.pushState.bind(history);
-    const originalReplace=history.replaceState.bind(history);
-    history.pushState=(...args)=>{ const r=originalPush(...args); queueMicrotask(end); return r; };
-    history.replaceState=(...args)=>{ const r=originalReplace(...args); queueMicrotask(end); return r; };
+    // Do not replace history.pushState/replaceState: Next.js App Router
+    // owns these methods and interception can break client navigation.
     const onPop=()=>{ begin('جاري الرجوع...'); setTimeout(end,60); };
     const onPageShow=()=>end();
 
@@ -55,8 +53,6 @@ export default function GlobalUX(){
       document.removeEventListener('submit',onSubmit,true);
       window.removeEventListener('popstate',onPop);
       window.removeEventListener('pageshow',onPageShow);
-      history.pushState=originalPush;
-      history.replaceState=originalReplace;
       clearTimeout(clearTimer.current);
       clearTimeout(minTimer.current);
     };
