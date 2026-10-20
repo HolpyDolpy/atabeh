@@ -21,7 +21,7 @@ export default async function ProductsAdmin({searchParams}){
   ]);
   const pageCount=Math.max(1,Math.ceil(total/pageSize));
   return <>
-    <div className="admin-topbar"><div><h1>المنتجات والمنشورات</h1><p className="small">الكتالوج يبدأ فارغاً. أنت تضيف المنتجات والمقاسات والصور من لوحة الإدارة.</p></div></div>
+    <div className="admin-topbar"><div><h1>المنتجات والمنشورات</h1><p className="small">إدارة جميع المنتجات والمسودات والصور والأسعار.</p></div><Link className="btn btn-primary" href="/admin/catalog-import" prefetch={false}>استيراد أرشيف الصور كمسودات</Link></div>
     <div className="admin-card-v6"><h2>إضافة منتج جديد</h2>
       {categories.length===0?<div className="inline-warning">أضف نوعاً/قسماً أولاً من صفحة «الأنواع / الأقسام»، ثم ارجع لإنشاء المنتج.</div>:
       <ProductCreateForm categories={categories}/>} 
