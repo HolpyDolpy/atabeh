@@ -27,10 +27,12 @@ export async function POST(request){
   const family=FAMILIES[String(data?.family||'')];
   const image=String(data?.image||'');
   const price=Number(data?.price);
+  const closeup=String(data?.closeup||'');
   const slug='draft-'+sourceId;
   if(!/^atb-draft-[a-z0-9-]{3,94}$/.test(sourceId)||
     displayName.length<3||displayName.length>120||!family||
     !/^\/api\/media\/r2\/images\/[a-zA-Z0-9/_%.\-]+$/.test(image)||
+    (closeup&&!/^\/api\/media\/r2\/images\/[a-zA-Z0-9/_%.\-]+$/.test(closeup))||
     !Number.isInteger(price)||price<5||price>3000||price%5!==0){
     return NextResponse.json({error:'المسودة أو سعرها أو رابط الصورة غير صالح.'},{status:400});
   }
@@ -56,7 +58,7 @@ export async function POST(request){
       data:{
         name:displayName,slug,categoryId:category.id,description:
           'مسودة كتالوج: صورة للمراجعة فقط. يجب تأكيد نوع الخامة والقياس والمخزون وسعر البيع قبل النشر.',
-        image,gallery:[image],basePrice:price,compareAt:null,
+        image,gallery:closeup&&closeup!==image?[image,closeup]:[image],basePrice:price,compareAt:null,
         featured:false,bestseller:false,isNew:false,active:false
       },
       select:{id:true}
