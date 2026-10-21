@@ -66,11 +66,30 @@ export default function CatalogZipImporter(){
         }
         if(!/^\/api\/media\/r2\/images\//.test(uploaded.url))
           throw Error('رابط R2 غير صالح: '+item.asset);
+        let closeupUrl=null;
+        if(item.closeupAsset){
+          const detailBlob=await catalog.extract(item.closeupAsset);
+          if(detailBlob.size>2*1024*1024)throw Error('صورة التفاصيل تجاوزت 2MB: '+item.closeupAsset);
+          const detailFile=new File([detailBlob],item.closeupAsset.split('/').pop(),{type:'image/webp'});
+          for(let attempt=0;attempt<3;attempt++){
+            try{
+              const detailUpload=await uploadMedia(detailFile,'image');
+              closeupUrl=detailUpload.url;
+              break;
+            }catch(e){
+              if(attempt===2)throw e;
+              await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+            }
+          }
+          if(!/^\/api\/media\/r2\/images\//.test(closeupUrl))
+            throw Error('رابط صورة التفاصيل غير صالح: '+item.closeupAsset);
+        }
         const body={
           sourceId:item.id,
           displayName:item.displayNameSuggestion,
           family:item.family,
           image:uploaded.url,
+          closeup:closeupUrl,
           price:item.price
         };
         let answer;
