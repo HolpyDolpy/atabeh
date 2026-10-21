@@ -9,9 +9,9 @@ import { invalidateCatalog } from '../../../lib/cacheInvalidation';
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
   try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
-  const ip=clientIp(request);const rl=await rateLimit(`checkout:${sha256(ip)}`,{limit:10,windowMs:10*60*1000});if(!rl.allowed)return NextResponse.json({error:'طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'},{status:429});
   let body;try{body=await request.json()}catch{return NextResponse.json({error:'تعذر قراءة بيانات الطلب.'},{status:400})}
   const parsed=checkoutSchema.safeParse(body);if(!parsed.success)return NextResponse.json({error:'يرجى تعبئة جميع بيانات الطلب المطلوبة بشكل صحيح.'},{status:400});
+  const ip=clientIp(request);const rl=await rateLimit(`checkout:${sha256(ip)}`,{limit:10,windowMs:10*60*1000});if(!rl.allowed)return NextResponse.json({error:'طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'},{status:429});
   try{
     const result=await prisma.$transaction(async tx=>{
       let subtotal=0;const items=[];

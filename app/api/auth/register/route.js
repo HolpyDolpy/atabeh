@@ -9,17 +9,19 @@ import { createEmailVerificationToken, sendVerificationEmail } from '../../../..
 export async function POST(request) {
   try { sameOriginOrThrow(request); } catch { return NextResponse.json({ error: 'طلب غير مسموح.' }, { status: 403 }); }
 
-  const ip = clientIp(request);
-  const ipHash = sha256(ip);
-  const ipLimit = await rateLimit(`register:${ipHash}`, { limit: 5, windowMs: 60 * 60 * 1000 });
-  if (!ipLimit.allowed) return NextResponse.json({ error: 'محاولات تسجيل كثيرة. حاول مرة أخرى لاحقاً.' }, { status: 429 });
-
-  const form = Object.fromEntries(await request.formData());
+  let form;
+  try { form = Object.fromEntries(await request.formData()); }
+  catch { return NextResponse.json({ error: 'بيانات التسجيل غير صحيحة.' }, { status: 400 }); }
   const parsed = registerSchema.safeParse(form);
   if (!parsed.success) {
     const flat = parsed.error.flatten().fieldErrors;
     return NextResponse.json({ error: flat.confirmPassword?.[0] === 'Passwords do not match' ? 'كلمتا المرور غير متطابقتين.' : 'يرجى التأكد من جميع البيانات المدخلة.' }, { status: 400 });
   }
+
+  const ip = clientIp(request);
+  const ipHash = sha256(ip);
+  const ipLimit = await rateLimit(`register:${ipHash}`, { limit: 5, windowMs: 60 * 60 * 1000 });
+  if (!ipLimit.allowed) return NextResponse.json({ error: 'محاولات تسجيل كثيرة. حاول مرة أخرى لاحقاً.' }, { status: 429 });
 
   const email = normalizeEmail(parsed.data.email);
   const emailLimit = await rateLimit(`register-email:${sha256(email)}`, { limit: 3, windowMs: 60 * 60 * 1000 });

@@ -5,12 +5,12 @@ import { clientIp, normalizeEmail, rateLimit, sameOriginOrThrow, sha256 } from '
 
 export async function POST(request) {
   try { sameOriginOrThrow(request); } catch { return NextResponse.json({error:'طلب غير مسموح.'},{status:403}); }
-  const ip=clientIp(request);
-  const rl=await rateLimit(`resend-verify:${sha256(ip)}`,{limit:5,windowMs:60*60*1000});
-  if(!rl.allowed) return NextResponse.json({error:'محاولات كثيرة. حاول لاحقاً.'},{status:429});
   let body; try{body=await request.json()}catch{return NextResponse.json({error:'بيانات غير صحيحة.'},{status:400})}
   const email=normalizeEmail(body?.email||'');
   if(!/^\S+@\S+\.\S+$/.test(email)) return NextResponse.json({error:'أدخل بريداً إلكترونياً صحيحاً.'},{status:400});
+  const ip=clientIp(request);
+  const rl=await rateLimit(`resend-verify:${sha256(ip)}`,{limit:5,windowMs:60*60*1000});
+  if(!rl.allowed) return NextResponse.json({error:'محاولات كثيرة. حاول لاحقاً.'},{status:429});
 
   const user=await prisma.user.findUnique({where:{email}});
   if(user && !user.emailVerifiedAt){

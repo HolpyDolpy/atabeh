@@ -15,6 +15,22 @@ test('anonymous session is answered without Next while signed-in traffic falls t
   assert.equal(signedIn,null);
 });
 
+test('anonymous admin pages and APIs never boot the application runtime',async()=>{
+  const page=await serveRequestFastPath(new Request(root+'/admin/products'),{});
+  assert.equal(page.status,307);
+  assert.equal(page.headers.get('location'),root+'/login');
+  assert.equal(page.headers.get('x-atabeh-fast-path'),'anonymous-admin-page');
+  const api=await serveRequestFastPath(new Request(root+'/api/admin/products',{
+    method:'POST',body:'x'
+  }),{});
+  assert.equal(api.status,401);
+  assert.equal(api.headers.get('x-atabeh-fast-path'),'anonymous-admin-api');
+  const signedIn=await serveRequestFastPath(new Request(root+'/admin/products',{
+    headers:{cookie:'atabeh_session=secret'}
+  }),{});
+  assert.equal(signedIn,null);
+});
+
 test('R2 media is streamed directly with immutable metadata',async()=>{
   let requested;
   const body=new TextEncoder().encode('image-bytes');

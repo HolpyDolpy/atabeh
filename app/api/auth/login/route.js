@@ -8,12 +8,14 @@ import { clientIp, normalizeEmail, rateLimit, sameOriginOrThrow, sha256 } from '
 export async function POST(request){
   try{
     try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
+    let form;
+    try{form=Object.fromEntries(await request.formData())}
+    catch{return NextResponse.json({error:'بيانات تسجيل الدخول غير صحيحة.'},{status:400})}
+    const parsed=loginSchema.safeParse(form);
+    if(!parsed.success) return NextResponse.json({error:'يرجى إدخال بريد إلكتروني صحيح وكلمة مرور من 8 أحرف على الأقل.'},{status:400});
     const ip=clientIp(request);
     const rl=await rateLimit(`login:${sha256(ip)}`,{limit:8,windowMs:15*60*1000});
     if(!rl.allowed) return NextResponse.json({error:'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'},{status:429});
-    const form=Object.fromEntries(await request.formData());
-    const parsed=loginSchema.safeParse(form);
-    if(!parsed.success) return NextResponse.json({error:'يرجى إدخال بريد إلكتروني صحيح وكلمة مرور من 8 أحرف على الأقل.'},{status:400});
     const email=normalizeEmail(parsed.data.email);
     const user=await prisma.user.findUnique({where:{email}});
     const fallback='$2b$12$zNA9QshEjeGDgZ/vrdUD6OLucit4bQ3uD4KkpS/axYvh46rZP1o4S';

@@ -71,16 +71,46 @@ async function serveR2Media(request, env, pathname) {
 }
 
 export async function serveRequestFastPath(request, env) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   const url = new URL(request.url);
+  const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
+  const hasSession = hasCookie(request, sessionCookie);
+
+  // Anonymous probes must not boot Next.js and Prisma merely to discover that
+  // they are not authorized. Requests carrying credentials retain the full
+  // application authorization checks below this entry point.
+  if (url.pathname.startsWith('/api/admin/') && !hasSession && !request.headers.has('authorization')) {
+    return new Response(JSON.stringify({ error: 'غير مصرح.' }), {
+      status: 401,
+      headers: {
+        'cache-control': 'private, no-store',
+        'content-type': 'application/json; charset=utf-8',
+        'x-atabeh-fast-path': 'anonymous-admin-api',
+        'x-content-type-options': 'nosniff'
+      }
+    });
+  }
+
+  if ((request.method === 'GET' || request.method === 'HEAD') &&
+      (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) &&
+      !hasSession && !request.headers.has('authorization')) {
+    return new Response(null, {
+      status: 307,
+      headers: {
+        location: new URL('/login', request.url).toString(),
+        'cache-control': 'private, no-store',
+        'x-atabeh-fast-path': 'anonymous-admin-page'
+      }
+    });
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
 
   if (url.pathname.startsWith('/api/media/r2/')) {
     return serveR2Media(request, env, url.pathname);
   }
 
   if (url.pathname === '/api/auth/session' && !url.search && !request.headers.has('authorization')) {
-    const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
-    if (!hasCookie(request, sessionCookie)) {
+    if (!hasSession) {
       const headers = new Headers({
         'cache-control': 'private, no-store',
         'content-type': 'application/json; charset=utf-8',
