@@ -79,8 +79,10 @@ async function writeDurablePage(request,response,env,ttl){
 function canStore(response){
   if(response.status!==200||response.headers.has('set-cookie'))return false;
   if(!(response.headers.get('content-type')||'').toLowerCase().startsWith('text/html'))return false;
-  const control=(response.headers.get('cache-control')||'').toLowerCase();
-  if(/\b(?:private|no-store|no-cache)\b/.test(control))return false;
+  // Next marks every dynamically rendered App Router page private/no-store,
+  // including public product and shop HTML. Eligibility was already decided
+  // from an explicit route list with no Cookie or Authorization header, so it
+  // is safe to normalize that framework default on the stored copy only.
   const vary=(response.headers.get('vary')||'').toLowerCase();
   if(vary==='*'||/(?:^|,)\s*(?:cookie|authorization)(?:,|$)/.test(vary))return false;
   return true;

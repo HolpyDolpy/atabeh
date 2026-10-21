@@ -68,8 +68,17 @@ for (const path of pagePaths) {
 const productMatch = shopHtml.match(/href=["'](\/product\/[a-zA-Z0-9_-]{1,120})["']/);
 if (productMatch) {
   await expectStatus('product detail', productMatch[1], 200, { headers: { accept: 'text/html' } });
+  const cachedProduct = await expectStatus('cached product detail', productMatch[1], 200, { headers: { accept: 'text/html' } });
+  if (!['HIT', 'R2'].includes(cachedProduct?.headers.get('x-atabeh-edge-cache'))) {
+    failures.push('product detail edge cache: expected HIT or R2');
+  }
 } else {
   failures.push('product detail: no product link was present on /shop');
+}
+
+const cachedShop = await expectStatus('cached shop', '/shop', 200, { headers: { accept: 'text/html' } });
+if (!['HIT', 'R2'].includes(cachedShop?.headers.get('x-atabeh-edge-cache'))) {
+  failures.push('shop edge cache: expected HIT or R2');
 }
 
 const admin = await expectStatus('anonymous admin redirect', '/admin', 307);

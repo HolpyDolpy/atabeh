@@ -46,10 +46,9 @@ test('admin, API, logged-in, POST and Next RSC traffic bypasses cache',()=>{
   assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',RSC:'1'}})),0);
   assert.equal(publicPageTtl(new Request(root+'/',{method:'POST',headers:{accept:'text/html'}})),0);
 });
-test('never cache failed responses, cookies, or explicitly private HTML',async()=>{
+test('never cache failed responses, cookies, or non-HTML responses',async()=>{
   for(const response of [
     new Response('bad',{status:503,headers:{'content-type':'text/html'}}),
-    new Response('private',{headers:{'content-type':'text/html','cache-control':'private, no-store'}}),
     new Response('cookie',{headers:{'content-type':'text/html','set-cookie':'session=abc'}}),
     new Response('{}',{headers:{'content-type':'application/json'}})
   ]){
@@ -57,6 +56,18 @@ test('never cache failed responses, cookies, or explicitly private HTML',async()
     await servePublicPage(page('/'),{},ctx,async()=>response.clone());
     assert.equal(entries.size,0);
   }
+});
+test('normalizes Next dynamic no-store HTML only after anonymous route eligibility',async()=>{
+  let renders=0;
+  const render=async()=>new Response('<html>shop</html>',{
+    headers:{'content-type':'text/html','cache-control':'private, no-cache, no-store, max-age=0'}
+  });
+  await servePublicPage(page('/shop'),{},ctx,async()=>{renders++;return render()});
+  await Promise.all(tasks);
+  const second=await servePublicPage(page('/shop'),{},ctx,async()=>{renders++;return render()});
+  assert.equal(renders,1);
+  assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
+  assert.equal(second.headers.get('cache-control'),'public, max-age=0, s-maxage=30');
 });
 test('public cache rules exclude unknown paths and unsafe product keys',()=>{
   assert.equal(publicPageTtl(page('/product/afghani')),30);
