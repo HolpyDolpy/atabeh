@@ -101,6 +101,22 @@ export async function serveRequestFastPath(request, env) {
   const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
   const hasSession = hasCookie(request, sessionCookie);
 
+  if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/api/health/version') {
+    const body = JSON.stringify({
+      id: env?.CF_VERSION_METADATA?.id || null,
+      tag: env?.CF_VERSION_METADATA?.tag || null,
+      timestamp: env?.CF_VERSION_METADATA?.timestamp || null
+    });
+    return new Response(request.method === 'HEAD' ? null : body, {
+      status: 200,
+      headers: {
+        'cache-control': 'private, no-store',
+        'content-type': 'application/json; charset=utf-8',
+        'x-atabeh-fast-path': 'version'
+      }
+    });
+  }
+
   // Anonymous probes must not boot Next.js and Prisma merely to discover that
   // they are not authorized. Requests carrying credentials retain the full
   // application authorization checks below this entry point.

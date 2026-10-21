@@ -35,5 +35,13 @@ jobs:
         run: node --check scripts/copy-postgres-to-supabase.mjs
       - name: Validate R2 media migration script syntax
         run: node --check scripts/migrate-media-to-r2.mjs
+      - name: Run Worker fast-path tests
+        run: node --test tests/*.test.mjs
       - name: Build Cloudflare Worker for compatibility
         run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+      - name: Smoke test the deployed Cloudflare staging Worker
+        env:
+          STAGING_URL: https://atabeh-store-staging.atabeh-royal-carpet-store.workers.dev
+        run: |
+          EXPECTED_DEPLOY_AFTER="$(git show -s --format=%cI HEAD)" \
+            node scripts/smoke-cloudflare-staging.mjs

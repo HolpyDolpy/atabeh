@@ -4,6 +4,17 @@ import { serveRequestFastPath } from '../workers/requestFastPaths.mjs';
 
 const root='https://atabeh-store-staging.atabeh-royal-carpet-store.workers.dev';
 
+test('version health is a cheap deploy-verification endpoint',async()=>{
+  const response=await serveRequestFastPath(new Request(root+'/api/health/version'),{
+    CF_VERSION_METADATA:{id:'version-1',tag:'staging',timestamp:'2026-10-21T23:00:00Z'}
+  });
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-atabeh-fast-path'),'version');
+  assert.deepEqual(await response.json(),{
+    id:'version-1',tag:'staging',timestamp:'2026-10-21T23:00:00Z'
+  });
+});
+
 test('anonymous session is answered without Next while signed-in traffic falls through',async()=>{
   const anonymous=await serveRequestFastPath(new Request(root+'/api/auth/session'),{});
   assert.equal(anonymous.status,200);

@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+
+const base = String(process.env.STAGING_URL || '').replace(/\/$/, '');
+const expectedAfter = Date.parse(process.env.EXPECTED_DEPLOY_AFTER || '');
+if (!base || !Number.isFinite(expectedAfter)) {
+  throw new Error('STAGING_URL and EXPECTED_DEPLOY_AFTER are required');
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const failures = [];
+
+async function request(path, options = {}) {
+  return fetch(base + path, {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(30_000),
+    ...options,
+    headers: { 'user-agent': 'atabeh-staging-smoke/1.0', ...(options.headers || {}) }
+  });
+}
+
+async function waitForCurrentDeployment() {
+  for (let attempt = 1; attempt <= 42; attempt++) {
+    try {
+      const response = await request('/api/health/version');
+      const value = response.ok ? await response.json() : null;
+      const deployedAt = Date.parse(value?.timestamp || '');
+      if (response.headers.get('x-atabeh-fast-path') === 'version' &&
+          Number.isFinite(deployedAt) && deployedAt >= expectedAfter) {
+        console.log(`Staging version ${value.id} deployed at ${value.timestamp}`);
+        return;
+      }
+    } catch {}
+    if (attempt < 42) await sleep(10_000);
+  }
+  throw new Error('Timed out waiting for the Cloudflare deployment for this commit');
+}
+
+async function expectStatus(label, path, expected, options) {
+  try {
+    const response = await request(path, options);
+    assert.equal(response.status, expected);
+    console.log(`PASS ${label}: ${response.status}`);
+    return response;
+  } catch (error) {
+    failures.push(`${label}: ${error.message}`);
+    console.error(`FAIL ${label}: ${error.message}`);
+    return null;
+  }
+}
+
+await waitForCurrentDeployment();
+
+const session = await expectStatus('anonymous session', '/api/auth/session', 200);
+if (session) {
+  try {
+    assert.equal(session.headers.get('x-atabeh-fast-path'), 'anonymous-session');
+    assert.deepEqual(await session.json(), { authenticated: false, role: null });
+  } catch (error) { failures.push(`anonymous session payload: ${error.message}`); }
+}
+
+const pagePaths = ['/', '/shop', '/sale', '/cart', '/checkout', '/login', '/register', '/about', '/contact'];
+let shopHtml = '';
+for (const path of pagePaths) {
+  const response = await expectStatus(`page ${path}`, path, 200, { headers: { accept: 'text/html' } });
+  if (path === '/shop' && response) shopHtml = await response.text();
+}
+
+const productMatch = shopHtml.match(/href=["'](\/product\/[a-zA-Z0-9_-]{1,120})["']/);
+if (productMatch) {
+  await expectStatus('product detail', productMatch[1], 200, { headers: { accept: 'text/html' } });
+} else {
+  failures.push('product detail: no product link was present on /shop');
+}
+
+const admin = await expectStatus('anonymous admin redirect', '/admin', 307);
+if (admin) {
+  try {
+    assert.equal(admin.headers.get('x-atabeh-fast-path'), 'anonymous-admin-page');
+    assert.equal(new URL(admin.headers.get('location')).pathname, '/login');
+  } catch (error) { failures.push(`anonymous admin redirect headers: ${error.message}`); }
+}
+await expectStatus('anonymous admin API', '/api/admin/products', 401, { method: 'POST', body: 'x' });
+
+const formHeaders = { 'content-type': 'application/x-www-form-urlencoded' };
+await expectStatus('login validation', '/api/auth/login', 400, { method: 'POST', headers: formHeaders, body: '' });
+await expectStatus('registration validation', '/api/auth/register', 400, { method: 'POST', headers: formHeaders, body: '' });
+await expectStatus('checkout validation', '/api/checkout', 400, {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}'
+});
+
+const health = await expectStatus('database health', '/api/health/database', 200);
+if (health) {
+  try { assert.equal((await health.json()).ok, true); }
+  catch (error) { failures.push(`database health payload: ${error.message}`); }
+}
+
+let cacheHits = 0;
+for (let index = 0; index < 8; index++) {
+  const response = await expectStatus(`cached homepage ${index + 1}`, '/', 200, { headers: { accept: 'text/html' } });
+  if (['HIT', 'R2'].includes(response?.headers.get('x-atabeh-edge-cache'))) cacheHits++;
+}
+if (cacheHits < 6) failures.push(`homepage edge cache: expected at least 6 hits, observed ${cacheHits}`);
+
+for (let index = 0; index < 8; index++) {
+  const response = await expectStatus(`fast session ${index + 1}`, '/api/auth/session', 200);
+  if (response?.headers.get('x-atabeh-fast-path') !== 'anonymous-session') {
+    failures.push(`fast session ${index + 1}: fast-path header missing`);
+  }
+}
+
+if (failures.length) {
+  console.error('\nStaging smoke failures:\n- ' + failures.join('\n- '));
+  process.exitCode = 1;
+} else {
+  console.log('\nAll Cloudflare staging smoke checks passed.');
+}
