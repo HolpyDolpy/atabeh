@@ -68,12 +68,13 @@ async function writeDurablePage(request,response,env,ttl){
   const key=durablePageKey(request);
   if(!key||!env?.PRODUCT_MEDIA)return;
   const contentType=response.headers.get('content-type')||'text/html; charset=utf-8';
+  const durableTtl=ttl>=300?900:300;
   // R2 requires a body with a known length. Buffer only this cloned, bounded
   // HTML response in waitUntil; the response returned to the shopper streams.
   const body=await response.arrayBuffer();
   await env.PRODUCT_MEDIA.put(key,body,{
     httpMetadata:{contentType,cacheControl:`public, max-age=0, s-maxage=${ttl}`},
-    customMetadata:{expiresAt:String(Date.now()+ttl*1000)}
+    customMetadata:{expiresAt:String(Date.now()+durableTtl*1000)}
   });
 }
 function canStore(response){
