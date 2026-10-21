@@ -38,7 +38,7 @@ export default function CatalogZipImporter(){
     try{
       const parsed=await openAtabehZip(file);
       setArchive(file);setCatalog(parsed);
-      setMessage(`تم التعرف على ${parsed.items.length} صورة لمنتجات مقترحة.`);
+      setMessage(`تم التعرف على ${parsed.items.length} منتج بصوره الرئيسية والمقرّبة.`);
     }catch(e){setError(e.message||'تعذر قراءة الأرشيف.');}
   }
 
@@ -89,7 +89,13 @@ export default function CatalogZipImporter(){
           displayName:item.displayNameSuggestion,
           family:item.family,
           image:uploaded.url,
-          closeup:closeupUrl,
+          detailImage:closeupUrl||'',
+          color:item.colorName||'',
+          colorHex:item.colorHex||'',
+          pattern:item.patternName||'',
+          sizeOptions:Array.isArray(item.sizeOptions)?item.sizeOptions:[],
+          sourceType:item.sourceType||'',
+          description:item.descriptionSuggestion||'',
           price:item.price
         };
         let answer;
@@ -109,7 +115,7 @@ export default function CatalogZipImporter(){
         finished.current.add(item.id);
         completed++;
         setProcessed(completed);
-        setMessage(`تم حفظ ${completed} من ${rows.length} كمسودات مخفية. ${answer.created?'':'(موجود مسبقاً)'}`);
+        setMessage(`تم حفظ ${completed} من ${rows.length} مع التفاصيل والألوان والمقاسات كمسودات مخفية. ${answer.created?'':'(موجود مسبقاً)'}`);
       }
       if(!stop.current&&completed===rows.length)
         setMessage(`اكتمل استيراد ${completed} مسودة. جميعها مخفية عن الزبائن حتى اعتماد أسعارها وخاماتها.`);
@@ -121,12 +127,12 @@ export default function CatalogZipImporter(){
 
   return <div dir="rtl" className="admin-card-v6" style={{maxWidth:1100}}>
     <h2>استيراد صور كتالوج عتبة — مسودات</h2>
-    <p>اختر أرشيف الصور المحسنة الذي تم تجهيزه. ستُرفع الصور إلى Cloudflare R2 وتُنشأ المنتجات <strong>مخفية</strong> عن المتجر حتى تؤكد أسعارها وخاماتها ومخزونها.</p>
+    <p>اختر أرشيف الصور المحسنة الذي تم تجهيزه. ستُرفع الصور الرئيسية والتفصيلية إلى Cloudflare R2 وتُنشأ المنتجات <strong>مخفية</strong> بألوان ونقشات ومقاسات مقترحة (مخزونها صفر ولا يمكن بيعها).</p>
     <div className="notice" style={{marginBottom:14}}>
       الأسعار عشوائية لأغراض التجهيز فقط، وليست أسعار بيع معتمدة. لا يتم تغيير أي منتج موجود أو حذف أي صورة.
     </div>
     <div className="field">
-      <label htmlFor="atb-catalog-zip">ملف atabeh_product_images_web_optimized_review.zip</label>
+      <label htmlFor="atb-catalog-zip">ملف atabeh_whatsapp_rich_catalog_20_IMPORT.zip (الصور + الألوان + التفاصيل + المقاسات)</label>
       <input id="atb-catalog-zip" type="file" accept=".zip,application/zip"
         disabled={running} onChange={e=>chooseFile(e.target.files?.[0])}/>
     </div>
