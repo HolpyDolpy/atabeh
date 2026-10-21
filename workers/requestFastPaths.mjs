@@ -3,7 +3,19 @@ function hasCookie(request, name) {
   return cookie.split(';').some(part => part.trim().startsWith(`${name}=`));
 }
 
-function mediaKey(pathname) {
+function edgeLegacyR2Key(type, id, version) {
+  if (!['product','category','variant','gallery','detail','site','showcase'].includes(String(type))) return null;
+  if (!/^[a-zA-Z0-9_-]{1,90}$/.test(String(version || ''))) return null;
+  const bytes = new TextEncoder().encode(String(id));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  const name = btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  if (!name || name.length > 240) return null;
+  const folder = type === 'site' && String(id) === 'heroVideo' ? 'homepage' : 'images';
+  return `${folder}/legacy/${type}/${name}/${version}`;
+}
+
+function directMediaKey(pathname) {
   const prefix = '/api/media/r2/';
   if (!pathname.startsWith(prefix)) return null;
   let segments;
@@ -19,8 +31,22 @@ function mediaKey(pathname) {
   return key.startsWith('images/') || key.startsWith('homepage/') ? key : null;
 }
 
-async function serveR2Media(request, env, pathname) {
-  const key = mediaKey(pathname);
+function legacyMediaKey(url) {
+  const match = url.pathname.match(/^\/api\/media\/([^/]+)\/([^/]+)$/);
+  if (!match || match[1] === 'r2') return { matched: false, key: null };
+  let type;
+  let id;
+  try {
+    type = decodeURIComponent(match[1]);
+    id = decodeURIComponent(match[2]);
+  } catch {
+    return { matched: true, key: null };
+  }
+  if (url.searchParams.size !== 1 || !url.searchParams.has('v')) return { matched: true, key: null };
+  return { matched: true, key: edgeLegacyR2Key(type, id, url.searchParams.get('v')) };
+}
+
+async function serveR2Object(request, env, key, { fallThroughWhenMissing = false } = {}) {
   if (!key) return new Response('Not found', { status: 404 });
   if (!env?.PRODUCT_MEDIA) return new Response('Media temporarily unavailable', { status: 503 });
 
@@ -29,7 +55,7 @@ async function serveR2Media(request, env, pathname) {
     const object = headOnly
       ? await env.PRODUCT_MEDIA.head(key)
       : await env.PRODUCT_MEDIA.get(key, { onlyIf: request.headers, range: request.headers });
-    if (!object) return new Response('Not found', { status: 404 });
+    if (!object) return fallThroughWhenMissing ? null : new Response('Not found', { status: 404 });
 
     const headers = new Headers();
     object.writeHttpMetadata(headers);
@@ -66,7 +92,7 @@ async function serveR2Media(request, env, pathname) {
     return new Response(object.body, { status, headers });
   } catch (error) {
     console.error('R2 media fast path failed:', error?.message || error);
-    return new Response('Media temporarily unavailable', { status: 503 });
+    return fallThroughWhenMissing ? null : new Response('Media temporarily unavailable', { status: 503 });
   }
 }
 
@@ -106,7 +132,13 @@ export async function serveRequestFastPath(request, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
 
   if (url.pathname.startsWith('/api/media/r2/')) {
-    return serveR2Media(request, env, url.pathname);
+    return serveR2Object(request, env, directMediaKey(url.pathname));
+  }
+
+  const legacy = legacyMediaKey(url);
+  if (legacy.matched) {
+    const migrated = await serveR2Object(request, env, legacy.key, { fallThroughWhenMissing: true });
+    if (migrated) return migrated;
   }
 
   if (url.pathname === '/api/auth/session' && !url.search && !request.headers.has('authorization')) {

@@ -51,6 +51,24 @@ test('R2 media is streamed directly with immutable metadata',async()=>{
   assert.equal(await response.text(),'image-bytes');
 });
 
+test('migrated legacy media bypasses Next but missing media keeps the database fallback',async()=>{
+  let requested;
+  const body=new TextEncoder().encode('legacy-image');
+  const hit=await serveRequestFastPath(new Request(root+'/api/media/product/product-id?v=abc-123'),{
+    PRODUCT_MEDIA:{async get(key){
+      requested=key;
+      return {body,size:body.byteLength,httpEtag:'"legacy"',writeHttpMetadata(){}};
+    }}
+  });
+  assert.equal(requested,'images/legacy/product/cHJvZHVjdC1pZA/abc-123');
+  assert.equal(hit.status,200);
+  assert.equal(hit.headers.get('x-atabeh-fast-path'),'r2-media');
+  const miss=await serveRequestFastPath(new Request(root+'/api/media/product/product-id?v=abc-123'),{
+    PRODUCT_MEDIA:{async get(){return null}}
+  });
+  assert.equal(miss,null);
+});
+
 test('R2 media HEAD and range responses keep expected HTTP semantics',async()=>{
   const metadata={size:10,httpEtag:'"etag"',writeHttpMetadata(){}};
   const bucket={
