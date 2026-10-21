@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { serveRequestFastPath } from '../workers/requestFastPaths.mjs';
+
+const root='https://atabeh-store-staging.atabeh-royal-carpet-store.workers.dev';
+
+test('anonymous session is answered without Next while signed-in traffic falls through',async()=>{
+  const anonymous=await serveRequestFastPath(new Request(root+'/api/auth/session'),{});
+  assert.equal(anonymous.status,200);
+  assert.equal(anonymous.headers.get('x-atabeh-fast-path'),'anonymous-session');
+  assert.deepEqual(await anonymous.json(),{authenticated:false,role:null});
+  const signedIn=await serveRequestFastPath(new Request(root+'/api/auth/session',{
+    headers:{cookie:'theme=dark; atabeh_session=secret'}
+  }),{});
+  assert.equal(signedIn,null);
+});
+
+test('R2 media is streamed directly with immutable metadata',async()=>{
+  let requested;
+  const body=new TextEncoder().encode('image-bytes');
+  const bucket={async get(key){
+    requested=key;
+    return {
+      body,size:body.byteLength,httpEtag:'"etag"',
+      writeHttpMetadata(headers){headers.set('content-type','image/webp')}
+    };
+  }};
+  const response=await serveRequestFastPath(new Request(root+'/api/media/r2/images/rug.webp'),{
+    PRODUCT_MEDIA:bucket
+  });
+  assert.equal(requested,'images/rug.webp');
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-atabeh-fast-path'),'r2-media');
+  assert.equal(response.headers.get('cache-control'),'public, max-age=31536000, immutable');
+  assert.equal(await response.text(),'image-bytes');
+});
+
+test('R2 media HEAD and range responses keep expected HTTP semantics',async()=>{
+  const metadata={size:10,httpEtag:'"etag"',writeHttpMetadata(){}};
+  const bucket={
+    async head(){return metadata},
+    async get(){return {...metadata,body:new Uint8Array([3,4,5]),range:{offset:3,length:3}}}
+  };
+  const head=await serveRequestFastPath(new Request(root+'/api/media/r2/images/a.webp',{method:'HEAD'}),{
+    PRODUCT_MEDIA:bucket
+  });
+  assert.equal(head.status,200);
+  assert.equal(head.headers.get('content-length'),'10');
+  const range=await serveRequestFastPath(new Request(root+'/api/media/r2/images/a.webp',{
+    headers:{range:'bytes=3-5'}
+  }),{PRODUCT_MEDIA:bucket});
+  assert.equal(range.status,206);
+  assert.equal(range.headers.get('content-range'),'bytes 3-5/10');
+});
+
+test('R2 fast path rejects private and path-traversal keys',async()=>{
+  let reads=0;
+  const env={PRODUCT_MEDIA:{async get(){reads++;return null}}};
+  for(const path of [
+    '/api/media/r2/backups/data.json',
+    '/api/media/r2/images/%2e%2e/private',
+    '/api/media/r2/images/%2Fprivate'
+  ]){
+    const response=await serveRequestFastPath(new Request(root+path),env);
+    assert.equal(response.status,404);
+  }
+  assert.equal(reads,0);
+});

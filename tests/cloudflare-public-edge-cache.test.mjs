@@ -35,11 +35,11 @@ test('shop query arguments are distinct cache keys',async()=>{
   await servePublicPage(page('/shop?category=red'),{},ctx,render);
   assert.equal(renders,2);
 });
-test('private, admin, API, logged-in, POST and Next RSC traffic bypasses cache',()=>{
+test('admin, API, logged-in, POST and Next RSC traffic bypasses cache',()=>{
   assert.equal(publicPageTtl(page('/admin')),0);
-  assert.equal(publicPageTtl(page('/account')),0);
-  assert.equal(publicPageTtl(page('/cart')),0);
-  assert.equal(publicPageTtl(page('/checkout')),0);
+  assert.equal(publicPageTtl(page('/account')),300);
+  assert.equal(publicPageTtl(page('/cart')),300);
+  assert.equal(publicPageTtl(page('/checkout')),300);
   assert.equal(publicPageTtl(page('/api/auth/session')),0);
   assert.equal(publicPageTtl(page('/shop?auth=token')),0);
   assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',cookie:'atabeh_session=123'}})),0);
@@ -63,4 +63,38 @@ test('public cache rules exclude unknown paths and unsafe product keys',()=>{
   assert.equal(publicPageTtl(page('/product/a/b')),0);
   assert.equal(publicPageTtl(page('/product/%2fslash')),0);
   assert.equal(publicPageTtl(page('/?token=a')),0);
+  assert.equal(publicPageTtl(page('/verify-email?email=private@example.com')),0);
+  assert.equal(publicPageTtl(page('/login?verified=1')),300);
+});
+
+test('R2 provides a global second-level cache after the regional cache is empty',async()=>{
+  const objects=new Map();
+  const bucket={
+    async get(key){
+      const value=objects.get(key);
+      if(!value)return null;
+      return {
+        body:value.body,
+        customMetadata:value.customMetadata,
+        writeHttpMetadata(headers){headers.set('content-type',value.httpMetadata.contentType)}
+      };
+    },
+    async put(key,body,options){
+      objects.set(key,{
+        body:new Uint8Array(await new Response(body).arrayBuffer()),
+        customMetadata:options.customMetadata,
+        httpMetadata:options.httpMetadata
+      });
+    }
+  };
+  let renders=0;
+  const render=async()=>html('global '+ ++renders);
+  await servePublicPage(page('/product/rug-1'),{PRODUCT_MEDIA:bucket},ctx,render);
+  await Promise.all(tasks);
+  entries.clear();
+  tasks=[];
+  const second=await servePublicPage(page('/product/rug-1'),{PRODUCT_MEDIA:bucket},ctx,render);
+  assert.equal(renders,1);
+  assert.equal(second.headers.get('x-atabeh-edge-cache'),'R2');
+  assert.match(await second.text(),/global 1/);
 });

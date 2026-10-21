@@ -3,6 +3,9 @@ const nextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['@prisma/client', '.prisma/client'],
   images: {
+    // Product media is already compressed on upload and served by Cloudflare.
+    // Avoid loading Next's image transformer on the 10 ms Workers Free runtime.
+    unoptimized: true,
     dangerouslyAllowSVG: false,
     contentDispositionType: 'attachment',
     formats: ['image/avif', 'image/webp'],

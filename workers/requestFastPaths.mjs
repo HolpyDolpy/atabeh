@@ -1,0 +1,98 @@
+function hasCookie(request, name) {
+  const cookie = request.headers.get('cookie') || '';
+  return cookie.split(';').some(part => part.trim().startsWith(`${name}=`));
+}
+
+function mediaKey(pathname) {
+  const prefix = '/api/media/r2/';
+  if (!pathname.startsWith(prefix)) return null;
+  let segments;
+  try {
+    segments = pathname.slice(prefix.length).split('/').map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  if (!segments.length || segments.some(segment =>
+    !segment || segment === '.' || segment === '..' || segment.includes('\\') || segment.includes('/'))
+  ) return null;
+  const key = segments.join('/');
+  return key.startsWith('images/') || key.startsWith('homepage/') ? key : null;
+}
+
+async function serveR2Media(request, env, pathname) {
+  const key = mediaKey(pathname);
+  if (!key) return new Response('Not found', { status: 404 });
+  if (!env?.PRODUCT_MEDIA) return new Response('Media temporarily unavailable', { status: 503 });
+
+  try {
+    const headOnly = request.method === 'HEAD';
+    const object = headOnly
+      ? await env.PRODUCT_MEDIA.head(key)
+      : await env.PRODUCT_MEDIA.get(key, { onlyIf: request.headers, range: request.headers });
+    if (!object) return new Response('Not found', { status: 404 });
+
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    if (object.httpEtag) headers.set('etag', object.httpEtag);
+    headers.set('accept-ranges', 'bytes');
+    headers.set('x-content-type-options', 'nosniff');
+    headers.set('cache-control', headers.get('cache-control') || 'public, max-age=31536000, immutable');
+    headers.set('x-atabeh-fast-path', 'r2-media');
+
+    if (headOnly) {
+      headers.set('content-length', String(object.size));
+      return new Response(null, { status: 200, headers });
+    }
+    if (!('body' in object)) {
+      const notModified = request.headers.has('if-none-match') || request.headers.has('if-modified-since');
+      return new Response(null, { status: notModified ? 304 : 412, headers });
+    }
+
+    let status = 200;
+    if (request.headers.has('range') && object.range) {
+      const { offset, length, suffix } = object.range;
+      const start = typeof offset === 'number'
+        ? offset
+        : typeof suffix === 'number' ? Math.max(0, object.size - suffix) : 0;
+      const bytesReturned = typeof length === 'number' ? length : Math.max(0, object.size - start);
+      const end = Math.min(object.size - 1, start + bytesReturned - 1);
+      if (bytesReturned > 0 && start <= end) {
+        headers.set('content-range', `bytes ${start}-${end}/${object.size}`);
+        headers.set('content-length', String(end - start + 1));
+        status = 206;
+      }
+    }
+    if (status === 200) headers.set('content-length', String(object.size));
+    return new Response(object.body, { status, headers });
+  } catch (error) {
+    console.error('R2 media fast path failed:', error?.message || error);
+    return new Response('Media temporarily unavailable', { status: 503 });
+  }
+}
+
+export async function serveRequestFastPath(request, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const url = new URL(request.url);
+
+  if (url.pathname.startsWith('/api/media/r2/')) {
+    return serveR2Media(request, env, url.pathname);
+  }
+
+  if (url.pathname === '/api/auth/session' && !url.search && !request.headers.has('authorization')) {
+    const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
+    if (!hasCookie(request, sessionCookie)) {
+      const headers = new Headers({
+        'cache-control': 'private, no-store',
+        'content-type': 'application/json; charset=utf-8',
+        'x-atabeh-fast-path': 'anonymous-session',
+        'x-content-type-options': 'nosniff'
+      });
+      return new Response(request.method === 'HEAD' ? null : JSON.stringify({ authenticated: false, role: null }), {
+        status: 200,
+        headers
+      });
+    }
+  }
+
+  return null;
+}

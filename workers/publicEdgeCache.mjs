@@ -1,6 +1,16 @@
 // Cloudflare Free: keep repeated anonymous page views out of Next.js/Prisma.
-// This is a regional Cache API optimization, not durable storage or auth caching.
+// Cache API is the fast regional L1; R2 is a small global L2 so a request in a
+// new Cloudflare region does not have to cold-start the full Next.js runtime.
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
+const STATIC_PUBLIC_PAGES = new Set([
+  '/about','/contact','/privacy','/returns','/shipping','/cart','/checkout',
+  '/login','/register','/verify-email','/logout','/account'
+]);
+
+function normalizedPath(pathname){
+  return pathname.length>1&&pathname.endsWith('/')?pathname.slice(0,-1):pathname;
+}
+
 export function publicPageTtl(request) {
   if (request.method !== 'GET') return 0;
   const h=request.headers;
@@ -10,15 +20,58 @@ export function publicPageTtl(request) {
   if(!(h.get('accept')||'').toLowerCase().includes('text/html'))return 0;
   const u=new URL(request.url);
   if(u.search.length>280)return 0;
-  if(u.pathname==='/'||u.pathname==='/sale'||u.pathname==='/sale/')
+  const pathname=normalizedPath(u.pathname);
+  if(pathname==='/'||pathname==='/sale')
     return u.search?0:45;
-  if(u.pathname==='/shop'||u.pathname==='/shop/'){
+  if(pathname==='/shop'){
     for(const key of u.searchParams.keys())if(!SHOP_PARAMS.has(key))return 0;
     return 30;
   }
-  if(/^\/product\/[a-zA-Z0-9_-]{1,120}\/?$/.test(u.pathname))
+  if(/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname))
     return u.search?0:30;
+  if(STATIC_PUBLIC_PAGES.has(pathname)){
+    if(!u.search)return 300;
+    if(pathname==='/login'&&u.searchParams.size===1&&u.searchParams.get('verified')==='1')return 300;
+  }
   return 0;
+}
+
+// Only bounded, query-free URLs use R2. This prevents arbitrary search terms
+// from consuming R2 write operations while still covering the expensive pages.
+function durablePageKey(request){
+  const u=new URL(request.url);
+  if(u.search)return '';
+  const pathname=normalizedPath(u.pathname);
+  if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
+    /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
+    return `edge-pages/v1${pathname==='/'?'/home':pathname}.html`;
+  }
+  return '';
+}
+
+async function readDurablePage(request,env,ttl){
+  const key=durablePageKey(request);
+  if(!key||!env?.PRODUCT_MEDIA)return null;
+  const object=await env.PRODUCT_MEDIA.get(key);
+  if(!object?.body)return null;
+  const expiresAt=Number(object.customMetadata?.expiresAt||0);
+  if(!Number.isFinite(expiresAt)||expiresAt<=Date.now())return null;
+  const headers=new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('cache-control',`public, max-age=0, s-maxage=${Math.max(1,Math.min(ttl,Math.ceil((expiresAt-Date.now())/1000)))}`);
+  headers.set('x-atabeh-edge-cache','R2');
+  headers.set('x-content-type-options','nosniff');
+  return new Response(object.body,{status:200,headers});
+}
+
+async function writeDurablePage(request,response,env,ttl){
+  const key=durablePageKey(request);
+  if(!key||!env?.PRODUCT_MEDIA)return;
+  const contentType=response.headers.get('content-type')||'text/html; charset=utf-8';
+  await env.PRODUCT_MEDIA.put(key,response.body,{
+    httpMetadata:{contentType,cacheControl:`public, max-age=0, s-maxage=${ttl}`},
+    customMetadata:{expiresAt:String(Date.now()+ttl*1000)}
+  });
 }
 function canStore(response){
   if(response.status!==200||response.headers.has('set-cookie'))return false;
@@ -43,6 +96,16 @@ export async function servePublicPage(request,env,ctx,render){
       return new Response(hit.body,{status:hit.status,statusText:hit.statusText,headers});
     }
   }catch(error){console.warn('Atabeh edge cache read unavailable:',error?.message||error)}
+  try{
+    const durable=await readDurablePage(request,env,ttl);
+    if(durable){
+      const task=cache.put(key,durable.clone()).catch(error=>{
+        console.warn('Atabeh regional cache fill unavailable:',error?.message||error);
+      });
+      if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
+      return durable;
+    }
+  }catch(error){console.warn('Atabeh R2 page cache read unavailable:',error?.message||error)}
   const response=await render(request,env,ctx);
   if(!canStore(response))return response;
   try{
@@ -50,8 +113,13 @@ export async function servePublicPage(request,env,ctx,render){
     headers.set('Cache-Control',`public, max-age=0, s-maxage=${ttl}`);
     headers.delete('x-atabeh-edge-cache');
     const stored=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
-    const task=cache.put(key,stored).catch(error=>{
-      console.warn('Atabeh edge cache write unavailable:',error?.message||error);
+    const durable=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
+    const task=Promise.allSettled([
+      cache.put(key,stored),
+      writeDurablePage(request,durable,env,ttl)
+    ]).then(results=>{
+      for(const result of results)if(result.status==='rejected')
+        console.warn('Atabeh page cache write unavailable:',result.reason?.message||result.reason);
     });
     if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
   }catch(error){console.warn('Atabeh edge cache preparation unavailable:',error?.message||error)}
