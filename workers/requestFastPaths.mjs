@@ -46,6 +46,39 @@ function legacyMediaKey(url) {
   return { matched: true, key: edgeLegacyR2Key(type, id, url.searchParams.get('v')) };
 }
 
+function jsonError(message,status=400,fastPath='request-validation'){
+  return new Response(JSON.stringify({error:message}),{
+    status,
+    headers:{
+      'cache-control':'private, no-store',
+      'content-type':'application/json; charset=utf-8',
+      'x-atabeh-fast-path':fastPath,
+      'x-content-type-options':'nosniff'
+    }
+  });
+}
+
+async function serveInvalidMutation(request,url){
+  if(request.method!=='POST')return null;
+  const origin=request.headers.get('origin');
+  if(origin&&origin!==url.origin)return jsonError('طلب غير مسموح.',403,'same-origin');
+  if(!['/api/auth/login','/api/auth/register','/api/checkout'].includes(url.pathname))return null;
+  let raw;
+  try{raw=await request.clone().text()}catch{return null}
+  if(url.pathname==='/api/auth/login'&&!raw.trim())
+    return jsonError('يرجى إدخال بريد إلكتروني صحيح وكلمة مرور من 8 أحرف على الأقل.');
+  if(url.pathname==='/api/auth/register'&&!raw.trim())
+    return jsonError('يرجى التأكد من جميع البيانات المدخلة.');
+  if(url.pathname==='/api/checkout'){
+    try{
+      const body=JSON.parse(raw);
+      if(!body||typeof body!=='object'||Array.isArray(body)||!Array.isArray(body.items)||body.items.length===0)
+        return jsonError('يرجى تعبئة جميع بيانات الطلب المطلوبة بشكل صحيح.');
+    }catch{return jsonError('تعذر قراءة بيانات الطلب.')}
+  }
+  return null;
+}
+
 async function serveR2Object(request, env, key, { fallThroughWhenMissing = false } = {}) {
   if (!key) return new Response('Not found', { status: 404 });
   if (!env?.PRODUCT_MEDIA) return new Response('Media temporarily unavailable', { status: 503 });
@@ -100,6 +133,9 @@ export async function serveRequestFastPath(request, env) {
   const url = new URL(request.url);
   const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
   const hasSession = hasCookie(request, sessionCookie);
+
+  const invalidMutation=await serveInvalidMutation(request,url);
+  if(invalidMutation)return invalidMutation;
 
   if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/api/health/version') {
     const body = JSON.stringify({

@@ -26,6 +26,26 @@ test('anonymous session is answered without Next while signed-in traffic falls t
   assert.equal(signedIn,null);
 });
 
+test('obviously invalid mutations are rejected before Next and Prisma load',async()=>{
+  const login=await serveRequestFastPath(new Request(root+'/api/auth/login',{method:'POST',body:''}),{});
+  assert.equal(login.status,400);
+  assert.equal(login.headers.get('x-atabeh-fast-path'),'request-validation');
+  const register=await serveRequestFastPath(new Request(root+'/api/auth/register',{method:'POST',body:''}),{});
+  assert.equal(register.status,400);
+  const checkout=await serveRequestFastPath(new Request(root+'/api/checkout',{
+    method:'POST',headers:{'content-type':'application/json'},body:'{}'
+  }),{});
+  assert.equal(checkout.status,400);
+  const validShape=await serveRequestFastPath(new Request(root+'/api/checkout',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:[{productId:'p'}]})
+  }),{});
+  assert.equal(validShape,null);
+  const crossOrigin=await serveRequestFastPath(new Request(root+'/api/auth/login',{
+    method:'POST',headers:{origin:'https://evil.example'},body:''
+  }),{});
+  assert.equal(crossOrigin.status,403);
+});
+
 test('anonymous admin pages and APIs never boot the application runtime',async()=>{
   const page=await serveRequestFastPath(new Request(root+'/admin/products'),{});
   assert.equal(page.status,307);

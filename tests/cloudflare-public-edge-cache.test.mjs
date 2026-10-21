@@ -109,3 +109,28 @@ test('R2 provides a global second-level cache after the regional cache is empty'
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'R2');
   assert.match(await second.text(),/global 1/);
 });
+
+test('expired R2 HTML is served while a safe refresh runs in the background',async()=>{
+  const objects=new Map([['edge-pages/v1/product/rug-stale.html',{
+    body:new TextEncoder().encode('<html>safe stale product</html>'),
+    customMetadata:{expiresAt:String(Date.now()-1000)},
+    httpMetadata:{contentType:'text/html; charset=utf-8'}
+  }]]);
+  const bucket={
+    async get(key){
+      const value=objects.get(key);if(!value)return null;
+      return {body:value.body,customMetadata:value.customMetadata,
+        writeHttpMetadata(headers){headers.set('content-type',value.httpMetadata.contentType)}};
+    },
+    async put(key,body,options){objects.set(key,{body:new Uint8Array(await new Response(body).arrayBuffer()),customMetadata:options.customMetadata,httpMetadata:options.httpMetadata})}
+  };
+  let renders=0;
+  const response=await servePublicPage(page('/product/rug-stale'),{PRODUCT_MEDIA:bucket},ctx,async()=>html('fresh '+ ++renders));
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-atabeh-edge-cache'),'R2');
+  assert.equal(response.headers.get('x-atabeh-cache-stale'),'1');
+  assert.match(await response.text(),/safe stale product/);
+  await Promise.all(tasks);
+  assert.equal(renders,1);
+  assert.match(new TextDecoder().decode(objects.get('edge-pages/v1/product/rug-stale.html').body),/fresh 1/);
+});

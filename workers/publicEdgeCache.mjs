@@ -55,11 +55,13 @@ async function readDurablePage(request,env,ttl){
   const object=await env.PRODUCT_MEDIA.get(key);
   if(!object?.body)return null;
   const expiresAt=Number(object.customMetadata?.expiresAt||0);
-  if(!Number.isFinite(expiresAt)||expiresAt<=Date.now())return null;
+  if(!Number.isFinite(expiresAt))return null;
+  const stale=expiresAt<=Date.now();
   const headers=new Headers();
   object.writeHttpMetadata(headers);
-  headers.set('cache-control',`public, max-age=0, s-maxage=${Math.max(1,Math.min(ttl,Math.ceil((expiresAt-Date.now())/1000)))}`);
+  headers.set('cache-control',`public, max-age=0, s-maxage=${stale?15:Math.max(1,Math.min(ttl,Math.ceil((expiresAt-Date.now())/1000)))}`);
   headers.set('x-atabeh-edge-cache','R2');
+  if(stale)headers.set('x-atabeh-cache-stale','1');
   headers.set('x-content-type-options','nosniff');
   return new Response(object.body,{status:200,headers});
 }
@@ -88,6 +90,24 @@ function canStore(response){
   if(vary==='*'||/(?:^|,)\s*(?:cookie|authorization)(?:,|$)/.test(vary))return false;
   return true;
 }
+
+async function storeRenderedPage(request,response,env,cache,key,ttl){
+  if(!canStore(response))return false;
+  const headers=new Headers(response.headers);
+  headers.set('Cache-Control',`public, max-age=0, s-maxage=${ttl}`);
+  headers.delete('x-atabeh-edge-cache');
+  headers.delete('x-atabeh-cache-stale');
+  const stored=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
+  const durable=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
+  const results=await Promise.allSettled([
+    cache.put(key,stored),
+    writeDurablePage(request,durable,env,ttl)
+  ]);
+  for(const result of results)if(result.status==='rejected')
+    console.warn('Atabeh page cache write unavailable:',result.reason?.message||result.reason);
+  return true;
+}
+
 export async function servePublicPage(request,env,ctx,render){
   const ttl=publicPageTtl(request);
   if(!ttl)return render(request,env,ctx);
@@ -105,9 +125,20 @@ export async function servePublicPage(request,env,ctx,render){
   try{
     const durable=await readDurablePage(request,env,ttl);
     if(durable){
-      const task=cache.put(key,durable.clone()).catch(error=>{
-        console.warn('Atabeh regional cache fill unavailable:',error?.message||error);
-      });
+      // Never expose a visitor to a cold Next.js render merely because the
+      // global snapshot expired. Serve the last known-safe public HTML first,
+      // then refresh it in the background. Checkout still validates current
+      // price, availability and stock against PostgreSQL before placing an order.
+      const stale=durable.headers.get('x-atabeh-cache-stale')==='1';
+      const task=(async()=>{
+        try{await cache.put(key,durable.clone())}
+        catch(error){console.warn('Atabeh regional cache fill unavailable:',error?.message||error)}
+        if(!stale)return;
+        try{
+          const refreshed=await render(request,env,ctx);
+          await storeRenderedPage(request,refreshed,env,cache,key,ttl);
+        }catch(error){console.warn('Atabeh stale page refresh unavailable:',error?.message||error)}
+      })();
       if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
       return durable;
     }
@@ -115,18 +146,7 @@ export async function servePublicPage(request,env,ctx,render){
   const response=await render(request,env,ctx);
   if(!canStore(response))return response;
   try{
-    const headers=new Headers(response.headers);
-    headers.set('Cache-Control',`public, max-age=0, s-maxage=${ttl}`);
-    headers.delete('x-atabeh-edge-cache');
-    const stored=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
-    const durable=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers});
-    const task=Promise.allSettled([
-      cache.put(key,stored),
-      writeDurablePage(request,durable,env,ttl)
-    ]).then(results=>{
-      for(const result of results)if(result.status==='rejected')
-        console.warn('Atabeh page cache write unavailable:',result.reason?.message||result.reason);
-    });
+    const task=storeRenderedPage(request,response,env,cache,key,ttl);
     if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
   }catch(error){console.warn('Atabeh edge cache preparation unavailable:',error?.message||error)}
   return response;
