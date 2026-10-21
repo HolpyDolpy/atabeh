@@ -39,6 +39,12 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Build Cloudflare Worker for compatibility
         run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+
+  smoke-deployed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
       - name: Smoke test the deployed Cloudflare staging Worker
         env:
           STAGING_URL: https://atabeh-store-staging.atabeh-royal-carpet-store.workers.dev
