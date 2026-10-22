@@ -1,0 +1,181 @@
+/* V32 — coherent browsing path: category belt → video → types → curated rugs → all carpets.
+   The merchant-controlled full-width video and its placement are unchanged. */
+.atabeh-types-belt-v32 {
+  background:#fcf9f5;
+  border-top:1px solid #e7ddd2;
+  border-bottom:1px solid #dfd4c7;
+  color:#3d3131;
+}
+.atabeh-types-inner-v32 {
+  min-height:52px;display:flex;align-items:center;gap:21px;
+  min-width:0;
+}
+.atabeh-types-label-v32 {
+  font-size:11px;font-weight:800;color:#896955;white-space:nowrap;
+  display:flex;align-items:center;gap:10px;
+}
+.atabeh-types-label-v32:after {
+  content:"";height:17px;width:1px;background:#dbcbb9;
+}
+.atabeh-types-scroll-v32 {
+  display:flex;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:thin;scrollbar-color:#c7b29c transparent;
+  flex:1 1 auto;min-width:0;direction:rtl;
+  scroll-snap-type:x proximity;
+  padding:5px 1px 8px;overscroll-behavior-inline:contain;
+}
+.atabeh-types-scroll-v32 a {
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;white-space:nowrap;min-height:36px;
+  color:#5b4a45;font-size:12px;font-weight:700;line-height:1.3;
+  border-radius:999px;padding:8px 14px;
+  transition:background-color .2s ease,color .2s ease;
+  scroll-snap-align:start;
+}
+.atabeh-types-scroll-v32 a:hover,
+.atabeh-types-scroll-v32 a:focus-visible { background:#f0e5d9;color:#713f44; }
+.atabeh-types-scroll-v32 .atabeh-types-all-v32 {
+  background:#efe3d5;color:#5f333b;font-weight:850;
+}
+.atabeh-types-viewall-v32 {
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;color:#7d4650;white-space:nowrap;
+}
+.atabeh-types-viewall-v32:hover {color:#4d242c;}
+.atabeh-types-belt-v32 a:focus-visible {outline:2px solid #975c6b;outline-offset:2px;}
+
+/* Soft continuity from hero to product exploration. */
+.atabeh-hero-original-v31 + .atabeh-collections-v32,
+.atabeh-collections-v32 {background:#f8f5ef;}
+.atabeh-collections-v32.section-v7 {padding-top:clamp(45px,5vw,82px);padding-bottom:clamp(55px,6vw,90px);}
+.atabeh-collections-v32 .section-head-v7 {margin-bottom:clamp(22px,2.5vw,36px);}
+.atabeh-collections-v32 .eyebrow,
+.atabeh-best-v32 .eyebrow,
+.atabeh-new-v32 .eyebrow {color:#996f55;}
+.atabeh-collections-v32 .section-head-v7 h2 {max-width:650px;line-height:1.4;}
+.atabeh-collections-v32 .section-copy {max-width:545px;}
+.atabeh-category-gallery-v32.category-mosaic-v28 {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:none;grid-auto-rows:auto;
+  gap:clamp(12px,2vw,25px);
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32.category-mosaic-card-v28 {
+  grid-row:auto;grid-column:auto;display:block;
+  min-width:0;min-height:0;height:auto;aspect-ratio:4/3.25;
+  background:#dfd5ca;border-radius:14px;
+  overflow:hidden;box-shadow:none;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 img {
+  width:100%;height:100%;object-fit:cover;object-position:center;
+  transition:transform .45s ease;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:after {
+  background:linear-gradient(180deg,transparent 30%,rgba(28,20,19,.75) 100%);
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32>div {
+  right:clamp(15px,2vw,24px);left:clamp(15px,2vw,24px);bottom:clamp(14px,2vw,23px);
+  gap:3px;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 strong {
+  font-size:clamp(21px,2.2vw,28px);line-height:1.3;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 em {
+  font-size:12px;display:inline-flex;align-items:center;gap:7px;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:hover img {transform:scale(1.035);}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:focus-visible {
+  outline:3px solid #8c5e4d;outline-offset:4px;
+}
+.atabeh-best-v32 {background:#fffdf9!important;padding-top:clamp(56px,5.5vw,85px)!important;padding-bottom:clamp(56px,5.5vw,85px)!important;}
+.atabeh-best-v32 .atabeh-products-grid-v30>.product-card-v5:first-child {
+  border-radius:16px;background:#f5f0e9;
+  box-shadow:none;
+}
+.atabeh-best-v32 .product-card-v5:hover {box-shadow:none;}
+
+/* The previous dark rectangular promotional block interrupted browsing.
+   Keep the same product photo and links but turn it into a calm editorial passage. */
+.atabeh-room-story-v32.atabeh-room-story-v31 {
+  color:#3d302f;background:linear-gradient(110deg,#eee5d9 0%,#f6f0e9 100%);
+  padding:clamp(52px,7vw,100px) 0;
+}
+.atabeh-room-story-v32 .atabeh-room-media-v31 {
+  border-radius:18px;box-shadow:none;aspect-ratio:6/4.6;min-height:360px;
+}
+.atabeh-room-story-v32 .atabeh-room-copy-v31 .eyebrow {
+  color:#976f52;letter-spacing:0;
+}
+.atabeh-room-story-v32 .atabeh-room-copy-v31 h2 {
+  color:#3b2c2e;font-weight:850;margin-bottom:18px;
+}
+.atabeh-room-story-v32 .atabeh-room-copy-v31 h2 em {color:#8d4d54;}
+.atabeh-room-story-v32 .atabeh-room-copy-v31 p {
+  color:#6a5b57;line-height:2;font-size:14px;
+}
+.atabeh-room-story-v32 .atabeh-room-links-v31 {gap:13px 22px;}
+.atabeh-room-story-v32 .atabeh-room-links-v31 a {
+  color:#743d47;border-bottom:1px solid #bea393;
+}
+.atabeh-room-story-v32 .atabeh-room-links-v31 a:hover {color:#3b242a;}
+.atabeh-new-v32 {background:#fffdf9!important;}
+.home-sale-v30 {background:#f9f4ed!important;}
+.home-showcase-section-v28 {background:#f7f2ec;}
+.home-showcase-section-v28.section-v7 {padding-top:clamp(56px,6vw,85px);padding-bottom:clamp(56px,6vw,85px);}
+.atabeh-showcase-mosaic-v31 .atabeh-showcase-card-v31 {border-radius:15px!important;}
+.atabeh-showcase-mosaic-v31 .atabeh-showcase-card-v31>div {padding-bottom:5px;}
+/* A single calm exit route to the entire catalog after the editorial content. */
+.atabeh-explore-all-v32 {
+  background:#f5eee5;color:#36292c;
+  border-top:1px solid #ebdfd3;border-bottom:1px solid #e9d9ca;
+  padding:clamp(46px,6vw,82px) 0;
+}
+.atabeh-explore-all-inner-v32 {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:clamp(20px,5vw,90px);
+}
+.atabeh-explore-all-v32 .eyebrow {color:#977254;font-weight:800;}
+.atabeh-explore-all-v32 h2 {
+  max-width:850px;margin:8px 0 8px;
+  font-size:clamp(25px,3vw,43px);font-weight:850;line-height:1.45;
+}
+.atabeh-explore-all-v32 h2 em {font-style:normal;color:#824951;}
+.atabeh-explore-all-v32 p {font-size:13px;color:#77635e;line-height:1.9;margin:8px 0 0;}
+.atabeh-explore-all-link-v32 {
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:20px;
+  background:#753b45;color:white;border:1px solid #753b45;
+  padding:17px 25px;min-height:52px;border-radius:10px;
+  font-size:13px;font-weight:900;transition:background .2s ease;
+}
+.atabeh-explore-all-link-v32:hover {background:#54272f;color:white;}
+.atabeh-explore-all-link-v32:focus-visible {outline:3px solid #ab7e65;outline-offset:3px;}
+/* Keep RTL product discovery comfortable on small devices. */
+@media(max-width:940px) {
+  .atabeh-types-inner-v32 {gap:13px;}
+  .atabeh-types-viewall-v32 {display:none;}
+  .atabeh-category-gallery-v32.category-mosaic-v28 {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:620px) {
+  .atabeh-types-inner-v32 {min-height:50px;gap:8px;}
+  .atabeh-types-label-v32 {font-size:10px;}
+  .atabeh-types-label-v32:after {height:14px;}
+  .atabeh-types-scroll-v32 {gap:3px;padding-top:6px;padding-bottom:7px;}
+  .atabeh-types-scroll-v32 a {font-size:11px;padding:8px 12px;min-height:34px;}
+  .atabeh-collections-v32.section-v7 {padding-top:38px;padding-bottom:53px;}
+  .atabeh-category-gallery-v32.category-mosaic-v28 {gap:11px;}
+  .atabeh-category-gallery-v32 .atabeh-category-item-v32.category-mosaic-card-v28 {aspect-ratio:4/4.7;border-radius:11px;}
+  .atabeh-category-gallery-v32 .atabeh-category-item-v32 strong {font-size:17px;}
+  .atabeh-category-gallery-v32 .atabeh-category-item-v32 em {font-size:10px;}
+  .atabeh-category-gallery-v32 .atabeh-category-item-v32 span {font-size:9px;}
+  .atabeh-room-story-v32.atabeh-room-story-v31 {padding:47px 0;}
+  .atabeh-room-story-v32 .atabeh-room-media-v31 {aspect-ratio:4/3;min-height:0;border-radius:13px;}
+  .atabeh-room-story-v32 .atabeh-room-copy-v31 h2 {font-size:30px;}
+  .atabeh-explore-all-inner-v32 {display:flex;flex-direction:column;align-items:stretch;gap:22px;}
+  .atabeh-explore-all-link-v32 {align-self:flex-start;}
+  .atabeh-explore-all-v32 p {font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .atabeh-types-scroll-v32 {scroll-behavior:auto;}
+  .atabeh-category-gallery-v32 .atabeh-category-item-v32 img,
+  .atabeh-explore-all-link-v32 {transition:none!important;}
+}
