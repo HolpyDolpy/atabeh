@@ -24,10 +24,10 @@ async function compressImage(file) {
       el.src = objectUrl;
     });
 
-    // Product photos do not need camera-resolution originals on a storefront.
-    // Keep enough detail for the product zoom while holding down every future
-    // R2 transfer and decode cost.
-    const maxSide = 1400;
+    // Preserve visible rug weave and room-photo detail on large home sections.
+    // The R2 upload endpoint is capped at 2MB, so resize only very large
+    // originals and use high-quality WebP/JPEG rather than aggressively crushing them.
+    const maxSide = 2400;
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const width = Math.max(1, Math.round(img.naturalWidth * scale));
     const height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -35,12 +35,19 @@ async function compressImage(file) {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('المتصفح لا يستطيع معالجة الصورة.');
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, width, height);
 
-    let blob = await canvasBlob(canvas, 'image/webp', 0.74);
-    if (blob.type !== 'image/webp') blob = await canvasBlob(canvas, 'image/jpeg', 0.76);
-    if (blob.size > 900_000) blob = await canvasBlob(canvas, blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg', 0.58);
-    if (blob.size > 1_250_000) throw new Error('الصورة ما زالت كبيرة بعد الضغط. جرّب صورة أصغر.');
+    let type = 'image/webp';
+    let blob = await canvasBlob(canvas, type, 0.9);
+    if (blob.type !== 'image/webp') {
+      type = 'image/jpeg';
+      blob = await canvasBlob(canvas, type, 0.9);
+    }
+    if (blob.size > 1_650_000) blob = await canvasBlob(canvas, type, 0.84);
+    if (blob.size > 1_850_000) blob = await canvasBlob(canvas, type, 0.76);
+    if (blob.size > 1_950_000) throw new Error('الصورة عالية الحجم حتى بعد ضغط عالي الجودة. استخدم صورة أصغر قليلاً أو بصيغة WebP/JPEG.');
     return blob;
   } finally {
     URL.revokeObjectURL(objectUrl);
