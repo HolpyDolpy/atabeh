@@ -1,0 +1,84 @@
+/* V33: Rugs.com-inspired clarity, Atabeh's own colors and photos.
+   Arial is the storefront font; no external font download or branding reuse.
+   Underline animation belongs to text, not the entire clickable box. */
+html, body, button, input, select, textarea, summary {
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+button,input,select,textarea {font-family:inherit!important;}
+.atabeh-text-hover-v33 {
+  text-decoration:none!important;
+}
+.atabeh-text-hover-v33 .atabeh-word-v33 {
+  display:inline;
+  text-decoration:none!important;
+  padding-bottom:3px;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat;
+  background-position:right bottom;
+  background-size:0 1.5px;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  transition:background-size .25s cubic-bezier(.22,.72,.31,1);
+}
+.atabeh-text-hover-v33:is(:hover,:focus-visible) .atabeh-word-v33 {
+  background-size:100% 1.5px;
+}
+.section-v7 .text-link.atabeh-text-hover-v33 {
+  border-bottom:0!important;
+  padding-bottom:0;
+  display:inline-flex;align-items:center;
+  min-height:38px;
+  width:max-content;max-width:100%;
+}
+.navrow-v7 .primary-nav-v7 a.atabeh-text-hover-v33 {
+  display:inline-flex;align-items:center;gap:6px;
+  text-decoration:none!important;
+}
+.navrow-v7 .primary-nav-v7 a.atabeh-text-hover-v33:hover {
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.atabeh-types-scroll-v32 a.atabeh-text-hover-v33:hover {
+  background:transparent!important;
+  color:#713f44;
+}
+.atabeh-types-scroll-v32 a.atabeh-types-all-v32:hover {
+  background:#efe3d5!important;
+}
+.atabeh-types-viewall-v32.atabeh-text-hover-v33:hover {text-decoration:none!important;}
+.atabeh-room-story-v32 .atabeh-room-links-v31 a.atabeh-text-hover-v33 {
+  display:inline-flex;align-items:center;gap:12px;
+  padding:10px 0;
+  border:0!important;
+  text-decoration:none!important;
+}
+.atabeh-room-story-v32 .atabeh-room-links-v31 a.atabeh-text-hover-v33:hover {
+  color:#713b45;transform:none;
+}
+.hero-full-v27 a.hero-category-link.atabeh-text-hover-v33 {
+  display:inline-flex;align-items:center;gap:9px;
+  border:0!important;padding-bottom:4px;
+}
+.hero-full-v27 a.hero-category-link.atabeh-text-hover-v33:hover {
+  text-decoration:none!important;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 em {
+  display:inline-flex;align-items:center;gap:6px;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:hover em {
+  text-decoration:underline;
+  text-underline-offset:5px;
+  text-decoration-thickness:1px;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:hover img {
+  transform:none!important;
+}
+/* Offer browsing shortcuts without repeating an entire horizontal product belt. */
+.atabeh-collections-v32 .section-head-v7 .text-link {flex:0 0 auto;}
+.atabeh-explore-all-v32 .atabeh-explore-all-link-v32 {text-decoration:none;}
+/* No border lines permanently printed under link words. */
+@media(prefers-reduced-motion:reduce) {
+  .atabeh-text-hover-v33 .atabeh-word-v33 {
+    transition:none!important;
+  }
+}
