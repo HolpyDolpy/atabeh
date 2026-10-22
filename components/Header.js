@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import HeaderAccount, { HeaderAccountFallback } from './HeaderAccount';
-import CategoryBelt from './CategoryBelt';
 import MegaMenu from './MegaMenu';
 import { Icon } from './Icons';
 import { getNavigationCatalog } from '../lib/catalogCache';
@@ -43,12 +42,7 @@ export default async function Header(){
           <Link prefetch={false} className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
         </nav>
       </div></div>
-      {categories.length > 0 && <div className="atabeh-subnav-v30">
-        <div className="container">
-          <span className="atabeh-subnav-v30-label">تصفح حسب النوع</span>
-          <CategoryBelt categories={categories}/>
-        </div>
-      </div>}
+
     </header>
   </>;
 }
