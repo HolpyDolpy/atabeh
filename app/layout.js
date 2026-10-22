@@ -5,6 +5,7 @@ import './v25.css';
 import './v26.css';
 import './v28.css';
 import './v30.css';
+import './v31.css';
 import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
