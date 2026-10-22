@@ -34,22 +34,22 @@ export default async function Header(){
         <MegaMenu categories={categories} products={menuProducts}/>
 
         <nav className="primary-nav primary-nav-v7" aria-label="التنقل الرئيسي">
-          <Link prefetch={false} className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>
-          <Link prefetch={false} href="/shop">كل السجاد</Link>
-          <Link prefetch={false} className="sale-nav-link" href="/sale"><Icon name="tag" size={16}/> العروض</Link>
-          <Link prefetch={false} href="/shop?filter=new">وصل حديثاً</Link>
-          <Link prefetch={false} href="/about">من نحن</Link>
-          <Link prefetch={false} className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
+          <Link prefetch={false} className="home-nav-link atabeh-text-hover-v33" href="/"><Icon name="home" size={17}/><span className="atabeh-word-v33">الرئيسية</span></Link>
+          <Link prefetch={false} href="/shop" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">كل السجاد</span></Link>
+          <Link prefetch={false} className="sale-nav-link atabeh-text-hover-v33" href="/sale"><Icon name="tag" size={16}/><span className="atabeh-word-v33">العروض</span></Link>
+          <Link prefetch={false} href="/shop?filter=new" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">وصل حديثاً</span></Link>
+          <Link prefetch={false} href="/about" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">من نحن</span></Link>
+          <Link prefetch={false} className="nav-help atabeh-text-hover-v33" href="/contact"><span className="atabeh-word-v33">نساعدك تختار</span><span aria-hidden="true">↗</span></Link>
         </nav>
       </div></div>
       <nav className="atabeh-types-belt-v32" aria-label="أنواع السجاد">
         <div className="container atabeh-types-inner-v32">
           <span className="atabeh-types-label-v32">الأنواع</span>
           <div className="atabeh-types-scroll-v32">
-            <Link prefetch={false} href="/shop" className="atabeh-types-all-v32">كل السجاد</Link>
-            {categories.map(category => <Link prefetch={false} key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}
+            <Link prefetch={false} href="/shop" className="atabeh-types-all-v32 atabeh-text-hover-v33"><span className="atabeh-word-v33">كل السجاد</span></Link>
+            {categories.map(category => <Link prefetch={false} key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`} className="atabeh-text-hover-v33"><span className="atabeh-word-v33">{category.name}</span></Link>)}
           </div>
-          <Link prefetch={false} className="atabeh-types-viewall-v32" href="/shop">تصفّح الكل <span aria-hidden="true">←</span></Link>
+          <Link prefetch={false} className="atabeh-types-viewall-v32 atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح الكل</span><span aria-hidden="true">←</span></Link>
         </div>
       </nav>
     </header>
