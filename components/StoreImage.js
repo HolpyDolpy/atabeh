@@ -25,7 +25,23 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
   const originalSrc = String(src || '/images/rug-1.webp');
   const safeSrc = OPTIMIZED_STATIC_IMAGES.get(originalSrc) || originalSrc;
   if (!canUseOptimizer(safeSrc)) {
-    return <img src={safeSrc} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'low'} {...props} />;
+    // next/image's fill positioning is not inherited by a plain img.
+    // Remote / R2 images must receive explicit dimensions and object-fit.
+    const { style, ...imageProps } = props;
+    const dimensions = fill
+      ? { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', maxWidth: '100%' }
+      : { maxWidth: '100%', height: 'auto' };
+    return <img
+      src={safeSrc}
+      alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'low'}
+      width={fill ? undefined : width}
+      height={fill ? undefined : height}
+      style={{ ...dimensions, ...style }}
+      {...imageProps}
+    />;
   }
   return <Image src={safeSrc} alt={alt} priority={priority} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'low'} fill={fill} sizes={sizes} width={fill ? undefined : width} height={fill ? undefined : height} {...props} />;
 }
