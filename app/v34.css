@@ -1,0 +1,113 @@
+/* V34 — airier Arial typography + factual percent-off labels.
+   Arabic is not letter-spaced: more height comes from size and leading,
+   rather than stretching glyphs or breaking joined Arabic characters. */
+html, body, button, input, select, textarea, summary {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+body { font-size:15px; line-height:1.8; }
+/* Slightly taller lines and full, uncompressed letterforms. */
+.hero-full-v27 .hero-copy-v27 h1,
+.section-v7 .section-head-v7 h2,
+.atabeh-room-story-v32 .atabeh-room-copy-v31 h2,
+.atabeh-explore-all-v32 h2,
+.shop-title-v5 h1,
+.sale-page-hero h1 {
+  letter-spacing:normal !important;
+  line-height:1.48 !important;
+  font-weight:800;
+}
+.hero-full-v27 .hero-copy-v27 h1 {
+  font-size:clamp(36px,3.7vw,55px);
+  line-height:1.5 !important;
+}
+.hero-full-v27 .hero-copy-v27 p {
+  font-size:clamp(15px,1.3vw,18px);
+  line-height:1.95;
+  font-weight:500;
+}
+.section-v7 .section-head-v7 h2 {
+  font-size:clamp(27px,2.9vw,39px);
+  line-height:1.5 !important;
+}
+.section-v7 .section-copy,
+.atabeh-room-story-v32 .atabeh-room-copy-v31 p,
+.atabeh-explore-all-v32 p {
+  font-size:clamp(14px,1.12vw,16px);
+  line-height:2;
+  font-weight:500;
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 strong {
+  line-height:1.5;
+  letter-spacing:normal;
+}
+.primary-nav-v7 a,
+.atabeh-types-scroll-v32 a,
+.atabeh-types-viewall-v32,
+.atabeh-size-guide-v33,
+.atabeh-text-hover-v33 {
+  letter-spacing:normal;
+  line-height:1.65;
+}
+.primary-nav-v7 a { font-size:14px; }
+.atabeh-types-scroll-v32 a { font-size:13px; }
+.product-card-v5 .product-body-v5 h3 {
+  font-size:clamp(16px,1.45vw,19px);
+  font-weight:800;
+  letter-spacing:normal;
+  line-height:1.65;
+}
+.product-card-v5 .product-body-v5 .small,
+.product-card-v5 .product-body-v5 .category-label-v5 {
+  line-height:1.75;
+  font-size:12px;
+}
+.product-card-v5 .card-cta-v5 { line-height:1.6; }
+/* Genuine percentage-off badges, on top of actual product photographs. */
+.product-image-wrap-v5 .product-badges { z-index:5; }
+.sale-badge.atabeh-discount-badge-v34,
+.atabeh-detail-discount-v34 {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  font:800 13px/1.3 Arial,Helvetica,sans-serif !important;
+  letter-spacing:normal;
+  background:#8a3348;
+  color:#fff;
+  border:1px solid #ffffff26;
+  border-radius:8px;
+  padding:8px 11px;
+  white-space:nowrap;
+  box-shadow:0 5px 14px #2b121e30;
+}
+.atabeh-discount-badge-v34 bdi,
+.atabeh-detail-discount-v34 bdi {
+  direction:ltr;
+  unicode-bidi:isolate;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+.atabeh-detail-discount-v34 {
+  position:absolute;
+  top:17px;
+  right:17px;
+  left:auto;
+  z-index:7;
+  pointer-events:none;
+}
+.product-sale-note { line-height:1.65; }
+@media(max-width:620px) {
+  .hero-full-v27 .hero-copy-v27 h1 {
+    font-size:clamp(31px,8vw,41px);
+    line-height:1.5 !important;
+  }
+  .hero-full-v27 .hero-copy-v27 p {font-size:14px;line-height:1.85;}
+  .section-v7 .section-head-v7 h2 {font-size:clamp(24px,6vw,31px);}
+  .section-v7 .section-copy,
+  .atabeh-room-story-v32 .atabeh-room-copy-v31 p {font-size:13px;line-height:1.95;}
+  .atabeh-types-scroll-v32 a {font-size:12px;}
+  .product-card-v5 .product-body-v5 h3 {font-size:15px;line-height:1.65;}
+  .sale-badge.atabeh-discount-badge-v34,
+  .atabeh-detail-discount-v34 {font-size:12px!important;padding:6px 9px;}
+  .atabeh-detail-discount-v34 {top:12px;right:12px;}
+}
