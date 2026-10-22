@@ -22,7 +22,7 @@ function CategorySection({categories}){
 
 function BestSection({best}){
   if(!best.length) return null;
-  return <section className="section alt section-v7 home-best-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">الأكثر طلباً</span><h2>الأقرب إلى ذوقكم</h2></div><Link className="text-link" href="/shop?filter=best">عرض الكل</Link></div><CarouselRail label="الأكثر طلباً">{best.map(product=><ProductCard key={product.id} product={product}/>)}</CarouselRail></div></section>;
+  return <section className="section alt section-v7 home-best-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">الأكثر طلباً</span><h2>الأقرب إلى ذوقكم</h2></div><Link className="text-link" href="/shop?filter=best">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
@@ -33,7 +33,7 @@ function NewSection({newItems}){
 function SaleSection({candidates}){
   const products=candidates.filter(isOnSale).slice(0,4);
   if(!products.length) return null;
-  return <section className="section section-v7 home-sale-section home-sale-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link" href="/sale">كل العروض</Link></div><CarouselRail label="العروض">{products.map(product=><ProductCard key={product.id} product={product}/>)}</CarouselRail></div></section>;
+  return <section className="section section-v7 home-sale-section home-sale-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link" href="/sale">كل العروض</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function MixedDiscoverySection({items}){
@@ -46,7 +46,7 @@ function MixedDiscoverySection({items}){
   for(const product of shuffled){if(chosen.length>=10) break;if(!chosen.some(item=>item.id===product.id)) chosen.push(product)}
   return <section className="section section-v7 mixed-discovery-v28 mixed-discovery-v30"><div className="container">
     <div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات متجددة</span><h2>تشكيلة مختلفة كل يوم</h2><p className="section-copy">منتجات متنوعة من الأقسام المتوفرة، تتغير تلقائياً لتعرض المزيد من الخيارات.</p></div><Link className="text-link" href="/shop">تصفح كل المنتجات</Link></div>
-    <CarouselRail label="اكتشف منتجات متنوعة">{chosen.map(product=><ProductCard key={product.id} product={product}/>)}</CarouselRail>
+    <div className="grid products products-v5 atabeh-products-grid-v30">{chosen.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div>
   </div></section>;
 }
 
