@@ -93,8 +93,8 @@ function EmptyCatalogHint({total}){
 
 function SectionSkeleton(){ return <section className="section"><PageSkeleton compact/></section>; }
 
-async function CatalogSections({featuredIds,roomPhoto}){
-  const {categories,featured,newItems,saleCandidates,mostExpensive,total}=await getHomepageCatalog(featuredIds);
+async function CatalogSections({featuredIds,hasExplicitFeaturedSelection,roomPhoto}){
+  const {categories,featured,newItems,saleCandidates,mostExpensive,total}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
   return <>
     <CategorySection categories={categories}/>
     <FeaturedSection featured={featured}/>
@@ -109,6 +109,7 @@ async function CatalogSections({featuredIds,roomPhoto}){
 export default async function Home(){
   const home=await getPublicHomeSettings();
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
+  const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
   return <main id="main-content">
     <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
@@ -121,7 +122,7 @@ export default async function Home(){
       </div></div>
     </section>
 
-    <Suspense fallback={<SectionSkeleton/>}><CatalogSections featuredIds={featuredIds} roomPhoto={home.roomPhoto}/></Suspense>
+    <Suspense fallback={<SectionSkeleton/>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection} roomPhoto={home.roomPhoto}/></Suspense>
 
     <WorkShowcase home={home}/>
     <ExploreAllSection/>
