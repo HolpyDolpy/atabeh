@@ -9,6 +9,7 @@ import './v31.css';
 import './v32.css';
 import './v33.css';
 import './v34.css';
+import './v35.css';
 import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
