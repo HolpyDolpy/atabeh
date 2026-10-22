@@ -18,7 +18,7 @@ export default async function Header(){
 
     <header className="header header-v7">
       <div className="container header-main header-main-v7">
-        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/images/logo.webp" alt="Atabeh Royal Carpet" width="1200" height="1200" loading="eager" decoding="async" fetchPriority="high"/></Link>
+        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/images/logo.webp" alt="Atabeh Royal Carpet" width="124" height="68" loading="eager" decoding="async" fetchPriority="high"/></Link>
 
         <form className="site-search site-search-v7" action="/shop" role="search">
           <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث عن سجادة، لون، نقشة أو مقاس..." maxLength={80}/>
@@ -38,10 +38,17 @@ export default async function Header(){
           <Link prefetch={false} className="home-nav-link" href="/"><Icon name="home" size={17}/><span>الرئيسية</span></Link>
           <Link prefetch={false} href="/shop">كل السجاد</Link>
           <Link prefetch={false} className="sale-nav-link" href="/sale"><Icon name="tag" size={16}/> العروض</Link>
-          <CategoryBelt categories={categories}/>
+          <Link prefetch={false} href="/shop?filter=new">وصل حديثاً</Link>
+          <Link prefetch={false} href="/about">من نحن</Link>
           <Link prefetch={false} className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
         </nav>
       </div></div>
+      {categories.length > 0 && <div className="atabeh-subnav-v30">
+        <div className="container">
+          <span className="atabeh-subnav-v30-label">تصفح حسب النوع</span>
+          <CategoryBelt categories={categories}/>
+        </div>
+      </div>}
     </header>
   </>;
 }
