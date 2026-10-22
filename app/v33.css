@@ -65,10 +65,16 @@ button,input,select,textarea {font-family:inherit!important;}
 .atabeh-category-gallery-v32 .atabeh-category-item-v32 em {
   display:inline-flex;align-items:center;gap:6px;
 }
-.atabeh-category-gallery-v32 .atabeh-category-item-v32:hover em {
-  text-decoration:underline;
-  text-underline-offset:5px;
-  text-decoration-thickness:1px;
+.atabeh-category-gallery-v32 .atabeh-category-item-v32 em .atabeh-word-v33 {
+  display:inline;
+  padding-bottom:3px;
+  background-image:linear-gradient(currentColor,currentColor);
+  background-repeat:no-repeat;background-position:right bottom;
+  background-size:0 1px;
+  transition:background-size .25s cubic-bezier(.22,.72,.31,1);
+}
+.atabeh-category-gallery-v32 .atabeh-category-item-v32:is(:hover,:focus-visible) em .atabeh-word-v33 {
+  background-size:100% 1px;
 }
 .atabeh-category-gallery-v32 .atabeh-category-item-v32:hover img {
   transform:none!important;
