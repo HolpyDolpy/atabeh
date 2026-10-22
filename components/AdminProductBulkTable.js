@@ -52,25 +52,25 @@ export default function AdminProductBulkTable({ products, page, total }) {
   function toggle(item) {
     if (busy || !hydrated) return;
     setError('');setNotice('');
-    setSelected(previous => {
-      if (previous.some(p => p.id === item.id)) return previous.filter(p => p.id !== item.id);
-      if (previous.length >= MAX_SELECTION) { setError('الحد الأقصى 500 منتج في عملية اختيار واحدة.'); return previous; }
-      return [...previous, { id: item.id, name: item.name }];
-    });
+    if (!selectedIds.has(item.id) && selected.length >= MAX_SELECTION) {
+      setError('الحد الأقصى 500 منتج في عملية اختيار واحدة.');
+      return;
+    }
+    setSelected(previous => previous.some(p => p.id === item.id)
+      ? previous.filter(p => p.id !== item.id)
+      : [...previous, { id:item.id, name:item.name }]);
   }
   function togglePage() {
     if (busy || !hydrated) return;
     setError('');setNotice('');
-    setSelected(previous => {
-      if (allOnPage) return previous.filter(item => !visibleIds.includes(item.id));
-      const seen = new Set(previous.map(item => item.id));
-      const additions = products.filter(p => !seen.has(p.id)).map(p => ({ id:p.id, name:p.name }));
-      if (previous.length + additions.length > MAX_SELECTION) {
-        setError('الحد الأقصى 500 منتج. احذف المنتجات المختارة أولاً ثم اختر المزيد.');
-        return previous;
-      }
-      return [...previous, ...additions];
-    });
+    const additions = products.filter(p => !selectedIds.has(p.id)).map(p => ({ id:p.id, name:p.name }));
+    if (!allOnPage && selected.length + additions.length > MAX_SELECTION) {
+      setError('الحد الأقصى 500 منتج. احذف المنتجات المختارة أولاً ثم اختر المزيد.');
+      return;
+    }
+    setSelected(previous => allOnPage
+      ? previous.filter(item => !visibleIds.includes(item.id))
+      : [...previous, ...additions]);
   }
   function clearSelection() {
     if (busy) return;
