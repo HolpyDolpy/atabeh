@@ -12,7 +12,7 @@ export default async function Footer(){
 
   return <>
     <footer className="footer"><div className="container footer-grid">
-      <div className="footer-brand"><img src="/images/logo.webp" alt="Atabeh Royal Carpet" width="1200" height="1200" loading="lazy" decoding="async"/><p>سجاد أصيل لمنازل أجمل. سجاد، موكيت، قطع يدوية وحلول أرضيات.</p>
+      <div className="footer-brand"><img src="/images/logo.webp" alt="Atabeh Royal Carpet" width="140" height="76" loading="lazy" decoding="async" style={{ width: 140, height: 76, objectFit: 'contain' }} /><p>سجاد أصيل لمنازل أجمل. سجاد، موكيت، قطع يدوية وحلول أرضيات.</p>
         {socials.length?<div className="footer-socials" aria-label="تابعنا على مواقع التواصل">{socials.map(s=><a key={s.key} href={settings[s.key]} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}><Icon name={s.icon} size={20}/></a>)}</div>:null}
       </div>
       <div><h3>التسوق</h3><p><Link href="/shop">كل المنتجات</Link></p><p><Link href="/shop?filter=new">وصل حديثاً</Link></p><p><Link href="/shop?filter=best">الأكثر مبيعاً</Link></p><p><Link href="/sale">العروض</Link></p></div>
