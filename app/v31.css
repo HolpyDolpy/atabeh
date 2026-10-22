@@ -158,3 +158,46 @@
 @media(prefers-reduced-motion:reduce){
   .atabeh-showcase-card-v31 img {transition:none!important;}
 }
+
+/* Product administration — large, deliberate checkbox actions. */
+.admin-bulk-toolbar-v31 {
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:18px 21px;margin:18px 0 12px;border-radius:12px;
+  background:#f9f6f1;border:1px solid #dfd6c9;
+}
+.admin-bulk-summary-v31 { display:grid;gap:5px; }
+.admin-bulk-summary-v31 strong { font-size:16px;color:#372b27; }
+.admin-bulk-summary-v31 span { font-size:12px;color:#6c625c;line-height:1.65; }
+.admin-bulk-actions-v31 { display:flex;flex-wrap:wrap;align-items:center;gap:9px; }
+.admin-bulk-actions-v31 .btn { min-height:38px;padding:8px 13px;font-size:12px; }
+.admin-bulk-count-v31 { white-space:nowrap;font-size:12px;font-weight:800;color:#60353f;margin-inline:7px; }
+.admin-bulk-table-v31 th.admin-bulk-check-column-v31,
+.admin-bulk-table-v31 td.admin-bulk-check-column-v31 { width:44px;min-width:44px;text-align:center;padding-inline:11px; }
+.admin-bulk-check-column-v31 input[type=checkbox] {
+  width:19px;height:19px;accent-color:#763e45;cursor:pointer;
+}
+.admin-bulk-table-v31 .admin-bulk-selected-v31 { background:#f7e9e9; }
+.admin-bulk-table-v31 tbody tr:hover { background:#f9f5ee; }
+.admin-bulk-table-v31 tbody tr.admin-bulk-selected-v31:hover { background:#f4dddd; }
+.admin-bulk-dialog-v31 { max-width:min(530px,calc(100vw - 26px));max-height:calc(100vh - 30px);overflow-y:auto; }
+.admin-bulk-review-v31 {
+  display:grid;gap:5px;max-height:185px;overflow:auto;
+  padding:13px 16px;border-radius:8px;background:#f8f4ed;
+  margin-bottom:18px;text-align:start;
+}
+.admin-bulk-review-v31>div { font-size:12px;color:#51423d;line-height:1.6; }
+.admin-bulk-review-v31>small { font-size:11px;color:#7d655b; }
+.admin-bulk-phrase-v31 { display:grid;gap:9px;text-align:start;font-size:13px;font-weight:700; }
+.admin-bulk-phrase-v31 input {
+  width:100%;min-height:44px;padding:10px 13px;border-radius:7px;
+  border:1px solid #c9b6af;background:#fff;color:#302629;font:inherit;
+}
+.admin-bulk-phrase-v31 input:focus-visible { outline:2px solid #98516a;outline-offset:2px; }
+@media(max-width:850px){
+  .admin-bulk-toolbar-v31 { align-items:flex-start;flex-direction:column; }
+}
+@media(max-width:620px){
+  .admin-bulk-toolbar-v31 { padding:15px; }
+  .admin-bulk-actions-v31 { gap:7px; }
+  .admin-bulk-actions-v31 .btn { font-size:11px;padding:8px 10px; }
+}
