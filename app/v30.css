@@ -234,3 +234,35 @@
   .atabeh-journey-options-v30 a { transition:none; }
   .atabeh-journey-options-v30 a:hover { transform:none; }
 }
+
+/* Static merchandising sections need no drag handlers or client carousel. */
+.home-best-v30 .atabeh-products-grid-v30,
+.home-sale-v30 .atabeh-products-grid-v30,
+.mixed-discovery-v30 .atabeh-products-grid-v30 {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(13px,2vw,25px);
+  align-items:start; overflow:visible;
+}
+.mixed-discovery-v30 .atabeh-products-grid-v30 {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+.home-best-v30 .atabeh-products-grid-v30>.product-card-v5,
+.home-sale-v30 .atabeh-products-grid-v30>.product-card-v5,
+.mixed-discovery-v30 .atabeh-products-grid-v30>.product-card-v5 {
+  min-width:0; max-width:none; width:auto;
+}
+@media(max-width:1100px){
+  .mixed-discovery-v30 .atabeh-products-grid-v30{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mixed-discovery-v30 .atabeh-products-grid-v30>.product-card-v5:nth-child(n+5){display:none}
+}
+@media(max-width:900px){
+  .home-best-v30 .atabeh-products-grid-v30,
+  .home-sale-v30 .atabeh-products-grid-v30,
+  .mixed-discovery-v30 .atabeh-products-grid-v30{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mixed-discovery-v30 .atabeh-products-grid-v30>.product-card-v5:nth-child(n+5){display:block}
+}
+@media(max-width:620px){
+  .home-best-v30 .atabeh-products-grid-v30,
+  .home-sale-v30 .atabeh-products-grid-v30,
+  .mixed-discovery-v30 .atabeh-products-grid-v30{gap:10px}
+}
