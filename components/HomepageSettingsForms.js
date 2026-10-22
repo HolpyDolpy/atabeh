@@ -16,6 +16,12 @@ async function saveForm(form){
 
 export default function HomepageSettingsForms({settings}){
   const [heroBusy,setHeroBusy]=useState(false),[heroError,setHeroError]=useState(''),[heroSuccess,setHeroSuccess]=useState('');
+  const [roomBusy,setRoomBusy]=useState(false),[roomError,setRoomError]=useState(''),[roomSuccess,setRoomSuccess]=useState('');
+  const [featuredBusy,setFeaturedBusy]=useState(false),[featuredError,setFeaturedError]=useState(''),[featuredSuccess,setFeaturedSuccess]=useState('');
+  const [featuredSearch,setFeaturedSearch]=useState('');
+  const [featuredIds,setFeaturedIds]=useState(()=>{
+    try{const ids=JSON.parse(settings.featuredProductIds||'[]');return Array.isArray(ids)?[...new Set(ids.filter(id=>typeof id==='string'))].slice(0,5):[]}catch{return []}
+  });
   const [showcaseBusy,setShowcaseBusy]=useState(false),[showcaseError,setShowcaseError]=useState(''),[showcaseSuccess,setShowcaseSuccess]=useState('');
   const [showcaseTitle,setShowcaseTitle]=useState(settings.showcaseTitle||'من أعمالنا');
   const [showcaseCards,setShowcaseCards]=useState(()=>{
@@ -33,6 +39,31 @@ export default function HomepageSettingsForms({settings}){
     if(!String(data.get('heroPoster')||'').trim()){setHeroError('أضف صورة غلاف للفيديو حتى لا تظهر مساحة فارغة قبل التشغيل.');setHeroSuccess('');return}
     setHeroBusy(true);setHeroError('');setHeroSuccess('');
     try{await saveForm(form);setHeroSuccess('تم حفظ فيديو الواجهة وصورته بنجاح.')}catch(error){setHeroError(error?.message||'تعذر حفظ فيديو الواجهة.')}finally{setHeroBusy(false)}
+  }
+
+  async function submitRoomPhoto(event){
+    event.preventDefault();if(roomBusy)return;
+    setRoomBusy(true);setRoomError('');setRoomSuccess('');
+    try{await saveForm(event.currentTarget);setRoomSuccess('تم حفظ صورة قسم الغرفة. ستظهر الصورة الجديدة في الصفحة الرئيسية.')}
+    catch(error){setRoomError(error?.message||'تعذر حفظ الصورة.')}
+    finally{setRoomBusy(false)}
+  }
+
+  function toggleFeaturedProduct(id){
+    setFeaturedError('');setFeaturedSuccess('');
+    setFeaturedIds(previous=>{
+      if(previous.includes(id))return previous.filter(item=>item!==id);
+      if(previous.length>=5){setFeaturedError('يمكنك اختيار 5 سجادات مميزة كحد أقصى.');return previous}
+      return [...previous,id];
+    });
+  }
+
+  async function submitFeatured(event){
+    event.preventDefault();if(featuredBusy)return;
+    setFeaturedBusy(true);setFeaturedError('');setFeaturedSuccess('');
+    try{await saveForm(event.currentTarget);setFeaturedSuccess('تم حفظ السجادات المميزة وترتيبها على الصفحة الرئيسية.')}
+    catch(error){setFeaturedError(error?.message||'تعذر حفظ السجادات المميزة.')}
+    finally{setFeaturedBusy(false)}
   }
 
   async function submitSocial(event){
@@ -80,6 +111,35 @@ export default function HomepageSettingsForms({settings}){
         <AdminImagePicker name="heroPoster" label="صورة الغلاف قبل تشغيل الفيديو" defaultValue={settings.heroPoster}/>
         <ErrorBox message={heroError}/><SuccessBox message={heroSuccess}/>
         <button className="btn btn-primary" type="submit" disabled={heroBusy}>{heroBusy?'جاري الحفظ...':'حفظ الفيديو'}</button>
+      </form>
+    </div>
+
+    <div className="admin-card-v6 admin-room-photo-editor-v35">
+      <h2>صورة قسم الغرفة في الصفحة الرئيسية</h2>
+      <p className="small">هذه هي الصورة الكبيرة بجانب عبارة «قطعة واحدة، وتتغيّر حكاية المكان». يمكنك تغييرها متى شئت من هنا، ولن تتغير صور المنتجات.</p>
+      <form onSubmit={submitRoomPhoto} noValidate data-no-global-loading="true">
+        <input type="hidden" name="section" value="roomPhoto"/>
+        <AdminImagePicker name="roomPhoto" label="صورة الغرفة والسجادة" defaultValue={settings.roomPhoto||''}/>
+        <p className="small">لأفضل وضوح، استخدم صورة أصلية بدقة 1600px أو أعلى. لن نزيد سطوعها أو نغيّر ألوانها.</p>
+        <ErrorBox message={roomError}/><SuccessBox message={roomSuccess}/>
+        <button className="btn btn-primary" type="submit" disabled={roomBusy}>{roomBusy?'جاري الحفظ...':'حفظ صورة القسم'}</button>
+      </form>
+    </div>
+
+    <div className="admin-card-v6 admin-featured-editor-v35">
+      <div className="admin-showcase-heading-v28"><div><h2>السجادات المميزة في الصفحة الرئيسية</h2><p className="small">اختر حتى 5 سجادات بعناية لتظهر في قسم «اختيارات عتبة». ترتيب الاختيار هو ترتيب العرض، ويمكنك إزالة أي سجادة وإبدالها لاحقاً.</p></div><span className="admin-featured-count-v35">{featuredIds.length} / 5 مختارة</span></div>
+      <form onSubmit={submitFeatured} noValidate data-no-global-loading="true">
+        <input type="hidden" name="section" value="featuredProducts"/>
+        <input type="hidden" name="featuredProductIds" value={JSON.stringify(featuredIds)}/>
+        <div className="field"><label>ابحث باسم السجادة أو النوع</label><input type="search" value={featuredSearch} onChange={event=>setFeaturedSearch(event.target.value)} placeholder="مثلاً: كلاسيكي، أزرق..." /></div>
+        {products?.length?<div className="admin-featured-products-v35">{products.filter(product=>!featuredSearch.trim()||`${product.name} ${product.categoryName}`.toLowerCase().includes(featuredSearch.trim().toLowerCase())).map(product=><label className={`admin-featured-product-v35 ${featuredIds.includes(product.id)?'is-selected':''}`} key={product.id}>
+          <input type="checkbox" checked={featuredIds.includes(product.id)} onChange={()=>toggleFeaturedProduct(product.id)} aria-label={`اختيار ${product.name} للسجادات المميزة`}/>
+          <img src={product.image||'/images/rug-1.webp'} alt="" loading="lazy" decoding="async"/>
+          <span className="admin-featured-product-copy-v35"><strong>{product.name}</strong><small>{product.categoryName}</small><bdi dir="rtl">{product.basePrice.toLocaleString('en-US',{maximumFractionDigits:2})} ₪/م²</bdi></span>
+          {featuredIds.includes(product.id)&&<span className="admin-featured-selected-v35" aria-hidden="true">✓</span>}
+        </label>)}</div>:<div className="admin-empty">لا توجد سجادات منشورة لاختيارها.</div>}
+        <ErrorBox message={featuredError}/><SuccessBox message={featuredSuccess}/>
+        <button className="btn btn-primary" type="submit" disabled={featuredBusy}>{featuredBusy?'جاري الحفظ...':'حفظ السجادات المميزة'}</button>
       </form>
     </div>
 
