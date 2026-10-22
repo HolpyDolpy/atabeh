@@ -109,7 +109,6 @@ export default async function Home(){
       </div></div>
     </section>
 
-    <div className="shopping-strip"><div className="container"><span><Icon name="grid" size={18}/> خيارات لكل ذوق</span><span><Icon name="eye" size={18}/> تفاصيل النسيج عن قرب</span><span><Icon name="cart" size={18}/> سعر واضح حسب المقاس</span></div></div>
     <Suspense fallback={<SectionSkeleton/>}><CatalogSections/></Suspense>
 
     <WorkShowcase home={home}/>
