@@ -51,11 +51,15 @@ export default function HomepageSettingsForms({settings}){
 
   function toggleFeaturedProduct(id){
     setFeaturedError('');setFeaturedSuccess('');
-    setFeaturedIds(previous=>{
-      if(previous.includes(id))return previous.filter(item=>item!==id);
-      if(previous.length>=5){setFeaturedError('يمكنك اختيار 5 سجادات مميزة كحد أقصى.');return previous}
-      return [...previous,id];
-    });
+    if(featuredIds.includes(id)){
+      setFeaturedIds(previous=>previous.filter(item=>item!==id));
+      return;
+    }
+    if(featuredIds.length>=5){
+      setFeaturedError('يمكنك اختيار 5 سجادات مميزة كحد أقصى.');
+      return;
+    }
+    setFeaturedIds(previous=>previous.includes(id)?previous:[...previous,id]);
   }
 
   async function submitFeatured(event){
