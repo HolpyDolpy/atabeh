@@ -20,6 +20,21 @@ export async function POST(request){
     if(section==='hero'){
       const heroVideo=cleanVideo(f.get('heroVideo')); const heroPoster=cleanImageRequired(f.get('heroPoster'));
       await Promise.all([save('heroVideo',heroVideo),save('heroPoster',heroPoster)]);
+    }else if(section==='roomPhoto'){
+      const roomPhoto=cleanImageValue(f.get('roomPhoto'),{optional:true})||'';
+      await save('roomPhoto',roomPhoto);
+    }else if(section==='featuredProducts'){
+      const raw=String(f.get('featuredProductIds')||'[]');
+      if(raw.length>12000) throw new Error('BAD_FEATURED_PRODUCTS');
+      let ids;try{ids=JSON.parse(raw)}catch{throw new Error('BAD_FEATURED_PRODUCTS')}
+      if(!Array.isArray(ids)||ids.length>5||ids.some(id=>typeof id!=='string'||!id||id.length>100)) throw new Error('BAD_FEATURED_PRODUCTS');
+      ids=[...new Set(ids)];
+      if(ids.length>5) throw new Error('BAD_FEATURED_PRODUCTS');
+      if(ids.length){
+        const active=await prisma.product.findMany({where:{id:{in:ids},active:true},select:{id:true}});
+        if(active.length!==ids.length) throw new Error('BAD_FEATURED_PRODUCTS');
+      }
+      await save('featuredProductIds',JSON.stringify(ids));
     }else if(section==='showcase'){
       const raw=String(f.get('showcaseCards')||'[]');
       if(raw.length>24*2_000_000+50000) throw new Error('BAD_SHOWCASE');
@@ -41,6 +56,7 @@ export async function POST(request){
     return NextResponse.json({ok:true});
   }catch(err){
     const m=String(err?.message||'');
+    if(m==='BAD_FEATURED_PRODUCTS') return NextResponse.json({error:'اختر حتى 5 سجادات منشورة فقط، ثم حاول الحفظ مرة أخرى.'},{status:400});
     if(m==='BAD_SHOWCASE') return NextResponse.json({error:'تعذر حفظ البطاقات. تحقق من البيانات (24 بطاقة كحد أقصى).'},{status:400});
     if(m==='EMPTY_SHOWCASE_TITLE') return NextResponse.json({error:'اكتب عنواناً لكل صورة في قسم أعمالنا.'},{status:400});
     if(m==='EMPTY_VIDEO') return NextResponse.json({error:'أضف فيديو للواجهة الرئيسية أولاً.'},{status:400});
