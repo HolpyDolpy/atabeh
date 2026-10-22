@@ -88,3 +88,34 @@ button,input,select,textarea {font-family:inherit!important;}
     transition:none!important;
   }
 }
+
+/* Genuine category/size paths, inspired by Rugs.com's discoverability. */
+.atabeh-size-guide-v33 {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:24px;margin-top:clamp(23px,3vw,35px);
+  padding:23px 26px;background:#fffdf9;border:1px solid #e9ddd0;
+  border-radius:12px;
+}
+.atabeh-size-guide-v33>div {min-width:0;}
+.atabeh-size-guide-v33 strong {
+  color:#433434;font-weight:850;font-size:15px;line-height:1.55;
+}
+.atabeh-size-guide-v33 p {
+  color:#796a65;font-size:12px;margin:6px 0 0;line-height:1.8;
+}
+.atabeh-size-guide-link-v33 {
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:11px;
+  color:#78414a;font-size:13px;font-weight:850;
+  min-height:44px;
+}
+.atabeh-size-guide-link-v33:hover {color:#51262f;}
+#shop-filters {scroll-margin-top:145px;}
+@media(max-width:620px) {
+  .atabeh-size-guide-v33 {
+    padding:18px 19px;align-items:flex-start;flex-direction:column;gap:10px;
+    margin-top:21px;
+  }
+  .atabeh-size-guide-v33 strong {font-size:14px;}
+  .atabeh-size-guide-link-v33 {font-size:12px;}
+  #shop-filters {scroll-margin-top:90px;}
+}
