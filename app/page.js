@@ -14,25 +14,25 @@ export const revalidate=300;
 
 function CategorySection({categories}){
   return <section id="collections" className="section section-v7 category-section-v7 atabeh-collections-v32"><div className="container">
-    <div className="section-head section-head-v7"><div><span className="eyebrow">خطوتك الأولى</span><h2>اختَر النوع، واكتشف ما يعجبك.</h2><p className="section-copy">ابدأ من النوع الذي تفضّله، ثم شاهد جميع تصاميمه وألوانه ومقاساته.</p></div><Link className="text-link" href="/shop">عرض كل السجاد</Link></div>
+    <div className="section-head section-head-v7"><div><span className="eyebrow">خطوتك الأولى</span><h2>اختَر النوع، واكتشف ما يعجبك.</h2><p className="section-copy">ابدأ من النوع الذي تفضّله، ثم شاهد جميع تصاميمه وألوانه ومقاساته.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">عرض كل السجاد</span></Link></div>
     {categories.length?<div className={`category-mosaic-v28 category-mosaic-v28--${categories.length} atabeh-category-gallery-v32`}>{categories.slice(0,6).map((category,index)=><Link key={category.id} className="category-mosaic-card-v28 atabeh-category-item-v32" href={`/shop?category=${category.slug}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={`تشكيلة ${category.name}`} fill sizes={index===0?'(max-width: 760px) 100vw, 50vw':'(max-width: 760px) 50vw, 25vw'}/><div><span>تشكيلة {String(index+1).padStart(2,'0')}</span><strong>{category.name}</strong><em>تصفّح المجموعة <b aria-hidden="true">←</b></em></div></Link>)}</div>:<div className="admin-template-box">نعمل على تجهيز مجموعاتنا. تواصل معنا لمساعدتك في الاختيار.</div>}
   </div></section>;
 }
 
 function BestSection({best}){
   if(!best.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">مختارات من تشكيلتنا</span><h2>سجادات تستحق نظرة أقرب.</h2><p className="section-copy">تعرّف إلى النقشة والخامة والتفاصيل قبل اختيار المقاس.</p></div><Link className="text-link" href="/shop?filter=best">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">مختارات من تشكيلتنا</span><h2>سجادات تستحق نظرة أقرب.</h2><p className="section-copy">تعرّف إلى النقشة والخامة والتفاصيل قبل اختيار المقاس.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop?filter=best"><span className="atabeh-word-v33">عرض الكل</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
   if(!newItems.length) return null;
-  return <section className="section alt section-v7 home-new-v30 atabeh-new-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">وصل حديثاً</span><h2>آخر ما أضفناه للمتجر.</h2></div><Link className="text-link" href="/shop?filter=new">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{newItems.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-new-v30 atabeh-new-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">وصل حديثاً</span><h2>آخر ما أضفناه للمتجر.</h2></div><Link className="text-link atabeh-text-hover-v33" href="/shop?filter=new"><span className="atabeh-word-v33">عرض الكل</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{newItems.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function SaleSection({candidates}){
   const products=candidates.filter(isOnSale).slice(0,4);
   if(!products.length) return null;
-  return <section className="section section-v7 home-sale-section home-sale-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link" href="/sale">كل العروض</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section section-v7 home-sale-section home-sale-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link atabeh-text-hover-v33" href="/sale"><span className="atabeh-word-v33">كل العروض</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function ShowcaseCard({card,index}){
@@ -56,12 +56,14 @@ function WorkShowcase({home}){
 }
 
 function RoomStory({categories}){
-  const category=categories.find(item=>item.image);
+  // Avoid promoting imported/test category names such as "Berlin" in the
+  // homepage editorial spotlight. They can still be managed in the catalog.
+  const category=categories.find(item=>item.image && !/berlin|برلين/i.test(String(item.name||'')));
   if(!category)return null;
   return <section className="atabeh-room-story-v31 atabeh-room-story-v32" aria-label="اختيار السجاد حسب تفاصيل المكان">
     <div className="container atabeh-room-grid-v31">
       <div className="atabeh-room-media-v31"><StoreImage src={category.image} alt={`صورة سجادة من تشكيلة ${category.name}`} fill sizes="(max-width: 760px) 100vw, 50vw"/></div>
-      <div className="atabeh-room-copy-v31"><span className="eyebrow">الجمال يبدأ من الأرض</span><h2>قطعة واحدة،<br/><em>وتتغيّر حكاية المكان.</em></h2><p>بين الألوان الهادئة والنقشات الجريئة، لكل مساحة طابعها الخاص. ابدأ باختيار المجموعة التي تشبه ذوقك، ثم اكتشف الصور والتفاصيل والمقاسات.</p><div className="atabeh-room-links-v31"><Link href={`/shop?category=${encodeURIComponent(category.slug)}`}>اكتشف {category.name} <span aria-hidden="true">↖</span></Link><Link href="/shop">تسوّق كل التصاميم <span aria-hidden="true">←</span></Link></div></div>
+      <div className="atabeh-room-copy-v31"><span className="eyebrow">الجمال يبدأ من الأرض</span><h2>قطعة واحدة،<br/><em>وتتغيّر حكاية المكان.</em></h2><p>بين الألوان الهادئة والنقشات الجريئة، لكل مساحة طابعها الخاص. ابدأ باختيار المجموعة التي تشبه ذوقك، ثم اكتشف الصور والتفاصيل والمقاسات.</p><div className="atabeh-room-links-v31"><Link href="/shop" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">تصفّح جميع السجاد</span><span aria-hidden="true">←</span></Link></div></div>
     </div>
   </section>;
 }
@@ -104,7 +106,7 @@ export default async function Home(){
         <span className="hero-kicker-v24"><span aria-hidden="true"/> Atabeh Royal Carpet</span>
         <h1>سجاد يغيّر <em>إحساس المكان.</em></h1>
         <p>من أول لون إلى آخر تفصيلة، اختر سجادة تناسب بيتك ومقاسك. شاهد السعر بوضوح قبل أن تقرر.</p>
-        <div className="hero-actions-v24"><Link className="btn btn-primary" href="/shop">تسوّق المجموعة <span aria-hidden="true">↖</span></Link><Link className="hero-category-link" href="#collections">اكتشف الأقسام <span aria-hidden="true">←</span></Link></div>
+        <div className="hero-actions-v24"><Link className="btn btn-primary" href="/shop">تسوّق المجموعة <span aria-hidden="true">↖</span></Link><Link className="hero-category-link atabeh-text-hover-v33" href="#collections"><span className="atabeh-word-v33">اكتشف الأقسام</span><span aria-hidden="true">←</span></Link></div>
         <div className="hero-index-v24"><span>عتبة للسجاد</span><span>اللون. النقشة. المقاس.</span></div>
       </div></div>
     </section>
