@@ -3,12 +3,11 @@ import { Suspense } from 'react';
 import ProductCard from '../components/ProductCard';
 import PageSkeleton from '../components/PageSkeleton';
 import { Icon } from '../components/Icons';
-import { getPublicHomeSettings, parseShowcaseCards } from '../lib/siteSettings';
+import { getPublicHomeSettings, parseShowcaseCards, parseFeaturedProductIds } from '../lib/siteSettings';
 import { isOnSale } from '../lib/sale';
 import StoreImage from '../components/StoreImage';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import HeroMedia from '../components/HeroMedia';
-import HomepageRoomPhoto from '../components/HomepageRoomPhoto';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
@@ -24,9 +23,14 @@ function CategorySection({categories}){
   </div></section>;
 }
 
-function BestSection({best}){
-  if(!best.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">مختارات من تشكيلتنا</span><h2>سجادات تستحق نظرة أقرب.</h2><p className="section-copy">تعرّف إلى النقشة والخامة والتفاصيل قبل اختيار المقاس.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop?filter=best"><span className="atabeh-word-v33">عرض الكل</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+function FeaturedSection({featured}){
+  if(!featured.length) return null;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات عتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+}
+
+function MostExpensiveSection({products}){
+  if(!products.length) return null;
+  return <section className="section section-v7 atabeh-expensive-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">من الفئة الفاخرة</span><h2>سجادات فاخرة.</h2><p className="section-copy">أعلى السجادات سعراً في التشكيلة، مرتبة حسب سعر المتر المربع الحالي.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح التشكيلة</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
@@ -60,14 +64,13 @@ function WorkShowcase({home}){
   </div></section>;
 }
 
-function RoomStory({categories}){
-  // Avoid promoting imported/test category names such as "Berlin" in the
-  // homepage editorial spotlight. They can still be managed in the catalog.
+function RoomStory({categories,photo}){
   const category=categories.find(item=>item.image && !/berlin|برلين/i.test(String(item.name||'')));
-  if(!category)return null;
+  const image=photo||category?.image;
+  if(!image)return null;
   return <section className="atabeh-room-story-v31 atabeh-room-story-v32" aria-label="اختيار السجاد حسب تفاصيل المكان">
     <div className="container atabeh-room-grid-v31">
-      <div className="atabeh-room-media-v31 atabeh-room-photo-v34"><HomepageRoomPhoto fallback={category.image} alt="غرفة نوم مضيئة مع سجادة شرقية ملونة على الأرض"/></div>
+      <div className="atabeh-room-media-v31 atabeh-room-photo-v34"><StoreImage src={image} alt="غرفة مضيئة مع سجادة شرقية ملونة" fill priority={false} sizes="(max-width: 760px) 100vw, 50vw"/></div>
       <div className="atabeh-room-copy-v31"><span className="eyebrow">الجمال يبدأ من الأرض</span><h2>قطعة واحدة،<br/><em>وتتغيّر حكاية المكان.</em></h2><p>بين الألوان الهادئة والنقشات الجريئة، لكل مساحة طابعها الخاص. ابدأ باختيار المجموعة التي تشبه ذوقك، ثم اكتشف الصور والتفاصيل والمقاسات.</p><div className="atabeh-room-links-v31"><Link href="/shop" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">تصفّح جميع السجاد</span><span aria-hidden="true">←</span></Link></div></div>
     </div>
   </section>;
@@ -90,12 +93,13 @@ function EmptyCatalogHint({total}){
 
 function SectionSkeleton(){ return <section className="section"><PageSkeleton compact/></section>; }
 
-async function CatalogSections(){
-  const {categories,best,newItems,saleCandidates,total}=await getHomepageCatalog();
+async function CatalogSections({featuredIds,roomPhoto}){
+  const {categories,featured,newItems,saleCandidates,mostExpensive,total}=await getHomepageCatalog(featuredIds);
   return <>
     <CategorySection categories={categories}/>
-    <BestSection best={best}/>
-    <RoomStory categories={categories}/>
+    <FeaturedSection featured={featured}/>
+    <MostExpensiveSection products={mostExpensive}/>
+    <RoomStory categories={categories} photo={roomPhoto}/>
     <NewSection newItems={newItems}/>
     <SaleSection candidates={saleCandidates}/>
     <EmptyCatalogHint total={total}/>
@@ -104,6 +108,7 @@ async function CatalogSections(){
 
 export default async function Home(){
   const home=await getPublicHomeSettings();
+  const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   return <main id="main-content">
     <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
@@ -116,7 +121,7 @@ export default async function Home(){
       </div></div>
     </section>
 
-    <Suspense fallback={<SectionSkeleton/>}><CatalogSections/></Suspense>
+    <Suspense fallback={<SectionSkeleton/>}><CatalogSections featuredIds={featuredIds} roomPhoto={home.roomPhoto}/></Suspense>
 
     <WorkShowcase home={home}/>
     <ExploreAllSection/>
