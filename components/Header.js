@@ -42,7 +42,16 @@ export default async function Header(){
           <Link prefetch={false} className="nav-help" href="/contact">نساعدك تختار <span aria-hidden="true">↗</span></Link>
         </nav>
       </div></div>
-
+      <nav className="atabeh-types-belt-v32" aria-label="أنواع السجاد">
+        <div className="container atabeh-types-inner-v32">
+          <span className="atabeh-types-label-v32">الأنواع</span>
+          <div className="atabeh-types-scroll-v32">
+            <Link prefetch={false} href="/shop" className="atabeh-types-all-v32">كل السجاد</Link>
+            {categories.map(category => <Link prefetch={false} key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}
+          </div>
+          <Link prefetch={false} className="atabeh-types-viewall-v32" href="/shop">تصفّح الكل <span aria-hidden="true">←</span></Link>
+        </div>
+      </nav>
     </header>
   </>;
 }
