@@ -102,7 +102,7 @@ export default function GlobalUX(){
     aria-live="polite" aria-hidden={!busy}>
     <div className="global-loading-bar"/>
     <div className="global-loading-panel" role="status">
-      <div className="loading-brand-row"><img src="/logo.png" alt=""/><div>
+      <div className="loading-brand-row"><img src="/images/logo.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async"/><div>
         <b>{label}</b><span>لحظات ونجهز لك المحتوى</span>
       </div></div>
       <div className="loading-skeleton-row"><i/><i/><i/></div>

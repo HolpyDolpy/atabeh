@@ -18,7 +18,7 @@ export default async function Header(){
 
     <header className="header header-v7">
       <div className="container header-main header-main-v7">
-        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/logo.png" alt="Atabeh Royal Carpet"/></Link>
+        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/images/logo.webp" alt="Atabeh Royal Carpet" width="1200" height="1200" loading="eager" decoding="async" fetchPriority="high"/></Link>
 
         <form className="site-search site-search-v7" action="/shop" role="search">
           <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث عن سجادة، لون، نقشة أو مقاس..." maxLength={80}/>

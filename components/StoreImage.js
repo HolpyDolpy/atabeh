@@ -25,7 +25,7 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
   const originalSrc = String(src || '/images/rug-1.webp');
   const safeSrc = OPTIMIZED_STATIC_IMAGES.get(originalSrc) || originalSrc;
   if (!canUseOptimizer(safeSrc)) {
-    return <img src={safeSrc} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : undefined} {...props} />;
+    return <img src={safeSrc} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'low'} {...props} />;
   }
-  return <Image src={safeSrc} alt={alt} priority={priority} fill={fill} sizes={sizes} width={fill ? undefined : width} height={fill ? undefined : height} {...props} />;
+  return <Image src={safeSrc} alt={alt} priority={priority} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'low'} fill={fill} sizes={sizes} width={fill ? undefined : width} height={fill ? undefined : height} {...props} />;
 }

@@ -10,7 +10,7 @@ export default async function Login({ searchParams }){
   const verified = params?.verified === '1';
 
   return <main id="main-content" className="container"><div className="auth-card auth-card-narrow">
-    <img src="/logo.png" alt="Atabeh" className="auth-logo"/>
+    <img src="/images/logo.webp" alt="Atabeh" className="auth-logo" width="1200" height="1200" decoding="async"/>
     <div className="eyebrow">مرحباً بعودتك</div>
     <h1>تسجيل الدخول</h1>
     <p className="auth-intro">ادخل إلى حسابك لمتابعة طلباتك وحفظ بياناتك.</p>

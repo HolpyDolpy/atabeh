@@ -8,37 +8,85 @@ function isVercelBlobVideo(value){
 
 export default function HeroMedia({video,poster}){
   const source=String(video||'/videos/hero-loop.mp4');
-  const deferred=isVercelBlobVideo(source);
   const ref=useRef(null);
-  const [started,setStarted]=useState(false);
+  const enabledRef=useRef(false);
+  const activationQueuedRef=useRef(false);
+  const userPausedRef=useRef(false);
+  const wantsPlaybackRef=useRef(false);
+  const [enabled,setEnabled]=useState(false);
   const [playing,setPlaying]=useState(false);
+  const [showControl,setShowControl]=useState(isVercelBlobVideo(source));
 
   useEffect(()=>{
-    if(!deferred||!started||!ref.current)return;
+    enabledRef.current=enabled;
+    if(!enabled||!ref.current)return;
     ref.current.load();
-    ref.current.play().catch(()=>setPlaying(false));
-  },[deferred,started,source]);
+    if(wantsPlaybackRef.current&&!userPausedRef.current){
+      ref.current.play().catch(()=>setPlaying(false));
+    }
+  },[enabled,source]);
 
-  if(!deferred){
-    return <video className="hero-full-video-v27" autoPlay muted loop playsInline preload="none" poster={poster} aria-hidden="true">
-      {source==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}
-      <source src={source}/>
-    </video>;
-  }
+  useEffect(()=>{
+    const videoElement=ref.current;
+    if(!videoElement)return;
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    const slowConnection=connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType);
+    const manualOnly=isVercelBlobVideo(source)||reducedMotion||slowConnection;
+    setShowControl(true);
+
+    let idleId;
+    let timerId;
+    const cancelActivation=()=>{
+      if(idleId!==undefined)window.cancelIdleCallback?.(idleId);
+      if(timerId!==undefined)window.clearTimeout(timerId);
+      idleId=undefined;
+      timerId=undefined;
+      activationQueuedRef.current=false;
+    };
+    const begin=()=>{
+      if(activationQueuedRef.current)return;
+      activationQueuedRef.current=true;
+      wantsPlaybackRef.current=true;
+      const activate=()=>{activationQueuedRef.current=false;setEnabled(true)};
+      if('requestIdleCallback' in window) idleId=window.requestIdleCallback(activate,{timeout:1600});
+      else timerId=window.setTimeout(activate,700);
+    };
+    const observer=new IntersectionObserver(entries=>{
+      const visible=entries.some(entry=>entry.isIntersecting);
+      if(visible&&!enabledRef.current&&!manualOnly)begin();
+      else if(!visible&&enabledRef.current)videoElement.pause();
+      else if(!visible)cancelActivation();
+      else if(visible&&enabledRef.current&&!userPausedRef.current)videoElement.play().catch(()=>{});
+    },{rootMargin:'160px 0px'});
+    observer.observe(videoElement);
+    const visibility=()=>{
+      if(document.hidden)videoElement.pause();
+      else if(enabledRef.current&&!userPausedRef.current)videoElement.play().catch(()=>{});
+    };
+    document.addEventListener('visibilitychange',visibility);
+    return ()=>{
+      observer.disconnect();
+      document.removeEventListener('visibilitychange',visibility);
+      cancelActivation();
+    };
+  },[source]);
 
   function toggle(){
-    if(!started){setStarted(true);return}
+    wantsPlaybackRef.current=true;
+    if(!enabled){userPausedRef.current=false;setEnabled(true);return}
     if(!ref.current)return;
-    if(ref.current.paused)ref.current.play().catch(()=>setPlaying(false));
-    else ref.current.pause();
+    if(ref.current.paused){userPausedRef.current=false;ref.current.play().catch(()=>setPlaying(false));}
+    else{userPausedRef.current=true;ref.current.pause();}
   }
 
   return <>
     <video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
-      {started&&<source src={source}/>} 
+      {enabled&&source==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}
+      {enabled&&<source src={source}/>}
     </video>
-    <button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
+    {showControl&&<button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
       <span aria-hidden="true">{playing?'Ⅱ':'▶'}</span>{playing?'إيقاف مؤقت':'تشغيل الفيديو'}
-    </button>
+    </button>}
   </>;
 }

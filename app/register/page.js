@@ -8,7 +8,7 @@ export default async function Register() {
   if (user) redirect(user.role === 'ADMIN' ? '/admin' : '/account');
 
   return <main id="main-content" className="container"><div className="auth-card auth-card-narrow">
-    <img src="/logo.png" alt="Atabeh" className="auth-logo" />
+    <img src="/images/logo.webp" alt="Atabeh" className="auth-logo" width="1200" height="1200" decoding="async" />
     <div className="eyebrow">حساب جديد</div>
     <h1>إنشاء حساب</h1>
     <p className="auth-intro">بعد التسجيل سنرسل رسالة إلى بريدك للتأكد من أن العنوان يعود لك.</p>

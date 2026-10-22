@@ -89,6 +89,13 @@
 .home-showcase-card-v28 small{font-size:11px;line-height:1.65;color:#f4ece5}
 @media(hover:hover){.home-showcase-card-v28:hover img{transform:scale(1.035)}}
 
+/* Keep long homepage rails out of layout/paint work until they approach the
+   viewport. Their images remain native-lazy as a second network guard. */
+.hero-full-v27~.section-v7{
+  content-visibility:auto;
+  contain-intrinsic-size:auto 650px;
+}
+
 .mega-panel-v28{
   grid-template-columns:minmax(150px,.8fr) minmax(150px,.8fr) minmax(400px,2fr);
   width:min(1040px,calc(100vw - 48px));

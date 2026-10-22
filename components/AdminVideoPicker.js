@@ -24,7 +24,7 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
     try{
       setStage('جاري ضغط الفيديو على جهازك...');
       const optimized=await compressHeroVideo(file,setProgress);
-      if(optimized.blob.size>40*1024*1024) throw new Error('الفيديو ما زال أكبر من 40MB بعد الضغط. اختر فيديو أقصر.');
+      if(optimized.blob.size>16*1024*1024) throw new Error('الفيديو ما زال أكبر من 16MB بعد الضغط. اختر فيديو أقصر.');
       const extension=optimized.blob.type==='video/webm'?'webm':optimized.blob.type==='video/mp4'?'mp4':String(file.name||'').split('.').pop()||'mp4';
       const base=String(file.name||'hero-video').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,80)||'hero-video';
       const uploadFile=new File([optimized.blob],`${base}.${extension}`,{type:optimized.blob.type||file.type});
@@ -55,7 +55,7 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
     <input ref={inputRef} className="admin-file-input" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>onFile(e.target.files?.[0])}/>
     {busy&&<div className="upload-progress" aria-label={`تم رفع ${progress}%`}><span style={{width:`${progress}%`}}/></div>}
     {showUrl&&<input className="admin-image-url" value={value} onChange={e=>setValue(e.target.value)} placeholder="https://.../video.mp4 أو /videos/hero-loop.mp4"/>}
-    {value&&<div className="admin-video-preview"><video src={value} controls muted playsInline preload="metadata"/></div>}
+    {value&&<div className="admin-video-preview"><video src={value} controls muted playsInline preload="none"/></div>}
     <p className="small">يتم تقليل الدقة والحجم تلقائياً عند الحاجة ثم حفظ الفيديو في Cloudflare R2. فيديوهات الواجهة تُحفظ بدون صوت لتوفير البيانات.</p>
     {error&&<p className="inline-warning">{error}</p>}
   </div>;
