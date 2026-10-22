@@ -8,6 +8,7 @@ import { isOnSale } from '../lib/sale';
 import StoreImage from '../components/StoreImage';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import HeroMedia from '../components/HeroMedia';
+import HomepageRoomPhoto from '../components/HomepageRoomPhoto';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
@@ -66,7 +67,7 @@ function RoomStory({categories}){
   if(!category)return null;
   return <section className="atabeh-room-story-v31 atabeh-room-story-v32" aria-label="اختيار السجاد حسب تفاصيل المكان">
     <div className="container atabeh-room-grid-v31">
-      <div className="atabeh-room-media-v31"><StoreImage src={category.image} alt={`صورة سجادة من تشكيلة ${category.name}`} fill sizes="(max-width: 760px) 100vw, 50vw"/></div>
+      <div className="atabeh-room-media-v31 atabeh-room-photo-v34"><HomepageRoomPhoto fallback={category.image} alt="غرفة نوم مضيئة مع سجادة شرقية ملونة على الأرض"/></div>
       <div className="atabeh-room-copy-v31"><span className="eyebrow">الجمال يبدأ من الأرض</span><h2>قطعة واحدة،<br/><em>وتتغيّر حكاية المكان.</em></h2><p>بين الألوان الهادئة والنقشات الجريئة، لكل مساحة طابعها الخاص. ابدأ باختيار المجموعة التي تشبه ذوقك، ثم اكتشف الصور والتفاصيل والمقاسات.</p><div className="atabeh-room-links-v31"><Link href="/shop" className="atabeh-text-hover-v33"><span className="atabeh-word-v33">تصفّح جميع السجاد</span><span aria-hidden="true">←</span></Link></div></div>
     </div>
   </section>;
