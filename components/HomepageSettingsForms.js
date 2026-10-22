@@ -14,7 +14,7 @@ async function saveForm(form){
   return data;
 }
 
-export default function HomepageSettingsForms({settings}){
+export default function HomepageSettingsForms({settings,products=[]}){
   const [heroBusy,setHeroBusy]=useState(false),[heroError,setHeroError]=useState(''),[heroSuccess,setHeroSuccess]=useState('');
   const [roomBusy,setRoomBusy]=useState(false),[roomError,setRoomError]=useState(''),[roomSuccess,setRoomSuccess]=useState('');
   const [featuredBusy,setFeaturedBusy]=useState(false),[featuredError,setFeaturedError]=useState(''),[featuredSuccess,setFeaturedSuccess]=useState('');
