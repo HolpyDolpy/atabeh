@@ -17,6 +17,6 @@ export default function HomepageRoomPhoto({fallback='',alt='سجادة في غر
     onError={() => {
       if (src === desired && fallback && fallback !== desired) setSrc(fallback);
     }}
-    style={{objectFit:'cover',objectPosition:'center 62%'}}
+    style={{objectFit:'cover',objectPosition:'center 82%'}}
   />;
 }
