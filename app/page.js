@@ -13,40 +13,26 @@ export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
 
 function CategorySection({categories}){
-  return <section id="collections" className="section section-v7 category-section-v7"><div className="container">
-    <div className="section-head section-head-v7"><div><span className="eyebrow">اكتشف المجموعة</span><h2>ابدأ من النوع الذي يناسب بيتك</h2><p className="section-copy">سجاد يناسب ذوقك، من أول نظرة.</p></div><Link className="text-link" href="/shop">عرض كل السجاد</Link></div>
-    {categories.length?<div className={`category-mosaic-v28 category-mosaic-v28--${categories.length}`}>{categories.map((category,index)=><Link key={category.id} className={`category-mosaic-card-v28 ${index===0?'category-mosaic-card-v28--featured':''}`} href={`/shop?category=${category.slug}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={`تشكيلة ${category.name}`} fill sizes={index===0?'(max-width: 760px) 100vw, 50vw':'(max-width: 760px) 50vw, 25vw'}/><div><span>{index===0?'المجموعة المختارة':'تصفح المجموعة'}</span><strong>{category.name}</strong><em>اكتشف الآن <b aria-hidden="true">←</b></em></div></Link>)}</div>:<div className="admin-template-box">نعمل على تجهيز مجموعاتنا. تواصل معنا لمساعدتك في الاختيار.</div>}
+  return <section id="collections" className="section section-v7 category-section-v7 atabeh-collections-v32"><div className="container">
+    <div className="section-head section-head-v7"><div><span className="eyebrow">خطوتك الأولى</span><h2>اختَر النوع، واكتشف ما يعجبك.</h2><p className="section-copy">ابدأ من النوع الذي تفضّله، ثم شاهد جميع تصاميمه وألوانه ومقاساته.</p></div><Link className="text-link" href="/shop">عرض كل السجاد</Link></div>
+    {categories.length?<div className={`category-mosaic-v28 category-mosaic-v28--${categories.length} atabeh-category-gallery-v32`}>{categories.map((category,index)=><Link key={category.id} className="category-mosaic-card-v28 atabeh-category-item-v32" href={`/shop?category=${category.slug}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={`تشكيلة ${category.name}`} fill sizes={index===0?'(max-width: 760px) 100vw, 50vw':'(max-width: 760px) 50vw, 25vw'}/><div><span>تشكيلة {String(index+1).padStart(2,'0')}</span><strong>{category.name}</strong><em>تصفّح المجموعة <b aria-hidden="true">←</b></em></div></Link>)}</div>:<div className="admin-template-box">نعمل على تجهيز مجموعاتنا. تواصل معنا لمساعدتك في الاختيار.</div>}
   </div></section>;
 }
 
 function BestSection({best}){
   if(!best.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">الأكثر طلباً</span><h2>الأقرب إلى ذوقكم</h2></div><Link className="text-link" href="/shop?filter=best">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">مختارات من تشكيلتنا</span><h2>سجادات تستحق نظرة أقرب.</h2><p className="section-copy">تعرّف إلى النقشة والخامة والتفاصيل قبل اختيار المقاس.</p></div><Link className="text-link" href="/shop?filter=best">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{best.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
   if(!newItems.length) return null;
-  return <section className="section alt section-v7 home-new-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">وصل حديثاً</span><h2>جديد المتجر</h2></div><Link className="text-link" href="/shop?filter=new">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{newItems.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-new-v30 atabeh-new-v32"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">وصل حديثاً</span><h2>آخر ما أضفناه للمتجر.</h2></div><Link className="text-link" href="/shop?filter=new">عرض الكل</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{newItems.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function SaleSection({candidates}){
   const products=candidates.filter(isOnSale).slice(0,4);
   if(!products.length) return null;
   return <section className="section section-v7 home-sale-section home-sale-v30"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">فرص مختارة</span><h2>عروض تستحق النظرة</h2><p className="section-copy">سعر سابق واضح وسعر اليوم حسب المتر المربع.</p></div><Link className="text-link" href="/sale">كل العروض</Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
-}
-
-function MixedDiscoverySection({items}){
-  if(!items.length) return null;
-  const day=Math.floor(Date.now()/86400000);
-  const hash=value=>{const text=String(value);let result=(day+1)*2654435761;for(let i=0;i<text.length;i++) result=Math.imul(result^text.charCodeAt(i),16777619);return result>>>0};
-  const shuffled=[...items].sort((a,b)=>hash(a.id)-hash(b.id));
-  const chosen=[];const seenCategories=new Set();
-  for(const product of shuffled){if(!seenCategories.has(product.categoryId)){chosen.push(product);seenCategories.add(product.categoryId)}if(chosen.length>=4) break}
-  for(const product of shuffled){if(chosen.length>=10) break;if(!chosen.some(item=>item.id===product.id)) chosen.push(product)}
-  return <section className="section section-v7 mixed-discovery-v28 mixed-discovery-v30 mixed-discovery-v31"><div className="container">
-    <div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات متجددة</span><h2>تشكيلة مختلفة كل يوم</h2><p className="section-copy">منتجات متنوعة من الأقسام المتوفرة، تتغير تلقائياً لتعرض المزيد من الخيارات.</p></div><Link className="text-link" href="/shop">تصفح كل المنتجات</Link></div>
-    <div className="atabeh-discovery-grid-v31"><div className="atabeh-discovery-note-v31"><span className="eyebrow">كل يوم قصة جديدة</span><strong>اكتشف تفاصيل لم تلاحظها من قبل.</strong><p>تشكيلات متنوّعة من الأنواع والألوان، مع صور حقيقية وتفاصيل لكل سجادة.</p><Link href="/shop">شاهد كل المجموعة <span aria-hidden="true">↖</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{chosen.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div>
-  </div></section>;
 }
 
 function ShowcaseCard({card,index}){
@@ -56,10 +42,15 @@ function ShowcaseCard({card,index}){
 }
 
 function WorkShowcase({home}){
-  const cards=parseShowcaseCards(home.showcaseCards);
+  // Do not display externally configured unwanted-destination promotions.
+  // Admin content is retained and can be edited separately.
+  const berlinMention=value=>/berlin|برلين/i.test(String(value||''));
+  const cards=parseShowcaseCards(home.showcaseCards).filter(card=>
+    ![card.title,card.description,card.link].some(berlinMention)
+  );
   if(!cards.length) return null;
   return <section className="section section-v7 home-showcase-section-v28"><div className="container">
-    <div className="section-head section-head-v7"><div><span className="eyebrow">تفاصيل نفذناها</span><h2>{home.showcaseTitle||'من أعمالنا'}</h2><p className="section-copy">نماذج وصور نضيفها باستمرار من لوحة الإدارة.</p></div></div>
+    <div className="section-head section-head-v7"><div><span className="eyebrow">تفاصيل نفذناها</span><h2>{/berlin|برلين/i.test(home.showcaseTitle||'')?'من أعمالنا':(home.showcaseTitle||'من أعمالنا')}</h2><p className="section-copy">نماذج وصور نضيفها باستمرار من لوحة الإدارة.</p></div></div>
     <div className="atabeh-showcase-mosaic-v31">{cards.slice(0,6).map((card,index)=><ShowcaseCard key={`${card.title}-${index}`} card={card} index={index}/>)}</div>
   </div></section>;
 }
@@ -67,10 +58,20 @@ function WorkShowcase({home}){
 function RoomStory({categories}){
   const category=categories.find(item=>item.image);
   if(!category)return null;
-  return <section className="atabeh-room-story-v31" aria-label="اختيار السجاد حسب تفاصيل المكان">
+  return <section className="atabeh-room-story-v31 atabeh-room-story-v32" aria-label="اختيار السجاد حسب تفاصيل المكان">
     <div className="container atabeh-room-grid-v31">
       <div className="atabeh-room-media-v31"><StoreImage src={category.image} alt={`صورة سجادة من تشكيلة ${category.name}`} fill sizes="(max-width: 760px) 100vw, 50vw"/></div>
       <div className="atabeh-room-copy-v31"><span className="eyebrow">الجمال يبدأ من الأرض</span><h2>قطعة واحدة،<br/><em>وتتغيّر حكاية المكان.</em></h2><p>بين الألوان الهادئة والنقشات الجريئة، لكل مساحة طابعها الخاص. ابدأ باختيار المجموعة التي تشبه ذوقك، ثم اكتشف الصور والتفاصيل والمقاسات.</p><div className="atabeh-room-links-v31"><Link href={`/shop?category=${encodeURIComponent(category.slug)}`}>اكتشف {category.name} <span aria-hidden="true">↖</span></Link><Link href="/shop">تسوّق كل التصاميم <span aria-hidden="true">←</span></Link></div></div>
+    </div>
+  </section>;
+}
+
+function ExploreAllSection(){
+  return <section className="atabeh-explore-all-v32" aria-label="تصفّح جميع السجاد">
+    <div className="container atabeh-explore-all-inner-v32">
+      <div><span className="eyebrow">كل التشكيلات في مكان واحد</span><h2>لم تجد سجادتك بعد؟ <em>كل المجموعة بانتظارك.</em></h2>
+      <p>اكتشف جميع السجادات، صفِّ النتائج حسب النوع واللون والمقاس، واختر ما يناسب بيتك.</p></div>
+      <Link href="/shop" className="atabeh-explore-all-link-v32">عرض جميع السجاد <span aria-hidden="true">←</span></Link>
     </div>
   </section>;
 }
@@ -83,14 +84,13 @@ function EmptyCatalogHint({total}){
 function SectionSkeleton(){ return <section className="section"><PageSkeleton compact/></section>; }
 
 async function CatalogSections(){
-  const {categories,best,newItems,saleCandidates,mixedItems,total}=await getHomepageCatalog();
+  const {categories,best,newItems,saleCandidates,total}=await getHomepageCatalog();
   return <>
     <CategorySection categories={categories}/>
     <BestSection best={best}/>
     <RoomStory categories={categories}/>
-    <SaleSection candidates={saleCandidates}/>
-    <MixedDiscoverySection items={mixedItems}/>
     <NewSection newItems={newItems}/>
+    <SaleSection candidates={saleCandidates}/>
     <EmptyCatalogHint total={total}/>
   </>;
 }
@@ -112,6 +112,7 @@ export default async function Home(){
     <Suspense fallback={<SectionSkeleton/>}><CatalogSections/></Suspense>
 
     <WorkShowcase home={home}/>
+    <ExploreAllSection/>
 
     <section className="section section-v7 trust-section-v7"><div className="container trust-grid-v7"><div><Icon name="shield"/><span><b>تفاصيل واضحة</b><small>شاهد اللون والنقشة والنسيج.</small></span></div><div><Icon name="lock"/><span><b>على مقاسك</b><small>اختر من المقاسات المتاحة.</small></span></div><div><Icon name="cart"/><span><b>طلب سهل</b><small>اختيار سريع وخطوات واضحة.</small></span></div><div><Icon name="truck"/><span><b>نساعدك تختار</b><small>تواصل معنا عبر واتساب.</small></span></div></div></section>
   </main>;
