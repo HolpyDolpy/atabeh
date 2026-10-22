@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AdminDeleteButton from './AdminDeleteButton';
+import { discountPercent } from '../lib/sale';
 
 const STORAGE_KEY = 'atabeh-admin-product-bulk-selection-v1';
 const MAX_SELECTION = 500;
@@ -141,7 +142,7 @@ export default function AdminProductBulkTable({ products, page, total }) {
           const sale = Number.isFinite(product.compareAt) && product.compareAt > product.basePrice;
           return <tr key={product.id} className={checked ? 'admin-bulk-selected-v31' : undefined}>
             <td className="admin-bulk-check-column-v31"><input type="checkbox" aria-label={`تحديد ${product.name}`} checked={checked} onChange={() => toggle(product)} disabled={busy || !hydrated}/></td>
-            <td><strong>{product.name}</strong> {sale && <span className="sale-badge">SALE</span>}<div className="small">{product.slug}</div></td>
+            <td><strong>{product.name}</strong> {sale && <span className="sale-badge atabeh-discount-badge-v34">خصم <bdi dir="ltr">{discountPercent(product.basePrice,product.compareAt)}%</bdi></span>}<div className="small">{product.slug}</div></td>
             <td>{product.categoryName}</td>
             <td>{product.basePrice} ₪/م² {sale && <del className="small">{product.compareAt} ₪/م²</del>}</td>
             <td>{product.variantCount}</td>
