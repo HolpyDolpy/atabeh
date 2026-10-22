@@ -1,0 +1,88 @@
+/* V35 — editable homepage media and curated premium rug merchandising. */
+.admin-room-photo-editor-v35 .admin-image-picker {max-width:760px;}
+.admin-room-photo-editor-v35 .admin-image-preview {
+  max-width:620px;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border-radius:12px;
+  background:#f2ece4;
+}
+.admin-room-photo-editor-v35 .admin-image-preview img {
+  display:block;width:100%;height:100%;object-fit:contain;object-position:center;
+}
+.admin-featured-editor-v35 .admin-showcase-heading-v28 {align-items:flex-start;}
+.admin-featured-count-v35 {
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;white-space:nowrap;
+  border:1px solid #e5d7c9;border-radius:999px;
+  background:#f7f0e8;color:#6e3c43;
+  padding:7px 12px;font-size:12px;font-weight:800;
+}
+.admin-featured-products-v35 {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:16px 0 20px;
+}
+.admin-featured-product-v35 {
+  display:grid;grid-template-columns:20px 74px minmax(0,1fr);
+  gap:12px;align-items:center;position:relative;
+  min-width:0;padding:11px;
+  border:1px solid #e8dfd6;border-radius:12px;
+  background:#fffdf9;cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.admin-featured-product-v35:hover {border-color:#b89a8d;}
+.admin-featured-product-v35.is-selected {
+  border-color:#8a3348;background:#fff8f7;
+  box-shadow:0 0 0 1px #8a334822;
+}
+.admin-featured-product-v35 input {
+  width:17px;height:17px;margin:0;accent-color:#8a3348;cursor:pointer;
+}
+.admin-featured-product-v35>img {
+  display:block;width:74px;height:74px;object-fit:contain;
+  border-radius:8px;background:#f4eee7;
+}
+.admin-featured-product-copy-v35 {
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+.admin-featured-product-copy-v35 strong {
+  color:#342927;font-size:13px;line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.admin-featured-product-copy-v35 small {
+  color:#86746c;font-size:11px;line-height:1.4;
+}
+.admin-featured-product-copy-v35 bdi {
+  color:#743b46;font-size:12px;font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.admin-featured-selected-v35 {
+  position:absolute;top:7px;left:7px;
+  width:19px;height:19px;display:grid;place-items:center;
+  border-radius:50%;background:#8a3348;color:white;
+  font-size:12px;font-weight:900;
+}
+.atabeh-room-story-v32 .atabeh-room-media-v31 {
+  overflow:hidden;
+  background:#eee7dd;
+}
+.atabeh-room-story-v32 .atabeh-room-media-v31 img {
+  display:block;object-fit:cover;object-position:center 75%;
+  image-rendering:auto;
+}
+.atabeh-expensive-v35 {
+  background:linear-gradient(180deg,#f7f2eb 0%,#fffdf9 100%);
+}
+.atabeh-expensive-v35 .section-head-v7 .eyebrow {color:#875e3f;}
+.atabeh-expensive-v35 .section-head-v7 h2 {max-width:700px;}
+.atabeh-featured-v35 .section-head-v7 .eyebrow {color:#8a3348;}
+@media(max-width:760px) {
+  .admin-featured-products-v35 {grid-template-columns:minmax(0,1fr);}
+  .admin-featured-product-v35 {grid-template-columns:20px 66px minmax(0,1fr);gap:10px;}
+  .admin-featured-product-v35>img {width:66px;height:66px;}
+  .admin-featured-editor-v35 .admin-showcase-heading-v28 {gap:12px;flex-wrap:wrap;}
+  .admin-room-photo-editor-v35 .admin-image-preview {max-width:100%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .admin-featured-product-v35 {transition:none;}
+}
