@@ -1,0 +1,160 @@
+/* V31 — Atabeh showroom: preserve original full-width video; retire belts. */
+.hero-full-v27.atabeh-hero-original-v31 {
+  position:relative; isolation:isolate;
+  min-height:clamp(570px,57vw,760px);
+  background-position:center; background-size:cover;
+  overflow:hidden;
+}
+.hero-full-v27.atabeh-hero-original-v31>.hero-full-video-v27 {
+  position:absolute;inset:0;width:100%;height:100%;max-width:100%;
+  object-fit:cover;object-position:center;z-index:-2;
+}
+.hero-full-v27.atabeh-hero-original-v31 .hero-content-v27 { z-index:2; }
+.hero-full-v27.atabeh-hero-original-v31:before { z-index:-1; }
+.hero-full-v27.atabeh-hero-original-v31 .hero-video-play-v29 { z-index:4; }
+.header-v7>.atabeh-subnav-v30 { display:none; }
+
+/* Typography and rhythm: visual merchandising instead of sliders. */
+.category-section-v7 { background:#faf6f0; }
+.category-section-v7 .section-head-v7 { align-items:end; }
+.category-mosaic-v28 { gap:clamp(12px,1.7vw,24px); }
+.category-mosaic-card-v28 { border-radius:5px; box-shadow:0 10px 25px #3e272013; }
+.category-mosaic-card-v28--featured { border-radius:5px; }
+.category-mosaic-card-v28:focus-visible { outline:3px solid #9b7755; outline-offset:4px; }
+.category-section-v7 .category-mosaic-card-v28 img { object-position:center; }
+.home-best-v31 { background:#fffefa; }
+.home-best-v31 .atabeh-products-grid-v30 {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(2,auto);gap:clamp(12px,1.8vw,24px);
+  align-items:stretch;
+}
+.home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child {
+  grid-column:span 2;grid-row:span 2;
+  background:#f4ece3;padding:12px 12px 20px;border-radius:9px;
+}
+.home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child .product-image-wrap-v5 { aspect-ratio:5/4; }
+.home-best-v31 .atabeh-products-grid-v30>.product-card-v5:not(:first-child) .product-image-wrap-v5 { aspect-ratio:4/3.1; }
+.home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child h3 { font-size:clamp(20px,2.2vw,29px); }
+.home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child .product-body-v5 { padding-inline:8px; }
+.home-best-v31 .product-card-v5 { border-radius:7px; min-width:0; }
+/* A quiet editorial interlude with actual admin-provided category photography. */
+.atabeh-room-story-v31 {
+  background:#312528;color:#f8f1e8; padding:clamp(45px,6vw,96px) 0;
+}
+.atabeh-room-grid-v31 {
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:clamp(28px,6vw,95px);align-items:center;
+}
+.atabeh-room-media-v31 {
+  position:relative;min-height:460px;aspect-ratio:6/5;
+  overflow:hidden; background:#6b5a52; border-radius:3px;
+  box-shadow:22px 22px 0 #b499795c;
+}
+.atabeh-room-media-v31 img {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;
+}
+.atabeh-room-copy-v31 { max-width:495px; padding:10px 0; }
+.atabeh-room-copy-v31 .eyebrow {
+  color:#d9b88f;font-size:12px;font-weight:800;
+  letter-spacing:.06em;margin-bottom:17px;
+}
+.atabeh-room-copy-v31 h2 {
+  color:#fff9ef;font-size:clamp(30px,3.8vw,53px);
+  font-weight:800;line-height:1.45;letter-spacing:-.028em;margin:0 0 24px;
+}
+.atabeh-room-copy-v31 h2 em { font-style:normal;color:#d9bc98; }
+.atabeh-room-copy-v31 p {
+  color:#eaded2;font-size:15px;line-height:2.1;
+  max-width:460px;margin:0 0 26px;
+}
+.atabeh-room-links-v31 { display:flex;gap:22px;flex-wrap:wrap;align-items:center; }
+.atabeh-room-links-v31 a {
+  color:#f8ebd9;font-size:13px;font-weight:800;
+  padding:12px 0;border-bottom:1px solid #d8b993;
+}
+.atabeh-room-links-v31 a:hover { color:#fff; }
+.home-sale-v30 { background:#f8f3ee; }
+.home-new-v30 { background:#fffdf8; }
+.home-new-v30 .atabeh-products-grid-v30 {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,2vw,27px);
+}
+.mixed-discovery-v31 { background:#f7f0e7; }
+.atabeh-discovery-grid-v31 {
+  display:grid;grid-template-columns:minmax(215px,.8fr) minmax(0,2.2fr);
+  gap:clamp(20px,3.2vw,50px);align-items:stretch;
+}
+.atabeh-discovery-note-v31 {
+  padding:clamp(25px,3vw,44px);
+  background:#742f3a;color:#fff;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;min-height:300px;border-radius:4px;
+}
+.atabeh-discovery-note-v31 .eyebrow { color:#f3ce9b; }
+.atabeh-discovery-note-v31 strong {
+  font-size:clamp(23px,2.5vw,37px);font-weight:850;line-height:1.5;
+  margin:10px 0 18px;color:#fff;
+}
+.atabeh-discovery-note-v31 p { color:#f0dfe0;font-size:12px;line-height:1.95;margin:0 0 24px; }
+.atabeh-discovery-note-v31 a { color:#fff2df;border-bottom:1px solid #dfbf98;padding-bottom:8px;font-size:12px;font-weight:800; }
+.mixed-discovery-v31 .atabeh-products-grid-v30 {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+.mixed-discovery-v31 .atabeh-products-grid-v30 .product-card-v5 { min-width:0; }
+.mixed-discovery-v31 .atabeh-products-grid-v30 .product-image-wrap-v5 { aspect-ratio:6/4; }
+/* Merchant-managed showcase is a curated gallery, never a long scrolling belt. */
+.home-showcase-section-v28 { background:#fff; }
+.atabeh-showcase-mosaic-v31 {
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;
+  grid-template-rows:repeat(2,230px);gap:16px;
+}
+.atabeh-showcase-card-v31 {
+  width:auto!important;height:auto!important;min-height:0!important;
+  border-radius:5px!important;grid-column:auto;grid-row:auto;
+}
+.atabeh-showcase-card-v31:first-child { grid-row:span 2; }
+.atabeh-showcase-card-v31 img {
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+}
+.atabeh-showcase-card-v31:focus-visible { outline:3px solid #8b634b;outline-offset:3px; }
+.atabeh-showcase-card-v31:nth-child(n+6) { display:none; }
+@media(max-width:1100px){
+  .atabeh-discovery-grid-v31 { grid-template-columns:minmax(200px,.75fr) minmax(0,2fr);gap:20px; }
+  .atabeh-discovery-note-v31 { padding:25px; }
+  .atabeh-showcase-mosaic-v31 { grid-template-rows:repeat(2,200px); }
+}
+@media(max-width:800px){
+  .home-best-v31 .atabeh-products-grid-v30 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child { grid-column:span 2;grid-row:auto; }
+  .home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child .product-image-wrap-v5 { aspect-ratio:16/9; }
+  .home-new-v30 .atabeh-products-grid-v30 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atabeh-room-grid-v31 { grid-template-columns:1fr 1fr;gap:26px; }
+  .atabeh-room-media-v31 { min-height:350px;aspect-ratio:4/5; }
+  .atabeh-room-copy-v31 h2 { font-size:clamp(28px,3.8vw,38px); }
+  .atabeh-discovery-grid-v31 { grid-template-columns:1fr; }
+  .atabeh-discovery-note-v31 { min-height:170px;padding:24px; }
+  .atabeh-showcase-mosaic-v31 { grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,210px); }
+  .atabeh-showcase-card-v31:first-child { grid-row:span 2; }
+}
+@media(max-width:620px){
+  .hero-full-v27.atabeh-hero-original-v31 { min-height:560px; }
+  .atabeh-room-story-v31 { padding:42px 0; }
+  .atabeh-room-grid-v31 { display:flex;flex-direction:column;gap:35px; }
+  .atabeh-room-media-v31 { width:100%;min-height:270px;aspect-ratio:4/3;box-shadow:11px 12px 0 #b499795c; }
+  .atabeh-room-copy-v31 { width:100%;max-width:none;padding:0; }
+  .atabeh-room-copy-v31 h2 { font-size:32px;margin-bottom:12px; }
+  .atabeh-room-copy-v31 p { font-size:13px;line-height:1.9; }
+  .home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child { padding:8px 8px 14px; }
+  .home-best-v31 .atabeh-products-grid-v30>.product-card-v5:first-child h3 { font-size:18px; }
+  .home-best-v31 .atabeh-products-grid-v30>.product-card-v5:not(:first-child) .product-image-wrap-v5 { aspect-ratio:4/5; }
+  .atabeh-discovery-note-v31 { min-height:200px; }
+  .atabeh-discovery-note-v31 strong { font-size:25px; }
+  .atabeh-showcase-mosaic-v31 { gap:10px;grid-template-rows:repeat(3,170px); }
+  .atabeh-showcase-card-v31>div { right:12px;left:12px;bottom:13px; }
+  .atabeh-showcase-card-v31 strong { font-size:16px; }
+  .atabeh-showcase-card-v31:first-child strong { font-size:20px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .atabeh-showcase-card-v31 img {transition:none!important;}
+}
