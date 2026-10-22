@@ -124,7 +124,7 @@ export default function HomepageSettingsForms({settings}){
       <form onSubmit={submitRoomPhoto} noValidate data-no-global-loading="true">
         <input type="hidden" name="section" value="roomPhoto"/>
         <AdminImagePicker name="roomPhoto" label="صورة الغرفة والسجادة" defaultValue={settings.roomPhoto||''}/>
-        <p className="small">لأفضل وضوح، استخدم صورة أصلية بدقة 1600px أو أعلى. لن نزيد سطوعها أو نغيّر ألوانها.</p>
+        <p className="small">لأفضل وضوح، استخدم صورة أصلية يكون ضلعها الأطول 1200px أو أكثر. لن نزيد سطوعها أو نغيّر ألوانها.</p>
         <ErrorBox message={roomError}/><SuccessBox message={roomSuccess}/>
         <button className="btn btn-primary" type="submit" disabled={roomBusy}>{roomBusy?'جاري الحفظ...':'حفظ صورة القسم'}</button>
       </form>
