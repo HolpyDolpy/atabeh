@@ -3,8 +3,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '../../../lib/db';
 import ProductCreateForm from '../../../components/ProductCreateForm';
-import AdminDeleteButton from '../../../components/AdminDeleteButton';
-import { isOnSale } from '../../../lib/sale';
+import AdminProductBulkTable from '../../../components/AdminProductBulkTable';
 
 export default async function ProductsAdmin({searchParams}){
   if(!await requireAdmin()) redirect('/login');
@@ -27,9 +26,11 @@ export default async function ProductsAdmin({searchParams}){
       <ProductCreateForm categories={categories}/>} 
     </div>
     {products.length===0?<div className="admin-card-v6 admin-template-card"><h2>قالب المنتج</h2><div className="admin-template-box">لا توجد منتجات حالياً. بعد إضافة منتج سيظهر هنا مع النوع والسعر وعدد المقاسات/المتغيرات والحالة.</div></div>:
-    <div className="table-wrap"><table className="table"><thead><tr><th>المنتج</th><th>النوع</th><th>سعر المتر²</th><th>المقاسات/المتغيرات</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>
-      {products.map(p=><tr key={p.id}><td><strong>{p.name}</strong> {isOnSale(p)&&<span className="sale-badge">SALE</span>}<div className="small">{p.slug}</div></td><td>{p.category.name}</td><td>{Number(p.basePrice)} ₪/م² {isOnSale(p)&&<del className="small">{Number(p.compareAt)} ₪/م²</del>}</td><td>{p._count.variants}</td><td><span className={`admin-badge ${p.active?'active':'inactive'}`}>{p.active?'نشط':'مخفي'}</span></td><td><div className="admin-table-actions"><Link className="btn btn-soft" href={`/admin/products/${p.id}`}>تعديل</Link><AdminDeleteButton endpoint={`/api/admin/products/${p.id}/delete`} label="حذف" title="حذف المنتج؟" message="سيتم حذف المنتج وكل المقاسات التابعة له. عناصر الطلبات القديمة ستبقى محفوظة كسجل تاريخي." itemName={p.name} redirectTo="/admin/products"/></div></td></tr>)}
-    </tbody></table></div>}
+    <AdminProductBulkTable page={page} total={total} products={products.map(p=>({
+      id:p.id,name:p.name,slug:p.slug,basePrice:Number(p.basePrice),
+      compareAt:p.compareAt==null?null:Number(p.compareAt),active:p.active,
+      categoryName:p.category.name,variantCount:p._count.variants
+    }))}/>}
     {pageCount>1&&<nav aria-label="صفحات المنتجات" className="admin-table-actions" style={{justifyContent:'center',marginTop:16}}>
       {page>1&&<Link className="btn btn-soft" href={`/admin/products?page=${page-1}`}>السابق</Link>}
       <span className="small">صفحة {page} من {pageCount} — {total} منتج</span>
