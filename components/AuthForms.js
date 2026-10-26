@@ -12,7 +12,7 @@ function SubmitButton({ busy, children }) {
   </button>;
 }
 
-export function LoginForm({ verified = false }) {
+export function LoginForm({ verified = false, reset = false }) {
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -48,6 +48,7 @@ export function LoginForm({ verified = false }) {
 
   return <>
     {verified && <div className="form-success">تم تأكيد بريدك الإلكتروني بنجاح. يمكنك تسجيل الدخول الآن.</div>}
+    {reset && <div className="form-success">تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول بكلمة المرور الجديدة.</div>}
     {message && <div className="form-error" role="alert">{message}</div>}
     <form onSubmit={submit} className="auth-form" noValidate data-no-global-loading="true">
       <div className="field"><label>البريد الإلكتروني</label><input type="email" name="email" autoComplete="email" disabled={busy}/><FieldError>{errors.email}</FieldError></div>
