@@ -1,0 +1,150 @@
+/* Atabeh brand palette and cinematic home hero. Loaded after legacy themes.
+   Homepage glass navigation is scoped so interior pages keep their header. */
+:root {
+  --cream: #FDFBE6;
+  --red: #8E1B14;
+  --red2: #751710;
+  --gold: #D4AF4F;
+  --dark-gold: #A88A2E;
+  --ink: #2B1B17;
+  --muted: #75645A;
+  --line: #E8DFC1;
+}
+body {background:var(--cream);color:var(--ink)}
+.section.alt.section-v7,.mixed-discovery-v28,.home-showcase-section-v28 {background:#FFFFFF}
+.category-section-v7,.trust-section-v7,.shopping-strip {background:var(--cream)}
+.footer {background:var(--ink);color:var(--cream)}
+.eyebrow,.text-link,.price,.product-body-v5 .price {color:var(--red)}
+.btn-primary,.card-cta-v5 {background:var(--red);color:#fff}
+.btn-primary:hover,.card-cta-v5:hover {background:var(--red2);color:#fff}
+:focus-visible {outline-color:var(--gold)}
+
+/* Only the homepage gets a header over the film, not a solid block above it.
+   Absolute utility bar + fixed nav take no layout space: the video starts
+   at the very top edge of the page. */
+body:has(#main-content > .hero-full-v27) .utilitybar {
+  position:absolute;top:0;inset-inline:0;z-index:42;
+  background:rgba(43,27,23,.45);color:var(--cream);
+  border-color:rgba(253,251,230,.12);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body:has(#main-content > .hero-full-v27) .header-v7 {
+  position:fixed;top:34px;inset-inline:0;z-index:41;
+  background:rgba(43,27,23,.27);color:var(--cream);
+  border:0;box-shadow:none;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:background .25s ease,box-shadow .25s ease,top .25s ease;
+}
+body:has(#main-content > .hero-full-v27) .header-v7 .navrow-v7 {
+  background:rgba(43,27,23,.34);
+  border-top:1px solid rgba(253,251,230,.16);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body:has(#main-content > .hero-full-v27) .header-v7 .atabeh-types-belt-v32 {
+  background:rgba(43,27,23,.4);
+  border-top:1px solid rgba(253,251,230,.15);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .atabeh-types-belt-v32 :is(a,.atabeh-types-label-v32) {
+  color:var(--cream);
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .atabeh-types-belt-v32 a:hover {color:var(--gold)}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 :is(.mega-v7 summary,.primary-nav-v7 a,.primary-nav-v7 .home-nav-link,.primary-nav-v7 .nav-help,.icon-actions-v7 .icon-link){
+  color:var(--cream);
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .mega-v7 summary {
+  color:var(--cream);background:rgba(142,27,20,.91);border:1px solid rgba(212,175,79,.65);
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .icon-actions-v7 .icon-link {
+  background:rgba(43,27,23,.18);border-color:rgba(253,251,230,.2);
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .site-search-v7 {
+  background:rgba(253,251,230,.93);border-color:rgba(212,175,79,.8);
+}
+body:has(#main-content > .hero-full-v27) .header-v7 .brand-v7 img {
+  mix-blend-mode:normal;background:var(--cream);border-radius:8px;
+}
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .mega-panel-v7,
+body:has(#main-content > .hero-full-v27):not(.atabeh-home-scrolled) .header-v7 .mega-panel-v7 a {
+  color:var(--ink);
+}
+body:has(#main-content > .hero-full-v27) .header-v7 .primary-nav-v7 a:hover,
+body:has(#main-content > .hero-full-v27) .header-v7 .mega-v7 summary:hover {color:var(--gold)}
+
+/* Once the film has been scrolled past, restore a readable sticky header. */
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 {
+  top:0;background:rgba(253,251,230,.98);color:var(--ink);
+  box-shadow:0 5px 24px rgba(43,27,23,.13);
+}
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .navrow-v7 {
+  background:rgba(253,251,230,.96);border-top:1px solid var(--line);
+}
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .atabeh-types-belt-v32 {
+  background:rgba(253,251,230,.98);border-top:1px solid var(--line);
+}
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .atabeh-types-belt-v32 :is(a,.atabeh-types-label-v32) {color:var(--ink)}
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 :is(.mega-v7 summary,.primary-nav-v7 a,.primary-nav-v7 .home-nav-link,.primary-nav-v7 .nav-help,.icon-actions-v7 .icon-link) {color:var(--ink)}
+body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .site-search-v7 {background:#fff;border-color:var(--line)}
+
+/* The film, gradient and content are explicit stacking layers. */
+#main-content > .hero-full-v27 {
+  position:relative;isolation:isolate;min-height:max(720px,100svh);
+  background-color:var(--ink);color:var(--cream);
+}
+#main-content > .hero-full-v27 > .hero-full-video-v27 {
+  z-index:0;object-fit:cover;object-position:center;
+}
+#main-content > .hero-full-v27::before {
+  z-index:1;
+  background:linear-gradient(270deg,rgba(43,27,23,.79) 0%,rgba(43,27,23,.48) 50%,rgba(43,27,23,.10) 100%),
+             linear-gradient(0deg,rgba(43,27,23,.53) 0%,transparent 52%);
+}
+#main-content > .hero-full-v27 .hero-content-v27 {
+  position:relative;z-index:2;
+  padding:clamp(230px,28svh,300px) 0 105px;
+}
+#main-content > .hero-full-v27 .hero-copy-v27 {max-width:590px}
+#main-content #collections {scroll-margin-top:200px}
+#main-content > .hero-full-v27 .hero-copy-v27 .hero-kicker-v24 {color:var(--gold)}
+#main-content > .hero-full-v27 .hero-copy-v27 h1 {
+  font-size:clamp(40px,4.7vw,66px);font-weight:850;
+  line-height:1.22;color:var(--cream);
+  text-shadow:0 3px 22px rgba(26,10,8,.6);
+}
+#main-content > .hero-full-v27 .hero-copy-v27 h1 em {color:var(--gold)}
+#main-content > .hero-full-v27 .hero-copy-v27 p {
+  color:var(--cream);font-size:clamp(14px,1.2vw,17px);
+  line-height:1.9;max-width:530px;text-shadow:0 2px 12px rgba(26,10,8,.7);
+}
+#main-content > .hero-full-v27 .hero-actions-v24 .btn {
+  background:var(--red);color:#fff;border:1px solid var(--gold);
+  box-shadow:0 8px 28px rgba(43,27,23,.35);
+}
+#main-content > .hero-full-v27 .hero-actions-v24 .btn:hover {
+  background:var(--gold);color:var(--ink);
+}
+#main-content > .hero-full-v27 .hero-category-link {color:var(--cream);border-color:var(--gold)}
+#main-content > .hero-full-v27 .hero-category-link:hover {color:var(--gold);border-color:var(--dark-gold)}
+#main-content > .hero-full-v27 .hero-index-v24 {color:var(--cream)}
+#main-content > .hero-full-v27 .hero-index-v24 span:first-child {color:var(--gold)}
+#main-content > .hero-full-v27 .hero-video-play-v29 {
+  z-index:3;background:rgba(43,27,23,.65);border-color:var(--gold);
+}
+#main-content > .hero-full-v27 .hero-video-play-v29 span {background:var(--gold);color:var(--ink)}
+
+@media(max-width:620px){
+  body:has(#main-content > .hero-full-v27) .utilitybar {display:none}
+  body:has(#main-content > .hero-full-v27) .header-v7 {top:0}
+  #main-content > .hero-full-v27 {min-height:max(720px,100svh);align-items:flex-end}
+  #main-content > .hero-full-v27::before {
+    background:linear-gradient(0deg,rgba(43,27,23,.92) 0%,rgba(43,27,23,.57) 48%,rgba(43,27,23,.16) 100%);
+  }
+  #main-content > .hero-full-v27 .hero-content-v27 {padding:255px 0 88px}
+  #main-content > .hero-full-v27 .hero-copy-v27 h1 {font-size:clamp(32px,8vw,42px)}
+  #main-content > .hero-full-v27 .hero-copy-v27 p {font-size:13px}
+  #main-content > .hero-full-v27 .hero-video-play-v29 {bottom:12px;left:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(#main-content > .hero-full-v27) .header-v7 {transition:none}
+  #main-content > .hero-full-v27 > .hero-full-video-v27 {display:none}
+}

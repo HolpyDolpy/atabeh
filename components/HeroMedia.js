@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-function isVercelBlobVideo(value){
-  return /^https:\/\/[^/]+\.(?:public\.)?blob\.vercel-storage\.com\//i.test(String(value||''));
-}
-
 export default function HeroMedia({video,poster}){
   const source=String(video||'/videos/hero-loop.mp4');
   const ref=useRef(null);
@@ -15,7 +11,7 @@ export default function HeroMedia({video,poster}){
   const wantsPlaybackRef=useRef(false);
   const [enabled,setEnabled]=useState(false);
   const [playing,setPlaying]=useState(false);
-  const [showControl,setShowControl]=useState(isVercelBlobVideo(source));
+  const [showControl,setShowControl]=useState(true);
 
   useEffect(()=>{
     enabledRef.current=enabled;
@@ -32,7 +28,7 @@ export default function HeroMedia({video,poster}){
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     const slowConnection=connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType);
-    const manualOnly=isVercelBlobVideo(source)||reducedMotion||slowConnection;
+    const manualOnly=reducedMotion||slowConnection;
     setShowControl(true);
 
     let idleId;
