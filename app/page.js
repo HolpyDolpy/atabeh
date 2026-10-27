@@ -8,6 +8,7 @@ import { isOnSale } from '../lib/sale';
 import StoreImage from '../components/StoreImage';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import HeroMedia from '../components/HeroMedia';
+import HomeHeroHeader from '../components/HomeHeroHeader';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
@@ -111,6 +112,7 @@ export default async function Home(){
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
   return <main id="main-content">
+    <HomeHeroHeader/>
     <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
       <div className="container hero-content-v27"><div className="hero-copy-v27">
