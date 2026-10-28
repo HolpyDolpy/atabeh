@@ -1,0 +1,67 @@
+name: Atabeh PageSpeed audit
+on:
+  push:
+    branches:
+      - audit/pagespeed-20261028
+  pull_request:
+    branches:
+      - migration/cloudflare-supabase
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pagespeed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run official PageSpeed Insights API, fall back to Lighthouse
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p pagespeed-results
+          npm install -g lighthouse@12
+          google-chrome --version || true
+          for mode in mobile desktop; do
+            url="https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fatabeh.ps%2F&strategy=${mode}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO"
+            echo "Attempting official PageSpeed Insights API for ${mode}"
+            if curl --location --fail --silent --show-error --retry 2 --max-time 160 "$url" > "pagespeed-results/${mode}.json"; then
+              node -e "const p=require('./pagespeed-results/${mode}.json');process.exit(p.lighthouseResult?.categories?0:1)" || {
+                echo "Google returned no Lighthouse categories; using local Lighthouse."
+                npx --yes lighthouse@12 https://atabeh.ps/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="pagespeed-results/${mode}.json" --quiet $(test "$mode" = desktop && echo --preset=desktop)
+              }
+            else
+              echo "Official PageSpeed Insights API unavailable, using local Lighthouse for ${mode}."
+              npx --yes lighthouse@12 https://atabeh.ps/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="pagespeed-results/${mode}.json" --quiet $(test "$mode" = desktop && echo --preset=desktop)
+            fi
+          done
+      - name: Display results
+        if: always()
+        run: |
+          node - <<'JS'
+          const fs=require('fs');
+          for (const mode of ['mobile','desktop']) {
+            const path=`pagespeed-results/${mode}.json`;
+            if(!fs.existsSync(path)) {console.log(mode+': no report');continue}
+            try {
+              const data=JSON.parse(fs.readFileSync(path,'utf8'));
+              const lhr=data.lighthouseResult||data;
+              const categories=lhr.categories||{};
+              const a=lhr.audits||{};
+              const result={strategy:mode,source:data.lighthouseResult?'Google PageSpeed Insights API':'Local Lighthouse',requestedUrl:lhr.requestedUrl,finalUrl:lhr.finalUrl,score:Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,Math.round((v.score||0)*100)])),metrics:Object.fromEntries(['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift'].map(k=>[k,a[k]?.displayValue||'n/a'])),topOpportunities:Object.values(a).filter(x=>x.details?.overallSavingsMs>0).sort((a,b)=>b.details.overallSavingsMs-a.details.overallSavingsMs).slice(0,8).map(x=>({title:x.title,savingsMs:x.details.overallSavingsMs}))};
+              console.log(JSON.stringify(result,null,2));
+            } catch(e) {console.log(mode+': error parsing '+e.message)}
+          }
+          JS
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atabeh-pagespeed-reports
+          path: pagespeed-results/
+          if-no-files-found: warn
