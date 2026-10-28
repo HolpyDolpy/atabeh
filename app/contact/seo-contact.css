@@ -1,0 +1,15 @@
+.atabeh-contact{padding-bottom:70px;color:#2B1B17}
+.atabeh-contact-hero{background:linear-gradient(125deg,#FDFBE6,#fff);padding:clamp(44px,7vw,84px) 0 50px;border-bottom:1px solid #e8dec8}
+.atabeh-contact-hero h1{font-size:clamp(34px,5vw,54px);margin:10px 0 14px;color:#8E1B14}
+.atabeh-contact-hero p{max-width:680px;line-height:1.9;font-size:18px}
+.atabeh-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:36px;margin-bottom:36px}
+.atabeh-contact-card{background:#fff;border:1px solid #e8dec8;border-radius:20px;padding:clamp(22px,4vw,32px);box-shadow:0 12px 30px rgba(43,27,23,.055)}
+.atabeh-contact-card h2,.atabeh-contact-shop h2{color:#8E1B14;font-size:25px;margin:0 0 16px}
+.atabeh-contact-card p,.atabeh-contact-shop p{line-height:1.9}
+.atabeh-contact-note{font-size:14px;color:#63544f}
+.atabeh-contact-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.atabeh-contact-links a{border:1px solid #D4AF4F;padding:10px 18px;border-radius:12px;color:#8E1B14;font-weight:700}
+.atabeh-contact-links a:hover,.atabeh-contact-links a:focus-visible{background:#FDFBE6;outline-color:#A88A2E}
+.atabeh-contact-shop{background:#FDFBE6;border:1px solid #e8dec8;padding:26px;border-radius:20px}
+.atabeh-contact-shop .btn{display:inline-flex;margin-top:6px}
+@media(max-width:720px){.atabeh-contact-grid{grid-template-columns:1fr}}

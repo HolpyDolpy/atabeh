@@ -3,6 +3,7 @@ import { prisma } from '../../../lib/db';
 import { checkoutSchema } from '../../../lib/validators';
 import { clientIp, rateLimit, sameOriginOrThrow, sha256 } from '../../../lib/security';
 import { calculateCarpetPrice } from '../../../lib/pricing';
+import { calculateShippingFee } from '../../../lib/shipping';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { invalidateCatalog } from '../../../lib/cacheInvalidation';
 
@@ -38,7 +39,7 @@ export async function POST(request){
         items.push({productId:variant.productId,variantId:variant.id,sku:variant.sku,name:variant.product.name,size:orderSize,color:variant.color,pattern:orderPattern,quantity:requested.quantity,unitPrice:unit,lineTotal:line});
       }
       subtotal=Math.round(subtotal);
-      const shipping=subtotal>=500?0:25;const total=subtotal+shipping;
+      const shipping=calculateShippingFee(parsed.data.shippingZone, parsed.data.city);const total=subtotal+shipping;
       const order=await tx.order.create({data:{orderNumber:orderCode(),customerName:parsed.data.customerName,email:parsed.data.email.toLowerCase(),phone:parsed.data.phone,addressLine1:parsed.data.addressLine1,addressLine2:parsed.data.addressLine2||null,city:parsed.data.city,notes:parsed.data.notes||null,subtotal,shipping,total,items:{create:items}}});
       for(const requested of parsed.data.items){await tx.variant.update({where:{id:requested.variantId},data:{stock:{decrement:requested.quantity}}})}
       return order;
@@ -59,6 +60,7 @@ export async function POST(request){
     if(err.message==='INVALID_SIZE')return NextResponse.json({error:'أحد المقاسات غير صالح للحساب. تواصل مع الإدارة.'},{status:409});
     if(err.message==='INVALID_CUSTOM_SIZE')return NextResponse.json({error:'القياس الخاص غير مسموح أو خارج الحدود المتاحة.'},{status:409});
     if(err.message==='INVALID_THICKNESS')return NextResponse.json({error:'خيار السماكة غير متاح لهذا المنتج.'},{status:409});
+    if(err.message==='INVALID_SHIPPING_ZONE')return NextResponse.json({error:'يرجى اختيار منطقة توصيل صحيحة.'},{status:400});
     if(err.message==='INVALID_ITEM')return NextResponse.json({error:'أحد عناصر السلة لم يعد متاحاً.'},{status:409});
     return NextResponse.json({error:'تعذر إنشاء الطلب. حاول مرة أخرى.'},{status:400})
   }
