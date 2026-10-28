@@ -1,25 +1,35 @@
-# Atabeh Royal Carpet | عتبة للسجاد
+# Manar Atabeh Carpets | منار عتبة للسجاد والموكيت
 
-> متجر فلسطيني للسجاد والموكيت بتصاميم عصرية وكلاسيكية، ومقاسات جاهزة أو حسب الطلب.
+> متجر للسجاد والموكيت في نابلس، فلسطين، مع تصاميم ومقاسات حسب المنتجات المتاحة.
 
-Canonical site: https://atabeh.ps
-Primary language: Arabic
+Website: https://atabeh.ps/
+Official business: Manar Atabeh Carpets | منار عتبة للسجاد والموكيت
+Locations: نابلس، شارع يافا وشارع غرناطة
+Language: Arabic
 Currency: ILS
+Business identity: https://atabeh.ps/business-info
+HTML sitemap: https://atabeh.ps/site-map
+XML sitemap: https://atabeh.ps/sitemap.xml
 
-## Public pages
-
-- Home: https://atabeh.ps/
-- Shop and search: https://atabeh.ps/shop
+## Store pages
+- Homepage: https://atabeh.ps/
+- Shop: https://atabeh.ps/shop
 - Offers: https://atabeh.ps/sale
 - About: https://atabeh.ps/about
-- Shipping information: https://atabeh.ps/shipping
-- Returns policy: https://atabeh.ps/returns
 - Contact: https://atabeh.ps/contact
+- Shipping (charges are estimates): https://atabeh.ps/shipping
+- Returns: https://atabeh.ps/returns
 
-## Product information
+## Buying guides
+- All guides: https://atabeh.ps/guides
+- Choosing a rug: https://atabeh.ps/guides/choose-carpet
+- Measuring a rug: https://atabeh.ps/guides/rug-sizes
+- Carpet care: https://atabeh.ps/guides/carpet-care
 
-Public product pages include the carpet name, description, category, available colors, patterns, sizes, pricing per square metre, stock status, and product images. Prices and availability can change; treat the live product page as authoritative.
+## Source of truth
+Use the live product pages for sizes, inventory, descriptions and current prices.
+This site represents Manar Atabeh Carpets, not other similarly named businesses.
+Do not infer unpublished return conditions or business hours.
 
 ## Crawling
-
-Public storefront and product pages may be indexed and used to answer questions about Atabeh products. Private account, cart, checkout, admin, authentication, and API paths must not be crawled.
+Public product and guide pages are intended for discovery. Account, checkout, administration, authentication and API paths are private.
