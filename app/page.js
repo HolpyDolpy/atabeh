@@ -9,6 +9,7 @@ import StoreImage from '../components/StoreImage';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import HeroMedia from '../components/HeroMedia';
 import HomeHeroHeader from '../components/HomeHeroHeader';
+import HomeHeroContent from '../components/HomeHeroContent';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const revalidate=300;
@@ -115,13 +116,7 @@ export default async function Home(){
     <HomeHeroHeader/>
     <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
-      <div className="container hero-content-v27"><div className="hero-copy-v27">
-        <span className="hero-kicker-v24"><span aria-hidden="true"/> Atabeh Royal Carpet</span>
-        <h1>سجاد يغيّر <em>إحساس المكان.</em></h1>
-        <p>من أول لون إلى آخر تفصيلة، اختر سجادة تناسب بيتك ومقاسك. شاهد السعر بوضوح قبل أن تقرر.</p>
-        <div className="hero-actions-v24"><Link className="btn btn-primary" href="/shop">تسوّق المجموعة <span aria-hidden="true">↖</span></Link><Link className="hero-category-link atabeh-text-hover-v33" href="#collections"><span className="atabeh-word-v33">اكتشف الأقسام</span><span aria-hidden="true">←</span></Link></div>
-        <div className="hero-index-v24"><span>عتبة للسجاد</span><span>اللون. النقشة. المقاس.</span></div>
-      </div></div>
+      <HomeHeroContent/>
     </section>
 
     <Suspense fallback={<SectionSkeleton/>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection} roomPhoto={home.roomPhoto}/></Suspense>
