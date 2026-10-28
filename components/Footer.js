@@ -17,7 +17,7 @@ export default async function Footer(){
       </div>
       <div><h3>التسوق</h3><p><Link href="/shop">كل المنتجات</Link></p><p><Link href="/shop?filter=new">وصل حديثاً</Link></p><p><Link href="/shop?filter=best">الأكثر مبيعاً</Link></p><p><Link href="/sale">العروض</Link></p></div>
       <div><h3>الأقسام</h3><p><Link href="/shop">كل الأنواع</Link></p><p><Link href="/shop?filter=best">الأكثر طلباً</Link></p><p><Link href="/shop?filter=new">جديد المتجر</Link></p><p><Link href="/contact">اطلب مساعدة</Link></p></div>
-      <div><h3>خدمة العملاء</h3><p><Link href="/about">من نحن</Link></p><p><Link href="/contact">تواصل معنا</Link></p><p><Link href="/account">طلباتي</Link></p><p><Link href="/returns">التبديل والإرجاع</Link></p><p><Link href="/shipping">الشحن والتوصيل</Link></p><p><Link href="/privacy">سياسة الخصوصية</Link></p></div>
+      <div><h3>خدمة العملاء</h3><p><Link href="/about">من نحن</Link></p><p><Link href="/contact">تواصل معنا</Link></p><p><Link href="/guides">أدلة اختيار السجاد</Link></p><p><Link href="/business-info">معلومات منار عتبة</Link></p><p><Link href="/site-map">خريطة الموقع</Link></p><p><Link href="/account">طلباتي</Link></p><p><Link href="/returns">التبديل والإرجاع</Link></p><p><Link href="/shipping">الشحن والتوصيل</Link></p><p><Link href="/privacy">سياسة الخصوصية</Link></p></div>
     </div><div className="container footer-bottom"><span>© 2026 Atabeh Royal Carpet</span><span>جميع الحقوق محفوظة</span></div><div className="container footer-credit">Everest Solutions</div></footer>
   </>;
 }

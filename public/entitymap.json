@@ -1,0 +1,22 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://atabeh.ps/#organization",
+  "name": "Manar Atabeh Carpets",
+  "alternateName": [
+    "منار عتبة للسجاد والموكيت",
+    "Atabeh Royal Carpet"
+  ],
+  "url": "https://atabeh.ps/",
+  "description": "Carpets and rugs retailer in Nablus, Palestine, with showrooms on Yafa Street and Granada Street.",
+  "sameAs": [
+    "https://www.instagram.com/manar_atabeh_company/",
+    "https://www.facebook.com/manaralatabeh/"
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Nablus",
+    "addressCountry": "PS"
+  },
+  "mainEntityOfPage": "https://atabeh.ps/business-info"
+}
