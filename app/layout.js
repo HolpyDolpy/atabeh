@@ -31,8 +31,8 @@ export const metadata = {
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,
   icons: {
-    icon: [{ url: '/favicon.png', type: 'image/png', sizes: '64x64' }],
-    shortcut: '/favicon.png',
+    icon: [{ url: '/favicon.png?v=2', type: 'image/png', sizes: '64x64' }, { url: '/icon-192.png?v=2', type: 'image/png', sizes: '192x192' }],
+    shortcut: '/favicon.png?v=2',
     apple: '/apple-touch-icon.png'
   },
   openGraph: {
