@@ -16,7 +16,7 @@ import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
 import GlobalUX from '../components/GlobalUX';
 import { Suspense } from 'react';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
+import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -27,12 +27,12 @@ export const metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: ['سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة', 'عتبة للسجاد'],
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
-  creator: SITE_NAME,
-  publisher: SITE_NAME,
+  authors: [{ name: BUSINESS_NAME, url: SITE_URL }],
+  creator: BUSINESS_NAME,
+  publisher: BUSINESS_NAME,
   icons: {
-    icon: [{ url: '/favicon.png', type: 'image/png', sizes: '64x64' }],
-    shortcut: '/favicon.png',
+    icon: [{ url: '/favicon.ico', type: 'image/x-icon' }, { url: '/favicon.png', type: 'image/png', sizes: '64x64' }],
+    shortcut: '/favicon.ico',
     apple: '/apple-touch-icon.png'
   },
   openGraph: {
@@ -64,16 +64,19 @@ export default function RootLayout({ children }) {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
-        name: SITE_NAME,
+        name: BUSINESS_NAME,
+        alternateName: ['منار عتبة للسجاد والموكيت', 'Atabeh Royal Carpet'],
         url: SITE_URL,
-        logo: absoluteUrl('/icon-512.png'),
-        contactPoint: { '@type': 'ContactPoint', telephone: '+972599085646', contactType: 'customer service', availableLanguage: ['ar'] }
+        logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
+        address: { '@type': 'PostalAddress', streetAddress: 'شارع يافا', addressLocality: 'نابلس', addressCountry: 'PS' },
+        sameAs: ['https://www.instagram.com/manar_atabeh_company/', 'https://www.facebook.com/manaralatabeh/']
       },
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         inLanguage: 'ar',
         publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
