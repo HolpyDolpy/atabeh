@@ -123,15 +123,6 @@ export default async function Home(){
 
     <WorkShowcase home={home}/>
     <ExploreAllSection/>
-    <section className="section" aria-labelledby="atabeh-guides-heading"><div className="container">
-      <div className="section-head"><div><span className="eyebrow">معلومات قبل الشراء</span><h2 id="atabeh-guides-heading">اختيار السجادة يبدأ من التفاصيل</h2><p>تعرّف على المقاسات والتنسيق وطرق العناية العامة.</p></div><Link className="text-link" href="/guides">جميع الأدلة</Link></div>
-      <div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:18}}>
-        <Link className="atabeh-size-guide-v33" href="/guides/choose-carpet">كيف تختار السجاد المناسب؟</Link>
-        <Link className="atabeh-size-guide-v33" href="/guides/rug-sizes">دليل المقاسات والقياس</Link>
-        <Link className="atabeh-size-guide-v33" href="/guides/carpet-care">العناية بالسجاد</Link>
-      </div>
-    </div></section>
-
     <section className="section section-v7 trust-section-v7"><div className="container trust-grid-v7"><div><Icon name="shield"/><span><b>تفاصيل واضحة</b><small>شاهد اللون والنقشة والنسيج.</small></span></div><div><Icon name="lock"/><span><b>على مقاسك</b><small>اختر من المقاسات المتاحة.</small></span></div><div><Icon name="cart"/><span><b>طلب سهل</b><small>اختيار سريع وخطوات واضحة.</small></span></div><div><Icon name="truck"/><span><b>نساعدك تختار</b><small>تواصل معنا عبر واتساب.</small></span></div></div></section>
   </main>;
 }
