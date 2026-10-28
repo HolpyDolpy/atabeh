@@ -18,7 +18,7 @@ export default function MegaMenu({ categories,products=[] }) {
   const visibleCategories=categories.slice(0,12);
   const middle=Math.ceil(visibleCategories.length/2);
   return <details ref={ref} className="mega mega-v7" onToggle={event=>setOpened(event.currentTarget.open)}>
-    <summary><Icon name="menu" size={18}/> كل الأقسام</summary>
+    <summary><Icon name="menu" size={18}/><span className="atabeh-mega-menu-label">كل الأقسام</span></summary>
     <div className="mega-panel mega-panel-v7 mega-panel-v28" onClick={e=>{if(e.target.closest('a'))close()}}>
       <div><h4>الأنواع المتاحة</h4>{visibleCategories.length?visibleCategories.slice(0,middle).map(c=><Link prefetch={false} key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>):<span className="small">تصفح المتجر لاكتشاف المتاح.</span>}</div>
       <div><h4>المزيد من الأنواع</h4>{visibleCategories.slice(middle).map(c=><Link prefetch={false} key={c.slug} href={`/shop?category=${c.slug}`}>{c.name}</Link>)}<Link prefetch={false} href="/shop">كل السجاد</Link></div>
