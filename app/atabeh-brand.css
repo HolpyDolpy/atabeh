@@ -148,3 +148,55 @@ body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .site-s
   body:has(#main-content > .hero-full-v27) .header-v7 {transition:none}
   #main-content > .hero-full-v27 > .hero-full-video-v27 {display:none}
 }
+
+
+/* Header polish (Oct 2026): selected navigation is a clean, filled surface.
+   No nested white/red focus rings or gold borders on the menu and category pill.
+   Keyboard users get an understated text underline instead of an outer frame. */
+.header-v7 .mega-v7 > summary {
+  background:var(--red)!important;
+  color:var(--cream)!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:11px;
+  transition:background-color .18s ease,color .18s ease;
+}
+.header-v7 .mega-v7 > summary:is(:hover,:active),
+.header-v7 .mega-v7[open] > summary {
+  background:var(--red2)!important;
+  color:var(--cream)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.header-v7 .atabeh-types-scroll-v32 > a.atabeh-types-all-v32 {
+  background:var(--cream)!important;
+  color:var(--ink)!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+.header-v7 .atabeh-types-scroll-v32 > a.atabeh-types-all-v32:is(:hover,:active) {
+  background:#F1E9D9!important;
+  color:var(--ink)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.header-v7 .mega-v7 > summary:focus-visible,
+.header-v7 .atabeh-types-belt-v32 a:focus-visible,
+.header-v7 .primary-nav-v7 a:focus-visible {
+  outline:0!important;
+  box-shadow:none!important;
+  text-decoration:underline!important;
+  text-decoration-color:var(--gold)!important;
+  text-decoration-thickness:2px!important;
+  text-underline-offset:5px!important;
+}
+.header-v7 .atabeh-types-belt-v32 a:focus:not(:focus-visible),
+.header-v7 .primary-nav-v7 a:focus:not(:focus-visible) {
+  outline:0!important;
+  box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .header-v7 .mega-v7 > summary {transition:none;}
+}
