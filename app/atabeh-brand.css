@@ -200,3 +200,53 @@ body.atabeh-home-scrolled:has(#main-content > .hero-full-v27) .header-v7 .site-s
 @media(prefers-reduced-motion:reduce) {
   .header-v7 .mega-v7 > summary {transition:none;}
 }
+
+
+/* Ensure the RTL label + menu icon fit entirely inside the burgundy pill.
+   This fixes the white text protruding past the left rounded edge on narrow
+   and medium screens; it is a sizing bug, not an outline. */
+.header-v7 .navrow-inner-v7 .mega-v7 {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+.header-v7 .navrow-inner-v7 .mega-v7 > summary {
+  display: inline-flex !important;
+  flex-direction: row;
+  direction: rtl;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 11px 18px !important;
+  white-space: nowrap;
+  line-height: 1.35;
+  overflow: visible;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.header-v7 .navrow-inner-v7 .mega-v7 > summary svg {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.header-v7 .navrow-inner-v7 .mega-v7 > summary > .atabeh-mega-menu-label {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: max-content;
+  white-space: nowrap;
+  line-height: 1.35;
+  text-align: center;
+  overflow: visible;
+}
+@media (max-width: 380px) {
+  .header-v7 .navrow-inner-v7 .mega-v7 > summary {
+    padding-inline: 13px !important;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
