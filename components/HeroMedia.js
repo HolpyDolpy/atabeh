@@ -28,7 +28,10 @@ export default function HeroMedia({video,poster}){
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     const slowConnection=connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType);
-    const manualOnly=reducedMotion||slowConnection;
+    // Full hero video can exceed 50 MB on phones. Show the existing poster first;
+    // mobile visitors can still play the video explicitly using its control.
+    const mobileViewport=window.matchMedia('(max-width: 640px)').matches;
+    const manualOnly=reducedMotion||slowConnection||mobileViewport;
     setShowControl(true);
 
     let idleId;
