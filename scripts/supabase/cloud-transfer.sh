@@ -49,19 +49,25 @@ docker_pg() {
   docker run --rm --network host \
     --env ATABEH_SOURCE_DATABASE_URL \
     --env ATABEH_SUPABASE_DATABASE_URL \
+    --env ATABEH_COUNTS_SQL \
     --mount "type=bind,src=$WORK_DIR,dst=/work" \
     postgres:18 "$@"
 }
 
 echo "Checking source PostgreSQL access..."
-docker_pg bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At --dbname="$ATABEH_SOURCE_DATABASE_URL" -c "SELECT current_setting(\x27server_version\x27), pg_size_pretty(pg_database_size(current_database()));"' \
-  > "$WORK_DIR/source-info.txt"
+docker_pg bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At --dbname="$ATABEH_SOURCE_DATABASE_URL" -c "SELECT 1;"' >/dev/null
 # Do not publish host/user/password, even with diagnostic output.
 echo "Source connection successful."
 
 if [[ "$MIGRATION_MODE" == "copy_snapshot" ]]; then
   echo "Checking destination before taking a backup..."
-  target_objects=$(docker_pg bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At --dbname="$ATABEH_SUPABASE_DATABASE_URL" -c "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=\x27public\x27 AND c.relkind IN (\x27r\x27,\x27p\x27,\x27v\x27,\x27m\x27,\x27S\x27,\x27f\x27)) + (SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE n.nspname=\x27public\x27 AND t.typtype=\x27e\x27);"' )
+  cat > "$WORK_DIR/destination-check.sql" <<'SQL'
+SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+         WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f'))
+     + (SELECT count(*) FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+         WHERE n.nspname='public' AND t.typtype='e');
+SQL
+  target_objects=$(docker_pg bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At --dbname="$ATABEH_SUPABASE_DATABASE_URL" -f /work/destination-check.sql')
   if [[ "$target_objects" != "0" ]]; then
     echo "REFUSING COPY: Supabase public schema contains $target_objects objects. Existing data will not be overwritten."
     exit 1
