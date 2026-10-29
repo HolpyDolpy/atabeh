@@ -27,6 +27,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
+      - name: Trust the Supabase database CA
+        shell: bash
+        run: |
+          cert="$RUNNER_TEMP/supabase-prod-ca-2021.crt"
+          curl --fail --silent --show-error --location             https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt             --output "$cert"
+          grep -q -- "-----BEGIN CERTIFICATE-----" "$cert"
+          openssl x509 -in "$cert" -noout -subject -issuer
+          echo "NODE_EXTRA_CA_CERTS=$cert" >> "$GITHUB_ENV"
       - name: Exercise Atabeh models through Prisma
         shell: bash
         run: |
