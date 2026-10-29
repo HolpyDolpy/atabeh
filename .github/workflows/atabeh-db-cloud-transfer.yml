@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 30
     env:
       ATABEH_SOURCE_DATABASE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
-      ATABEH_SUPABASE_DATABASE_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL }}
+      ATABEH_SUPABASE_DATABASE_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
       ATABEH_BACKUP_PASSPHRASE: ${{ secrets.ATABEH_BACKUP_PASSPHRASE }}
       MIGRATION_MODE: ${{ inputs.mode }}
       MIGRATION_CONFIRM: ${{ inputs.confirmation }}
