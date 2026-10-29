@@ -28,10 +28,11 @@ if mode == "copy_snapshot":
         raise SystemExit("Missing GitHub secret ATABEH_SUPABASE_DATABASE_URL.")
     target = urlsplit(raw)
     ref = "mqkslejuiuypqltoycmj"
-    direct = target.hostname == "db." + ref + ".supabase.co" and unquote(target.username or "") == "postgres"
-    pooler = (target.hostname or "").endswith(".pooler.supabase.com") and unquote(target.username or "") == "postgres." + ref
+    target_user = unquote(target.username or "")
+    direct = target.hostname == "db." + ref + ".supabase.co" and target_user in ("postgres", "prisma")
+    pooler = (target.hostname or "").endswith(".pooler.supabase.com") and target_user in ("postgres." + ref, "prisma." + ref)
     if target.scheme not in ("postgres", "postgresql") or not target.password or target.port != 5432 or not (direct or pooler):
-        raise SystemExit("Target must be the existing Atabeh Supabase project (direct or session pooler on port 5432).")
+        raise SystemExit("Target must be the existing Atabeh Supabase project using postgres or the dedicated prisma role (direct or session pooler on port 5432).")
     if target.hostname == source.hostname:
         raise SystemExit("Source and target must differ.")
     if os.environ.get("MIGRATION_CONFIRM") != "COPY_TO_EMPTY_SUPABASE":
