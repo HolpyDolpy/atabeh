@@ -7,7 +7,7 @@
 Open https://github.com/HolpyDolpy/atabeh/settings/secrets/actions → New repository secret. Add:
 
 - `ATABEH_SOURCE_DATABASE_URL` = direct (pooling OFF) original Prisma Postgres URI from Prisma dashboard, host `db.prisma.io` port 5432.
-- `ATABEH_SUPABASE_DATABASE_URL` = Atabeh Supabase **Direct** URI or **Session pooler** URI on port 5432. Project ref must be `mqkslejuiuypqltoycmj`. The pooler username must be `postgres.mqkslejuiuypqltoycmj`.
+- `ATABEH_SUPABASE_DATABASE_URL` = Atabeh Supabase **Direct** URI or **Session pooler** URI on port 5432 using the dedicated `prisma` login. Project ref must be `mqkslejuiuypqltoycmj`; the pooler username is `prisma.mqkslejuiuypqltoycmj`. Never use transaction pooler port 6543 for dump/restore.
 - `ATABEH_BACKUP_PASSPHRASE` = unique strong encryption passphrase you privately save somewhere secure. Required to decrypt the uploaded 7-day encrypted backup.
 
 Never share the URLs, credentials, or passphrase in GitHub issues, commits, screenshots, workflow inputs, or chat. GitHub Actions secrets are not visible after saving.
