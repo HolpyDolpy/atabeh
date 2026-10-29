@@ -32,7 +32,11 @@ if mode == "copy_snapshot":
     direct = target.hostname == "db." + ref + ".supabase.co" and target_user in ("postgres", "prisma")
     pooler = (target.hostname or "").endswith(".pooler.supabase.com") and target_user in ("postgres." + ref, "prisma." + ref)
     if target.scheme not in ("postgres", "postgresql") or not target.password or target.port != 5432 or not (direct or pooler):
-        raise SystemExit("Target must be the existing Atabeh Supabase project using postgres or the dedicated prisma role (direct or session pooler on port 5432).")
+        raise SystemExit(
+            "Target connection validation failed "
+            f"(scheme={target.scheme!r}, host={target.hostname!r}, user={target_user!r}, "
+            f"port={target.port!r}, has_password={bool(target.password)!r})."
+        )
     if target.hostname == source.hostname:
         raise SystemExit("Source and target must differ.")
     if os.environ.get("MIGRATION_CONFIRM") != "COPY_TO_EMPTY_SUPABASE":
