@@ -4,6 +4,10 @@
 Current app: Next.js 15 / Cloudflare Workers / Prisma with PostgreSQL. Production branch: `migration/cloudflare-supabase`.
 Existing tables include User, Session, PasswordResetToken, EmailVerificationToken, Product, Category, Variant, Order, OrderItem, SiteSetting and RateLimit. Preserve all users' password hashes; do **not** use Supabase Auth for this database-only migration.
 
+## Important project status
+- Connected Supabase project `atabeh` (`mqkslejuiuypqltoycmj`, London eu-west-2) is **ACTIVE_HEALTHY**, PostgreSQL 17.11, and currently has zero application tables / migrations.
+- The app's production source database credentials are NOT available through GitHub and must be accessed privately by the operator. No source export or data copy has occurred.
+
 ## Stage 1 — Prepare destination
 1. Create a **new and empty** Supabase project from https://supabase.com/dashboard (same or nearest region to current users).
 2. Obtain **direct or session-pooler** connection for one-time migration. Do not put the password into chat, GitHub, logs or PowerShell command history. Securely set environment variables in your private terminal.
@@ -13,8 +17,8 @@ Existing tables include User, Session, PasswordResetToken, EmailVerificationToke
 ## Stage 2 — Backup and copy
 1. Schedule a short maintenance/write-free window. A dump taken while orders are still accepted could miss later writes. Freeze checkout/admin writes before the FINAL dump/copy.
 2. Make an encrypted private **custom-format** backup with pg_dump: `pg_dump --dbname="$SOURCE_DATABASE_URL" --format=custom --no-owner --no-acl --schema=public --file=atabeh-source.backup`. Keep this file outside the repo, encrypted.
-3. On the **empty** Supabase destination, first establish application tables using the project's existing Prisma migrations or compatible schema, taking care not to replace Supabase internal schemas. Verify the Prisma migration history and existing source schema before using `prisma migrate deploy`.
-4. Restore app data only: `pg_restore --dbname="$TARGET_DATABASE_URL" --data-only --schema=public --no-owner --no-acl --exit-on-error atabeh-source.backup`. This approach assumes the destination schema matches the source exactly and is empty. Check sequences/defaults, enums and extension dependencies in advance. Do not use `--clean` or `--create` against Supabase.
+3. **No Prisma migration history is checked into the current repository.** Restore both schema and data from the actual source PostgreSQL public schema rather than assuming `prisma migrate deploy` or `prisma db push` will reconstruct the production schema exactly.
+4. For Windows, review `scripts/supabase/migrate-copy.ps1`, which defaults to a backup-only run. After the source backup is verified, its explicit `-Restore` mode copies public schema and data to an empty Supabase project using `pg_restore --single-transaction` and skips the already-existing public schema declaration. First review extension dependencies, backup contents and roles. Do not use `--clean` or `--create` against Supabase.
 5. Compare per-table row counts (both databases), key relationships, product variants and stock values, last order, email-verification/reset tokens, and password hash data. Use a private read-only validation query; avoid exposing customer data.
 
 ## Stage 3 — Protect data and test
