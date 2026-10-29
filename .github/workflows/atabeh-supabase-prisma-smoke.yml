@@ -1,0 +1,104 @@
+name: Atabeh Supabase Prisma smoke test
+run-name: Atabeh Supabase Prisma smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atabeh-supabase-prisma-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/cloudflare-supabase
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Exercise Atabeh models through Prisma
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { PrismaClient } from '@prisma/client';
+          import { PrismaPg } from '@prisma/adapter-pg';
+
+          const adapter = new PrismaPg({
+            connectionString: process.env.DATABASE_URL,
+            max: 1,
+            maxUses: 1,
+            idleTimeoutMillis: 1000,
+            connectionTimeoutMillis: 10000
+          });
+          const prisma = new PrismaClient({ adapter });
+          const smokeKey = `github-smoke-${Date.now()}`;
+
+          try {
+            const counts = {
+              User: await prisma.user.count(),
+              Category: await prisma.category.count(),
+              Product: await prisma.product.count(),
+              Variant: await prisma.variant.count(),
+              Order: await prisma.order.count(),
+              OrderItem: await prisma.orderItem.count(),
+              Session: await prisma.session.count(),
+              EmailVerificationToken: await prisma.emailVerificationToken.count(),
+              PasswordResetToken: await prisma.passwordResetToken.count(),
+              RateLimit: await prisma.rateLimit.count(),
+              SiteSetting: await prisma.siteSetting.count()
+            };
+
+            if (counts.User < 1 || counts.Category < 1 || counts.Product < 1 || counts.Variant < 1) {
+              throw new Error('Required migrated application records are missing');
+            }
+
+            const sample = await prisma.product.findFirst({
+              where: { active: true },
+              select: {
+                id: true,
+                category: { select: { id: true } },
+                variants: { take: 1, select: { id: true } }
+              }
+            });
+            if (!sample?.category?.id || sample.variants.length < 1) {
+              throw new Error('Migrated product relationships are not queryable');
+            }
+
+            let rollbackObserved = false;
+            try {
+              await prisma.$transaction(async (tx) => {
+                await tx.rateLimit.create({
+                  data: {
+                    id: smokeKey,
+                    key: smokeKey,
+                    count: 0,
+                    resetAt: new Date(Date.now() + 60000)
+                  }
+                });
+                throw new Error('EXPECTED_SMOKE_ROLLBACK');
+              });
+            } catch (error) {
+              if (error?.message === 'EXPECTED_SMOKE_ROLLBACK') rollbackObserved = true;
+              else throw error;
+            }
+            if (!rollbackObserved) throw new Error('Rollback sentinel was not observed');
+            if (await prisma.rateLimit.count({ where: { key: smokeKey } }) !== 0) {
+              throw new Error('Smoke-test row remained after rollback');
+            }
+
+            console.log(JSON.stringify({ status: 'PASS', counts }));
+          } finally {
+            await prisma.$disconnect();
+          }
+          NODE
