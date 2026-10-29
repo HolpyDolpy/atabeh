@@ -1,0 +1,63 @@
+name: Atabeh one-time database migration
+run-name: "Atabeh DB migration: ${{ inputs.mode }}"
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Backup only, or copy snapshot to empty Supabase"
+        required: true
+        type: choice
+        default: backup_only
+        options:
+          - backup_only
+          - copy_snapshot
+      confirmation:
+        description: "For copy_snapshot only, type COPY_TO_EMPTY_SUPABASE"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atabeh-one-time-db-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ATABEH_SOURCE_DATABASE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
+      ATABEH_SUPABASE_DATABASE_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL }}
+      ATABEH_BACKUP_PASSPHRASE: ${{ secrets.ATABEH_BACKUP_PASSPHRASE }}
+      MIGRATION_MODE: ${{ inputs.mode }}
+      MIGRATION_CONFIRM: ${{ inputs.confirmation }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify selected source branch and database secret configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$ATABEH_SOURCE_DATABASE_URL" ]] || { echo "Missing source database secret"; exit 1; }
+          [[ -n "$ATABEH_BACKUP_PASSPHRASE" ]] || { echo "Missing backup encryption passphrase secret"; exit 1; }
+          if [[ "$MIGRATION_MODE" == "copy_snapshot" ]]; then
+            [[ -n "$ATABEH_SUPABASE_DATABASE_URL" ]] || { echo "Missing Supabase target secret"; exit 1; }
+            [[ "$MIGRATION_CONFIRM" == "COPY_TO_EMPTY_SUPABASE" ]] || { echo "Copy confirmation missing"; exit 1; }
+          fi
+      - name: Back up source and optionally copy into Supabase
+        shell: bash
+        run: bash scripts/supabase/cloud-transfer.sh
+      - name: Upload ONLY encrypted backup
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atabeh-private-encrypted-source-backup
+          path: ${{ runner.temp }}/atabeh-migration-encrypted/atabeh-source-backup.enc
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Remove local plaintext files from ephemeral runner
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/atabeh-migration-work" "$RUNNER_TEMP/atabeh-migration-encrypted"
