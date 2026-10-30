@@ -1,3 +1,4 @@
+# Read-only audit: this workflow never writes to either database.
 name: Atabeh database parity audit
 run-name: Atabeh source vs Supabase parity audit
 
