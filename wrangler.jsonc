@@ -8,6 +8,7 @@
   "placement": {
     "mode": "smart"
   },
+  "previews": {},
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
