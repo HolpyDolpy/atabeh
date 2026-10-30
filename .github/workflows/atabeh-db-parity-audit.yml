@@ -3,6 +3,11 @@ run-name: Atabeh source vs Supabase parity audit
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/atabeh-db-parity-audit.yml
 
 permissions:
   contents: read
