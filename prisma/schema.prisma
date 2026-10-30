@@ -157,6 +157,7 @@ model Order {
   updatedAt     DateTime     @updatedAt
   items         OrderItem[]
 
+  @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([email])
 }
@@ -176,6 +177,9 @@ model OrderItem {
   quantity  Int
   unitPrice Decimal @db.Decimal(10,2)
   lineTotal Decimal @db.Decimal(10,2)
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model RateLimit {
