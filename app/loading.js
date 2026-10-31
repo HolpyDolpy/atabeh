@@ -4,7 +4,7 @@ import HomeHeroContent from '../components/HomeHeroContent';
 // from jumping when async settings resolve and the page streams in.
 export default function Loading(){
   return <main id="main-content">
-    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:'url("/videos/hero-a.webp")'}}>
+    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Manar Al Atabeh Carpets" style={{backgroundImage:'url("/videos/hero-a.webp")'}}>
       <HomeHeroContent/>
     </section>
   </main>;

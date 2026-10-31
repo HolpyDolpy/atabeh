@@ -2,15 +2,15 @@ import Link from 'next/link';
 import './seo-contact.css';
 
 export const metadata = {
-  title: 'تواصل معنا | منار عتبة للسجاد في نابلس',
-  description: 'تواصل مع منار عتبة للسجاد والموكيت في نابلس، شارع يافا وشارع غرناطة. تصفح السجاد وتواصل عبر حساباتنا الرسمية.',
+  title: 'تواصل معنا في نابلس',
+  description: 'Manar Al Atabeh Carpets — تواصل مع منار عتبة للسجاد والموكيت في نابلس، شارع يافا وشارع غرناطة. تصفح السجاد وتواصل عبر حساباتنا الرسمية.',
   alternates: { canonical: '/contact' }
 };
 
 export default function ContactPage() {
   return <main id="main-content" className="atabeh-contact">
     <section className="atabeh-contact-hero"><div className="container">
-      <span className="eyebrow">منار عتبة للسجاد والموكيت</span>
+      <span className="eyebrow">Manar Al Atabeh Carpets — منار عتبة للسجاد والموكيت</span>
       <h1>تواصل معنا</h1>
       <p>يسعدنا مساعدتك في اختيار السجاد والموكيت والمقاسات المناسبة. تواصل معنا عبر حساباتنا الرسمية أو زر معارضنا في نابلس.</p>
     </div></section>

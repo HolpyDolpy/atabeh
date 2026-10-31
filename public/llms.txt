@@ -1,9 +1,9 @@
-# Manar Atabeh Carpets | منار عتبة للسجاد والموكيت
+# Manar Al Atabeh Carpets | منار عتبة للسجاد والموكيت
 
 > متجر للسجاد والموكيت في نابلس، فلسطين، مع تصاميم ومقاسات حسب المنتجات المتاحة.
 
 Website: https://atabeh.ps/
-Official business: Manar Atabeh Carpets | منار عتبة للسجاد والموكيت
+Official business: Manar Al Atabeh Carpets | منار عتبة للسجاد والموكيت
 Locations: نابلس، شارع يافا وشارع غرناطة
 Language: Arabic
 Currency: ILS
@@ -28,7 +28,7 @@ XML sitemap: https://atabeh.ps/sitemap.xml
 
 ## Source of truth
 Use the live product pages for sizes, inventory, descriptions and current prices.
-This site represents Manar Atabeh Carpets, not other similarly named businesses.
+This site represents Manar Al Atabeh Carpets, not other similarly named businesses.
 Do not infer unpublished return conditions or business hours.
 
 ## Crawling

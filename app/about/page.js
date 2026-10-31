@@ -1,8 +1,8 @@
 import PolicyLayout from '../../components/PolicyLayout';
 
 export const metadata={
-  title:'منار عتبة للسجاد والموكيت | من نحن',
-  description:'تعرّف على منار عتبة للسجاد والموكيت في نابلس وطريقتنا في مساعدتك على اختيار السجاد والموكيت المناسب لبيتك ومقاسك وميزانيتك.',
+  title:'من نحن',
+  description:'Manar Al Atabeh Carpets — تعرّف على منار عتبة للسجاد والموكيت في نابلس وطريقتنا في مساعدتك على اختيار السجاد والموكيت المناسب لبيتك ومقاسك وميزانيتك.',
   alternates:{canonical:'/about'}
 };
 

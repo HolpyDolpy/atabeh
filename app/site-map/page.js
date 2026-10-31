@@ -4,7 +4,7 @@ import { prisma } from '../../lib/db';
 
 export const metadata={
   title:'خريطة الموقع',
-  description:'دليل صفحات منار عتبة للسجاد والموكيت: التسوق، العروض، أدلة السجاد، معلومات الشحن والتواصل.',
+  description:'Manar Al Atabeh Carpets — دليل صفحات منار عتبة للسجاد والموكيت: التسوق، العروض، أدلة السجاد، معلومات الشحن والتواصل.',
   alternates:{canonical:'/site-map'}
 };
 export const revalidate=600;

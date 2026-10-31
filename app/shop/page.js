@@ -50,5 +50,5 @@ async function ShopContent({params}){
 
 export default async function Shop({searchParams}){
   const params=await searchParams;
-  return <main id="main-content"><div className="page-title shop-title shop-title-v5"><div className="container"><span className="eyebrow">Atabeh Royal Carpet</span><h1>تسوّق السجاد</h1><p>اختر ما يناسب مكانك. صفّ حسب النوع والمقاس والنقشة.</p></div></div><section className="section section-v5"><Suspense fallback={<div className="container"><PageSkeleton kind="filters"/></div>}><ShopContent params={params}/></Suspense></section></main>;
+  return <main id="main-content"><div className="page-title shop-title shop-title-v5"><div className="container"><span className="eyebrow">Manar Al Atabeh Carpets</span><h1>تسوّق السجاد</h1><p>اختر ما يناسب مكانك. صفّ حسب النوع والمقاس والنقشة.</p></div></div><section className="section section-v5"><Suspense fallback={<div className="container"><PageSkeleton kind="filters"/></div>}><ShopContent params={params}/></Suspense></section></main>;
 }

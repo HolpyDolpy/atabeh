@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { SITE_URL, jsonLd } from '../../lib/seo';
+import { BUSINESS_NAME, SITE_URL, jsonLd } from '../../lib/seo';
 
 export const metadata={
-  title:'معلومات منار عتبة للسجاد والموكيت',
-  description:'الاسم الرسمي، الموقع الإلكتروني، قنوات التواصل، والمعارض في نابلس الخاصة بمنار عتبة للسجاد والموكيت.',
+  title:'معلومات النشاط التجاري',
+  description:'Manar Al Atabeh Carpets — الهوية الرسمية وطرق التواصل ومواقع المعارض في نابلس، فلسطين.',
   alternates:{canonical:'/business-info'}
 };
 const businessInfo={
@@ -16,11 +16,11 @@ export default function BusinessInfo(){
   return <main className="container" id="main-content" style={{maxWidth:900,padding:'clamp(32px,5vw,65px) 0'}}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(businessInfo)}}/>
     <p className="eyebrow">الهوية الرسمية للمتجر</p>
-    <h1>منار عتبة للسجاد والموكيت</h1>
-    <p>Manar Atabeh Carpets هو اسم العمل الذي يمثله هذا الموقع. نقدّم السجاد والموكيت في نابلس، فلسطين، مع إمكانية تصفح المنتجات ومقاساتها وأسعارها على الموقع.</p>
+    <h1>منار عتبة للسجاد والموكيت — <span lang="en" dir="ltr">{BUSINESS_NAME}</span></h1>
+    <p>{BUSINESS_NAME} هو اسم العمل الذي يمثله هذا الموقع. نقدّم السجاد والموكيت في نابلس، فلسطين، مع إمكانية تصفح المنتجات ومقاساتها وأسعارها على الموقع.</p>
     <section><h2>معلومات النشاط</h2><dl>
       <dt>الاسم بالعربية</dt><dd>منار عتبة للسجاد والموكيت</dd>
-      <dt>الاسم بالإنجليزية</dt><dd>Manar Atabeh Carpets</dd>
+      <dt>الاسم بالإنجليزية</dt><dd>{BUSINESS_NAME}</dd>
       <dt>الموقع الإلكتروني الرسمي</dt><dd><a href={SITE_URL}>{SITE_URL}</a></dd>
       <dt>الموقع</dt><dd>نابلس، فلسطين — شارع يافا وشارع غرناطة</dd>
     </dl></section>

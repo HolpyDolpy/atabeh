@@ -114,7 +114,7 @@ export default async function Home(){
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
   return <main id="main-content">
     <HomeHeroHeader/>
-    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Atabeh Royal Carpet" style={{backgroundImage:`url("${home.heroPoster}")`}}>
+    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Manar Al Atabeh Carpets" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
       <HomeHeroContent/>
     </section>
