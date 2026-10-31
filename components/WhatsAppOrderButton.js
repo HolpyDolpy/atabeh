@@ -16,7 +16,7 @@ function readCart() {
 export function buildCartWhatsAppText(cart) {
   if (!cart.length) {
     return [
-      'مرحباً منار عتبة للسجاد 👋',
+      'مرحباً Manar Al Atabeh Carpets 👋',
       'أرغب بالاستفسار عن السجاد المتوفر لديكم.'
     ].join('\n');
   }
@@ -33,7 +33,7 @@ export function buildCartWhatsAppText(cart) {
   });
 
   return [
-    'مرحباً منار عتبة للسجاد 👋',
+    'مرحباً Manar Al Atabeh Carpets 👋',
     'أرغب بإكمال هذا الطلب:',
     '',
     ...lines,
