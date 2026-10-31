@@ -3,7 +3,10 @@
   "name": "atabeh-store-staging",
   "main": "cloudflare-worker.mjs",
   "compatibility_date": "2026-10-17",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "keep_vars": true,
   "placement": {
     "mode": "smart"
@@ -14,7 +17,16 @@
         "binding": "HYPERDRIVE",
         "id": "16e94a4bc64249148e3f837574248e5c"
       }
-    ]
+    ],
+    "r2_buckets": [
+      {
+        "binding": "PRODUCT_MEDIA",
+        "bucket_name": "atabeh-product-media"
+      }
+    ],
+    "vars": {
+      "ATABEH_PREVIEW_MODE": "1"
+    }
   },
   "assets": {
     "directory": ".open-next/assets",
@@ -29,7 +41,11 @@
   "version_metadata": {
     "binding": "CF_VERSION_METADATA"
   },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "observability": {
     "enabled": true
   }
