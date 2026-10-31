@@ -6,7 +6,7 @@ import { prisma } from '../../../lib/db';
 import ProductConfigurator from '../../../components/ProductConfigurator';
 import ProductCard from '../../../components/ProductCard';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
-import { SITE_NAME, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
+import { SITE_NAME, SITE_URL, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
 import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from '../../../lib/publicMedia';
 
 const productQuery=unstable_cache(async slug => {
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }) {
     sku: product.variants[0]?.sku,
     offers: {
       '@type': 'AggregateOffer',
-      seller: { '@id': `${absoluteUrl('/') }#organization` },
+      seller: { '@id': `${SITE_URL}/#organization` },
       url: productUrl,
       priceCurrency: 'ILS',
       lowPrice: String(Math.min(Number(product.basePrice), ...product.variants.map(variant => Number(variant.price)))),
