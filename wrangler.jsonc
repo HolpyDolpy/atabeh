@@ -9,6 +9,12 @@
     "mode": "smart"
   },
   "previews": {},
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "16e94a4bc64249148e3f837574248e5c"
+    }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
