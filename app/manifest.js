@@ -1,8 +1,8 @@
 export default function manifest() {
   return {
-    name: 'عتبة للسجاد | Atabeh Royal Carpet',
-    short_name: 'عتبة للسجاد',
-    description: 'سجاد وموكيت بمقاسات جاهزة أو حسب الطلب.',
+    name: 'Manar Al Atabeh Carpets',
+    short_name: 'Manar Al Atabeh Carpets',
+    description: 'Manar Al Atabeh Carpets — سجاد وموكيت في نابلس، فلسطين، بمقاسات جاهزة أو حسب الطلب.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f7f2ea',

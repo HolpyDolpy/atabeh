@@ -1,6 +1,6 @@
-# Atabeh Royal Carpet Store
+# Manar Al Atabeh Carpets Store
 
-A full-stack Next.js + PostgreSQL storefront inspired by the structure and shopping flow of the referenced carpet site, but branded for **Atabeh Royal Carpet** and using the supplied Atabeh logo and local/generated carpet imagery.
+A full-stack Next.js + PostgreSQL storefront inspired by the structure and shopping flow of the referenced carpet site, but branded for **Manar Al Atabeh Carpets** and using the supplied Atabeh logo and local/generated carpet imagery.
 
 ## Included
 
@@ -204,7 +204,7 @@ Add these server-side environment variables locally and in the hosting provider:
 
 ```env
 RESEND_API_KEY="re_..."
-EMAIL_FROM="Atabeh Royal Carpet <verify@yourdomain.com>"
+EMAIL_FROM="Manar Al Atabeh Carpets <verify@yourdomain.com>"
 APP_URL="https://your-production-domain.com"
 ```
 

@@ -26,7 +26,7 @@ export const metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ['سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة', 'عتبة للسجاد'],
+  keywords: [BUSINESS_NAME, 'منار عتبة للسجاد والموكيت', 'سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة'],
   authors: [{ name: BUSINESS_NAME, url: SITE_URL }],
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,
@@ -62,10 +62,11 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization',
+        '@type': 'Store',
         '@id': `${SITE_URL}/#organization`,
         name: BUSINESS_NAME,
-        alternateName: ['منار عتبة للسجاد والموكيت', 'Atabeh Royal Carpet'],
+        alternateName: SITE_ALTERNATE_NAMES,
+        description: SITE_DESCRIPTION,
         url: SITE_URL,
         logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
         address: { '@type': 'PostalAddress', streetAddress: 'شارع يافا', addressLocality: 'نابلس', addressCountry: 'PS' },

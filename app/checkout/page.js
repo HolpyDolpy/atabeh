@@ -8,7 +8,7 @@ function orderWhatsAppText(order, customer) {
     const details = [x.color ? `لون: ${x.color}` : '',x.pattern ? `التفاصيل: ${x.pattern}` : '',x.size ? `مقاس: ${x.size}` : ''].filter(Boolean).join(' | ');
     return `${i + 1}. ${x.name}${details ? ` — ${details}` : ''} × ${x.quantity} — ${Math.round(Number(x.lineTotal))} ₪`;
   });
-  return ['طلب جديد — عتبة للسجاد',`رقم الطلب: ${order.orderNumber}`,'',`الاسم: ${customer.customerName}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city}`,`العنوان: ${customer.addressLine1}${customer.addressLine2 ? `، ${customer.addressLine2}` : ''}`,customer.notes ? `ملاحظات: ${customer.notes}` : '','', 'تفاصيل الطلب:',...lines,'',`المجموع الفرعي: ${Math.round(Number(order.subtotal))} ₪`,`التوصيل التقديري (يُؤكد حسب المنطقة): ${Math.round(Number(order.shipping))} ₪`,`الإجمالي: ${Math.round(Number(order.total))} ₪`].filter(Boolean).join('\n');
+  return ['طلب جديد — منار عتبة للسجاد',`رقم الطلب: ${order.orderNumber}`,'',`الاسم: ${customer.customerName}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city}`,`العنوان: ${customer.addressLine1}${customer.addressLine2 ? `، ${customer.addressLine2}` : ''}`,customer.notes ? `ملاحظات: ${customer.notes}` : '','', 'تفاصيل الطلب:',...lines,'',`المجموع الفرعي: ${Math.round(Number(order.subtotal))} ₪`,`التوصيل التقديري (يُؤكد حسب المنطقة): ${Math.round(Number(order.shipping))} ₪`,`الإجمالي: ${Math.round(Number(order.total))} ₪`].filter(Boolean).join('\n');
 }
 
 export default function Checkout(){
