@@ -32,3 +32,10 @@ These are NOT automatically changed by deploying code:
 - Validate Google structured data (Rich Results Test and Schema.org Validator), and compare production vs preview indexing behavior.
 - Check mobile/desktop layout, header/footer, emails and product pages after deployment.
 - Never claim that external profiles were renamed until their own dashboards confirm the change.
+
+## Audit observations (2026-10-31)
+- Connected Google Search Console for `sc-domain:atabeh.ps` reports the submitted sitemap at `https://atabeh.ps/sitemap.xml`: 82 submitted URLs, **68 warnings**, zero errors, last downloaded October 30. The connector does not reveal warning details, so investigate them in Search Console rather than claiming a cause.
+- `robots.txt` previously blocked `/api/` including publicly served product image URLs. This branch explicitly permits public `/api/media/` while leaving the remainder of `/api/` private. Recheck image indexing after Google recrawls.
+- The currently copied store settings use `socialInstagram=https://www.instagram.com/ameeratabeh/`, while the source code Contact page and organization structured data identify `https://www.instagram.com/manar_atabeh_company/`. **Confirm ownership and the official profile** before changing the storefront Instagram destination or company profile. The Facebook URL matches in both places.
+- The Cloudflare production `EMAIL_FROM` secret, if configured, overrides the rebranded fallback sender in `lib/email.js`. Inspect and update its *display name* in Cloudflare before considering mail branding complete; keep the same verified sending domain/address.
+- Google Business Profile display name must match the real-world business identity and may require provider verification. Do not create another listing.
