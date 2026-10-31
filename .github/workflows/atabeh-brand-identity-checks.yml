@@ -1,0 +1,58 @@
+name: Atabeh brand identity checks
+
+on:
+  push:
+    branches:
+      - branding/manar-al-atabeh-carpets-20261031
+  pull_request:
+    branches:
+      - migration/cloudflare-supabase
+
+permissions:
+  contents: read
+
+jobs:
+  brand-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify canonical business identity in public sources
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { BUSINESS_NAME, SITE_NAME, SITE_URL, SITE_TITLE } from './lib/seo.js';
+          assert.equal(BUSINESS_NAME, 'Manar Al Atabeh Carpets');
+          assert.equal(SITE_NAME, BUSINESS_NAME);
+          assert.match(SITE_TITLE, /Manar Al Atabeh Carpets/);
+          assert.equal(SITE_URL, 'https://atabeh.ps');
+          const entity = JSON.parse(readFileSync('public/entitymap.json', 'utf8'));
+          assert.equal(entity.name, BUSINESS_NAME);
+          assert.equal(entity['@id'], 'https://atabeh.ps/#organization');
+          const llms = readFileSync('public/llms.txt', 'utf8');
+          assert.ok(llms.includes(BUSINESS_NAME));
+          const layout = readFileSync('app/layout.js', 'utf8');
+          assert.ok(layout.includes('alternateName: SITE_ALTERNATE_NAMES'));
+          for (const file of ['components/Header.js','components/Footer.js','components/HomeHeroContent.js','app/shop/page.js','app/manifest.js']) {
+            const data = readFileSync(file,'utf8');
+            assert.ok(data.includes(BUSINESS_NAME), file + ' should contain the canonical business name');
+          }
+          for (const file of ['lib/seo.js','app/business-info/page.js','public/entitymap.json','public/llms.txt','app/shop/page.js']) {
+            const data = readFileSync(file,'utf8');
+            assert.ok(!/Atabeh Royal Carpet|Manar Atabeh Carpets/.test(data), file + ' still has an outdated English identity');
+          }
+          console.log('Brand and canonical URL checks pass');
+          JS
+      - name: Existing Worker regression tests
+        run: node --test tests/*.test.mjs
+      - name: Build Cloudflare Worker without production secrets
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
