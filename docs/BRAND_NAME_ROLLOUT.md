@@ -39,3 +39,13 @@ These are NOT automatically changed by deploying code:
 - The currently copied store settings use `socialInstagram=https://www.instagram.com/ameeratabeh/`, while the source code Contact page and organization structured data identify `https://www.instagram.com/manar_atabeh_company/`. **Confirm ownership and the official profile** before changing the storefront Instagram destination or company profile. The Facebook URL matches in both places.
 - The Cloudflare production `EMAIL_FROM` secret, if configured, overrides the rebranded fallback sender in `lib/email.js`. Inspect and update its *display name* in Cloudflare before considering mail branding complete; keep the same verified sending domain/address.
 - Google Business Profile display name must match the real-world business identity and may require provider verification. Do not create another listing.
+
+## Ready-to-use profile wording (pending owner/admin access)
+- **Google Business Profile name:** `Manar Al Atabeh Carpets` only if confirmed as the real-world name on storefront signage.
+- **Google Business Profile description:** `Manar Al Atabeh Carpets (منار عتبة للسجاد والموكيت) متجر للسجاد والموكيت في نابلس، شارع يافا. نوفر مجموعة متنوعة من التصاميم والألوان والمقاسات المتاحة، ونساعد الزبائن في اختيار السجاد المناسب لبيوتهم. يمكن تصفح المنتجات والمقاسات عبر موقعنا الرسمي atabeh.ps.`
+- **Facebook Page name:** `Manar Al Atabeh Carpets`
+- **Facebook About:** `منار عتبة للسجاد والموكيت | Manar Al Atabeh Carpets. سجاد وموكيت في نابلس، شارع يافا. تصاميم ومقاسات متنوعة. الموقع الرسمي: https://atabeh.ps/`
+- **Instagram display name:** `Manar Al Atabeh Carpets`
+- **Instagram bio:** `منار عتبة للسجاد والموكيت\nCarpets & rugs | نابلس – شارع يافا\nتشكيلات ومقاسات متنوعة\natabeh.ps`
+- **WhatsApp Business / TikTok:** `Manar Al Atabeh Carpets` with Arabic descriptor `منار عتبة للسجاد والموكيت`, website `https://atabeh.ps/` and only a verified phone/account.
+- Do not alter usernames and handles without verifying actual account ownership and preserving redirects or links. A new English business name does not imply a new domain.
