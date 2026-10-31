@@ -90,10 +90,10 @@ export default async function ProductPage({ params }) {
     image: [productImage],
     url: productUrl,
     category: product.category?.name,
-    brand: { '@type': 'Brand', name: SITE_NAME },
     sku: product.variants[0]?.sku,
     offers: {
       '@type': 'AggregateOffer',
+      seller: { '@id': `${absoluteUrl('/') }#organization` },
       url: productUrl,
       priceCurrency: 'ILS',
       lowPrice: String(Math.min(Number(product.basePrice), ...product.variants.map(variant => Number(variant.price)))),
