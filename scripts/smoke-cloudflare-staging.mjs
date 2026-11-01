@@ -55,9 +55,9 @@ const robots = await expectStatus('robots.txt', '/robots.txt', 200);
 if (robots) {
   try {
     const content = await robots.text();
-    assert.match(content, /^Allow:\\s*\\/api\\/media\\/?\\s*$/mi, 'public media must be crawlable');
-    assert.match(content, /^Disallow:\\s*\\/api\\/?\\s*$/mi, 'private APIs must remain disallowed');
-    assert.match(content, /https:\\/\\/atabeh\\.ps\\/sitemap\\.xml/i, 'sitemap must use production domain');
+    assert.match(content, /^Allow:\s*\/api\/media\/?\s*$/mi, 'public media must be crawlable');
+    assert.match(content, /^Disallow:\s*\/api\/?\s*$/mi, 'private APIs must remain disallowed');
+    assert.match(content, /https:\/\/atabeh\.ps\/sitemap\.xml/i, 'sitemap must use production domain');
   } catch (error) { failures.push(`robots policy: ${error.message}`); }
 }
 
@@ -69,7 +69,7 @@ for (const [path, expectedType] of [
   const response = await expectStatus(`public search asset ${path}`, path, 200);
   if (!response) continue;
   try {
-    assert.match(response.headers.get('content-type') || '', new RegExp(expectedType.replace('/', '\\/'), 'i'));
+    assert.equal((response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), expectedType);
     const data = new Uint8Array(await response.arrayBuffer());
     assert.ok(data.length > 100, 'image payload is unexpectedly small');
     if (expectedType === 'image/webp') {
