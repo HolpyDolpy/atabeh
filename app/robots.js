@@ -9,7 +9,7 @@ export default function robots() {
   return {
     rules: [
       { userAgent: '*', allow: publicPaths, disallow: privatePaths },
-      ...aiCrawlers.map(userAgent => ({ userAgent, allow: '/', disallow: privatePaths }))
+      ...aiCrawlers.map(userAgent => ({ userAgent, allow: publicPaths, disallow: privatePaths }))
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL
