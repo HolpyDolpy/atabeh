@@ -1,7 +1,7 @@
 export default function manifest() {
   return {
-    name: 'عتبة للسجاد | Atabeh Royal Carpet',
-    short_name: 'عتبة للسجاد',
+    name: 'Manar Al Atabeh Carpets',
+    short_name: 'منار العتبة للسجاد',
     description: 'سجاد وموكيت بمقاسات جاهزة أو حسب الطلب.',
     start_url: '/',
     display: 'standalone',

@@ -1,4 +1,4 @@
-# Atabeh Royal Carpet | عتبة للسجاد
+# Manar Al Atabeh Carpets | منار العتبة للسجاد والموكيت
 
 > متجر فلسطيني للسجاد والموكيت بتصاميم عصرية وكلاسيكية، ومقاسات جاهزة أو حسب الطلب.
 
@@ -22,4 +22,4 @@ Public product pages include the carpet name, description, category, available c
 
 ## Crawling
 
-Public storefront and product pages may be indexed and used to answer questions about Atabeh products. Private account, cart, checkout, admin, authentication, and API paths must not be crawled.
+Public storefront and product pages may be indexed and used to answer questions about Manar Al Atabeh Carpets products. Private account, cart, checkout, admin, authentication, and API paths must not be crawled.

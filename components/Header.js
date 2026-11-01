@@ -13,12 +13,12 @@ export default async function Header(){
   return <>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <div className="utilitybar"><div className="container utility-inner">
-      <span>عتبة للسجاد — تفاصيل تجعل البيت أجمل</span><span className="utility-sep">•</span><span>دعم مباشر عبر واتساب</span><span className="utility-spacer"/>
+      <span>منار العتبة للسجاد والموكيت — تفاصيل تجعل البيت أجمل</span><span className="utility-sep">•</span><span>دعم مباشر عبر واتساب</span><span className="utility-spacer"/>
     </div></div>
 
     <header className="header header-v7">
       <div className="container header-main header-main-v7">
-        <Link href="/" className="brand brand-v7" aria-label="الصفحة الرئيسية"><img src="/logo.png" alt="Atabeh Royal Carpet"/></Link>
+        <Link href="/" className="brand brand-v7" aria-label="Manar Al Atabeh Carpets — الصفحة الرئيسية"><img src="/logo.png" alt="Manar Al Atabeh Carpets"/></Link>
 
         <form className="site-search site-search-v7" action="/shop" role="search">
           <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث عن سجادة، لون، نقشة أو مقاس..." maxLength={80}/>

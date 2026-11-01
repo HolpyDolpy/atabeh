@@ -8,7 +8,7 @@ import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
 import GlobalUX from '../components/GlobalUX';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
+import { SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -18,7 +18,7 @@ export const metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ['سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة', 'عتبة للسجاد'],
+  keywords: ['سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة', 'منار العتبة للسجاد والموكيت', 'Manar Al Atabeh Carpets'],
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
@@ -57,6 +57,7 @@ export default function RootLayout({ children }) {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
         name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         url: SITE_URL,
         logo: absoluteUrl('/icon-512.png'),
         contactPoint: { '@type': 'ContactPoint', telephone: '+972599085646', contactType: 'customer service', availableLanguage: ['ar'] }
@@ -66,6 +67,7 @@ export default function RootLayout({ children }) {
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
         name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         inLanguage: 'ar',
         publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
