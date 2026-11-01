@@ -50,6 +50,37 @@ async function expectStatus(label, path, expected, options) {
 
 await waitForCurrentDeployment();
 
+
+const robots = await expectStatus('robots.txt', '/robots.txt', 200);
+if (robots) {
+  try {
+    const content = await robots.text();
+    assert.match(content, /^Allow:\\s*\\/api\\/media\\/?\\s*$/mi, 'public media must be crawlable');
+    assert.match(content, /^Disallow:\\s*\\/api\\/?\\s*$/mi, 'private APIs must remain disallowed');
+    assert.match(content, /https:\\/\\/atabeh\\.ps\\/sitemap\\.xml/i, 'sitemap must use production domain');
+  } catch (error) { failures.push(`robots policy: ${error.message}`); }
+}
+
+for (const [path, expectedType] of [
+  ['/favicon.png', 'image/png'],
+  ['/images/logo.webp', 'image/webp'],
+  ['/videos/hero-a.webp', 'image/webp']
+]) {
+  const response = await expectStatus(`public search asset ${path}`, path, 200);
+  if (!response) continue;
+  try {
+    assert.match(response.headers.get('content-type') || '', new RegExp(expectedType.replace('/', '\\/'), 'i'));
+    const data = new Uint8Array(await response.arrayBuffer());
+    assert.ok(data.length > 100, 'image payload is unexpectedly small');
+    if (expectedType === 'image/webp') {
+      assert.equal(new TextDecoder().decode(data.slice(0, 4)), 'RIFF');
+      assert.equal(new TextDecoder().decode(data.slice(8, 12)), 'WEBP');
+    } else {
+      assert.deepEqual([...data.slice(0, 4)], [137, 80, 78, 71]);
+    }
+  } catch (error) { failures.push(`search asset ${path}: ${error.message}`); }
+}
+
 const session = await expectStatus('anonymous session', '/api/auth/session', 200);
 if (session) {
   try {
