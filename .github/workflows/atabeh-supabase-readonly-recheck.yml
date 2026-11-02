@@ -18,6 +18,7 @@ jobs:
       SOURCE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
       TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
     steps:
+      - uses: actions/checkout@v4
       - name: Validate database destinations without showing credentials
         id: validate
         shell: bash
@@ -97,6 +98,19 @@ jobs:
           SQL
           export AUDIT_SQL
 
+          # The existing repository contains the official Supabase root CA.
+          # Place it in the ephemeral runner temp directory; never weaken TLS.
+          python3 - <<'PY'
+          import os,re,pathlib
+          source=pathlib.Path('lib/db.js').read_text()
+          match=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',source)
+          if not match: raise SystemExit('Supabase CA was not found; refusing insecure connection')
+          dest=pathlib.Path(os.environ['RUNNER_TEMP'])/'atabeh-safe-readonly-recheck'/'supabase-root.crt'
+          dest.write_text(match.group(0)+'\n')
+          dest.chmod(0o600)
+          print('Supabase root CA loaded for strict TLS verification (no secrets printed).')
+          PY
+
           docker run --rm --network host --env SOURCE_URL --env AUDIT_SQL \
             postgres:18 bash -ec \
             'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$SOURCE_URL" -c "$AUDIT_SQL"' \
@@ -111,6 +125,7 @@ jobs:
           fi
 
           docker run --rm --network host --env TARGET_URL --env AUDIT_SQL \
+            --volume "$audit_dir/supabase-root.crt:/root/.postgresql/root.crt:ro" \
             postgres:18 bash -ec \
             'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$TARGET_URL" -c "$AUDIT_SQL"' \
             > "$audit_dir/target.txt"
