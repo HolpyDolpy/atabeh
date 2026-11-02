@@ -46,8 +46,9 @@ Do **not** move to Cloudflare D1 or reset any user/order/inventory data.
 ## Activation PR
 The separate PR `migration/supabase-cutover-ready-20261102` adds:
 - The code recognizes `ATABEH_DB_PROVIDER=supabase`, but does NOT set it on deploy.
-  Activation requires a separate Cloudflare dashboard configuration change
-  only after the verification gates pass.
+  Activation requires BOTH `ATABEH_DB_PROVIDER=supabase` and
+  `ATABEH_SUPABASE_CUTOVER_APPROVED=2026-11-02` in the Cloudflare Worker
+  configuration, only after all the verification gates pass.
 - Fail-closed DB adapter selection of
   `env.HYPERDRIVE.connectionString`, while keeping Prisma/pg ORM.
 - No schema destructive operations, database password changes, or account reset.
@@ -86,3 +87,5 @@ Keep the source database as an archive only after the cutover is validated.
 
 Do NOT merge this draft PR or enable ATABEH_DB_PROVIDER until these checks pass.
 See: https://developers.cloudflare.com/hyperdrive/get-started/
+
+Current status: the GitHub code deployment alone cannot activate Supabase; both cutover flags must be set. Hyperdrive query caching must be disabled before activation.
