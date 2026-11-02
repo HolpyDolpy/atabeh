@@ -8,7 +8,7 @@ export default function ProductCard({product}){
   return <Link prefetch={false} href={`/product/${product.slug}`} className="product-card product-card-v5">
     <div className="product-image-wrap product-image-wrap-v5">
       <div className="product-badges">{percent!==null?<span className="sale-badge atabeh-discount-badge-v34" aria-label={`خصم ${percent} بالمئة`}>خصم <bdi dir="ltr">{percent}%</bdi></span>:product.isNew&&<span className="badge">جديد</span>}{low&&<span className="low-stock-badge">أوشك على النفاد</span>}</div>
-      <StoreImage src={product.image} alt={`${product.name} من ${product.category?.name || 'عتبة للسجاد'}`} fill sizes="(max-width: 620px) 46vw, (max-width: 1100px) 30vw, 23vw"/>
+      <StoreImage src={product.image} alt={`${product.name} من ${product.category?.name || 'منار العتبة للسجاد'}`} fill sizes="(max-width: 620px) 46vw, (max-width: 1100px) 30vw, 23vw"/>
       <span className="quick-view-v5">عرض التفاصيل</span>
     </div>
     <div className="product-body product-body-v5"><div className="small category-label-v5">{product.category?.name}</div><h3>{product.name}</h3><div className="price product-card-price">{sale&&<del>{Number(product.compareAt)} ₪/م²</del>}<span>{Number(product.basePrice)} <small>₪ / م²</small></span></div><div className="small">اختر المقاس لمعرفة السعر النهائي.</div><div className="card-cta card-cta-v5"><span><Icon name="bag" size={17}/> اختر المقاس</span><Icon name="arrow" size={17}/></div></div>
