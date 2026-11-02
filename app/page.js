@@ -27,12 +27,12 @@ function CategorySection({categories}){
 
 function FeaturedSection({featured}){
   if(!featured.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات عتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات منار العتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function MostExpensiveSection({products}){
   if(!products.length) return null;
-  return <section className="section section-v7 atabeh-expensive-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">من الفئة الفاخرة</span><h2>سجادات فاخرة.</h2><p className="section-copy">من أعلى السجادات سعراً حسب سعر المتر المربع الحالي، دون تكرار مختارات عتبة أعلاه.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح التشكيلة</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section section-v7 atabeh-expensive-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">من الفئة الفاخرة</span><h2>سجادات فاخرة.</h2><p className="section-copy">من أعلى السجادات سعراً حسب سعر المتر المربع الحالي، دون تكرار مختارات منار العتبة أعلاه.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح التشكيلة</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
@@ -123,6 +123,12 @@ export default async function Home(){
 
     <WorkShowcase home={home}/>
     <ExploreAllSection/>
+    <section className="section" aria-label="سجاد نابلس وفروع منار العتبة"><div className="container" style={{textAlign:'center',maxWidth:900}}>
+      <p className="eyebrow">Manar Al Atabeh Carpets · نابلس</p>
+      <h2>سجاد وموكيت في نابلس — فرعان لخدمتكم</h2>
+      <p>منار العتبة للسجاد والموكيت متجر مستقل في نابلس. زورونا في شارع يافا، عين الصبيان بجانب قاعة القلعة، أو شارع غرناطة، وسط البلد عمارة الدبس. تصفّح السجاد ومقاساته وأسعاره قبل الزيارة.</p>
+      <Link className="btn btn-primary" href="/carpets-nablus">تعرف على معرض السجاد في نابلس</Link>
+    </div></section>
     <section className="section section-v7 trust-section-v7"><div className="container trust-grid-v7"><div><Icon name="shield"/><span><b>تفاصيل واضحة</b><small>شاهد اللون والنقشة والنسيج.</small></span></div><div><Icon name="lock"/><span><b>على مقاسك</b><small>اختر من المقاسات المتاحة.</small></span></div><div><Icon name="cart"/><span><b>طلب سهل</b><small>اختيار سريع وخطوات واضحة.</small></span></div><div><Icon name="truck"/><span><b>نساعدك تختار</b><small>تواصل معنا عبر واتساب.</small></span></div></div></section>
   </main>;
 }

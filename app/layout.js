@@ -17,6 +17,7 @@ import Footer from '../components/Footer';
 import GlobalUX from '../components/GlobalUX';
 import { Suspense } from 'react';
 import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
+import { BRAND_AR, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../lib/businessIdentity';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,7 +27,7 @@ export const metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: [BUSINESS_NAME, 'منار عتبة للسجاد والموكيت', 'سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة'],
+  keywords: [BUSINESS_NAME, 'منار العتبة للسجاد والموكيت', 'سجاد نابلس', 'محل سجاد نابلس', 'carpets Nablus', 'carpet store Nablus', 'سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة'],
   authors: [{ name: BUSINESS_NAME, url: SITE_URL }],
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,
@@ -62,15 +63,16 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Store',
+        '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
         name: BUSINESS_NAME,
         alternateName: SITE_ALTERNATE_NAMES,
         description: SITE_DESCRIPTION,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
+        sameAs: [FACEBOOK_URL, INSTAGRAM_URL],
+        subOrganization: STORE_BRANCHES.map(branch => ({ '@id': `${SITE_URL}/#store-${branch.id}` })),
+        contactPoint: STORE_BRANCHES.map(branch => ({ '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'PS', telephone: branch.telephone, availableLanguage: ['ar'] })),
         logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
-        address: { '@type': 'PostalAddress', streetAddress: 'شارع يافا', addressLocality: 'نابلس', addressCountry: 'PS' },
-        sameAs: ['https://www.instagram.com/manar_atabeh_company/', 'https://www.facebook.com/manaralatabeh/']
       },
       {
         '@type': 'WebSite',
@@ -85,7 +87,24 @@ export default function RootLayout({ children }) {
           target: `${absoluteUrl('/shop')}?q={search_term_string}`,
           'query-input': 'required name=search_term_string'
         }
-      }
+      },
+      ...STORE_BRANCHES.map(branch => ({
+        '@type': 'Store',
+        '@id': `${SITE_URL}/#store-${branch.id}`,
+        name: BUSINESS_NAME,
+        description: `${BRAND_AR} — ${branch.name} في نابلس`,
+        url: `${SITE_URL}/contact#${branch.id}`,
+        telephone: branch.telephone,
+        parentOrganization: { '@id': `${SITE_URL}/#organization` },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: branch.streetAddress,
+          addressLocality: 'نابلس',
+          addressRegion: 'محافظة نابلس',
+          addressCountry: 'PS'
+        },
+        mainEntityOfPage: `${SITE_URL}/contact`
+      }))
     ]
   };
   return (

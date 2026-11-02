@@ -12,7 +12,7 @@ export default async function Header(){
   return <>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <div className="utilitybar"><div className="container utility-inner">
-      <span>منار عتبة للسجاد — تفاصيل تجعل البيت أجمل</span><span className="utility-sep">•</span><span>دعم مباشر عبر واتساب</span><span className="utility-spacer"/>
+      <span>منار العتبة للسجاد والموكيت — نابلس، شارع يافا وشارع غرناطة</span><span className="utility-sep">•</span><span>دعم مباشر عبر واتساب</span><span className="utility-spacer"/>
     </div></div>
 
     <header className="header header-v7">
