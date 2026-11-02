@@ -1,0 +1,27 @@
+name: Atabeh final Supabase activation preflight - no deploy
+on:
+  push:
+    branches:
+      - migration/activate-supabase-20261102
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Validate freeze, R2 cache, provider flags, and migration safety
+        run: node --test tests/supabase-cutover-guard.test.mjs tests/supabase-migration-freeze.test.mjs tests/cloudflare-public-edge-cache.test.mjs
+      - name: Test live release smoke script syntax
+        run: node --check scripts/smoke-cloudflare-staging.mjs
+      - name: Build Worker, do not deploy
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion

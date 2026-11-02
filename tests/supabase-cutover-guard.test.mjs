@@ -4,10 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('deploying the cutover code does not itself switch the database', () => {
+test('provider switch is always gated by both flags and consistent with release mode', () => {
   const config = JSON.parse(read('wrangler.jsonc'));
-  assert.equal(config.vars?.ATABEH_DB_PROVIDER, undefined);
-  assert.equal(config.vars?.ATABEH_SUPABASE_CUTOVER_APPROVED, undefined);
+  const provider=config.vars?.ATABEH_DB_PROVIDER;
+  const approved=config.vars?.ATABEH_SUPABASE_CUTOVER_APPROVED;
+  assert.equal(provider === 'supabase', approved === '2026-11-02');
+  if (provider === 'supabase') assert.equal(config.vars?.ATABEH_MIGRATION_FREEZE, 'off');
   assert.equal(config.hyperdrive?.[0]?.binding, 'HYPERDRIVE');
   assert.ok(config.hyperdrive?.[0]?.id);
 });
