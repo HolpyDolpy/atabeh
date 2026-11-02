@@ -23,28 +23,37 @@ const errors = [];
 let successR2 = 0;
 let successLegacy = 0;
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function probe(item) {
-  try {
-    const url = new URL(item.path, base);
-    const response = await fetch(url, {
-      method: 'HEAD',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(25000),
-      headers: { 'user-agent': 'Atabeh-hyperdrive-readonly-media-audit/1.0' }
-    });
-    const type = (response.headers.get('content-type') || '').toLowerCase();
-    const length = Number(response.headers.get('content-length') || 0);
-    if (response.status !== 200 || !/^(image|video)\//.test(type) || length <= 0) {
-      errors.push({ kind: item.kind, path: item.path, status: response.status, type, length });
-    } else if (item.kind === 'r2') successR2++;
-    else successLegacy++;
-  } catch (error) {
-    errors.push({ kind: item.kind, path: item.path, error: error?.name || 'request-failed' });
+  let lastFailure;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const url = new URL(item.path, base);
+      const response = await fetch(url, {
+        method: 'HEAD',
+        redirect: 'manual',
+        signal: AbortSignal.timeout(25000),
+        headers: { 'user-agent': 'Atabeh-hyperdrive-readonly-media-audit/1.0' }
+      });
+      const type = (response.headers.get('content-type') || '').toLowerCase();
+      const length = Number(response.headers.get('content-length') || 0);
+      if (response.status === 200 && /^(image|video)\//.test(type) && length > 0) {
+        if (item.kind === 'r2') successR2++;
+        else successLegacy++;
+        return;
+      }
+      lastFailure = { kind: item.kind, path: item.path, status: response.status, type, length };
+      if (![429, 500, 502, 503, 504].includes(response.status)) break;
+    } catch (error) {
+      lastFailure = { kind: item.kind, path: item.path, error: error?.name || 'request-failed' };
+    }
+    if (attempt < 4) await sleep(1000 * attempt);
   }
+  errors.push(lastFailure);
 }
 
-for (let offset = 0; offset < items.length; offset += 5) {
-  await Promise.all(items.slice(offset, offset + 5).map(probe));
+for (let offset = 0; offset < items.length; offset += 2) {
+  await Promise.all(items.slice(offset, offset + 2).map(probe));
 }
 
 console.log('Read-only Cloudflare Hyperdrive preview image checks:');
