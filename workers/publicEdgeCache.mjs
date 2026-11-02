@@ -2,7 +2,12 @@
 // Cache API is the fast regional L1; R2 is a small global L2 so a request in a
 // new Cloudflare region does not have to cold-start the full Next.js runtime.
 // Bump after SEO/branding releases so regional and R2 HTML snapshots cannot reuse old identity text.
-const PAGE_CACHE_REVISION = 'v2';
+// Keep the old cache namespace while the original DB is still active.
+// Use a separate namespace automatically when the TWO cutover flags are set.
+function pageCacheRevision(env) {
+  return env?.ATABEH_DB_PROVIDER === 'supabase' &&
+    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v3' : 'v2';
+}
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 const STATIC_PUBLIC_PAGES = new Set([
   '/about','/contact','/privacy','/returns','/shipping','/cart','/checkout',
@@ -40,19 +45,19 @@ export function publicPageTtl(request) {
 
 // Only bounded, query-free URLs use R2. This prevents arbitrary search terms
 // from consuming R2 write operations while still covering the expensive pages.
-function durablePageKey(request){
+function durablePageKey(request,env){
   const u=new URL(request.url);
   if(u.search)return '';
   const pathname=normalizedPath(u.pathname);
   if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
     /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
-    return `edge-pages/${PAGE_CACHE_REVISION}${pathname==='/'?'/home':pathname}.html`;
+    return `edge-pages/${pageCacheRevision(env)}${pathname==='/'?'/home':pathname}.html`;
   }
   return '';
 }
 
 async function readDurablePage(request,env,ttl){
-  const key=durablePageKey(request);
+  const key=durablePageKey(request,env);
   if(!key||!env?.PRODUCT_MEDIA)return null;
   const object=await env.PRODUCT_MEDIA.get(key);
   if(!object?.body)return null;
@@ -69,7 +74,7 @@ async function readDurablePage(request,env,ttl){
 }
 
 async function writeDurablePage(request,response,env,ttl){
-  const key=durablePageKey(request);
+  const key=durablePageKey(request,env);
   if(!key||!env?.PRODUCT_MEDIA)return;
   const contentType=response.headers.get('content-type')||'text/html; charset=utf-8';
   const durableTtl=ttl>=300?900:300;
@@ -116,7 +121,7 @@ export async function servePublicPage(request,env,ctx,render){
   const cache=typeof caches!=='undefined'?caches.default:null;
   if(!cache)return render(request,env,ctx);
   const cacheUrl = new URL(request.url);
-  cacheUrl.searchParams.set('__atabeh_page_cache_rev', PAGE_CACHE_REVISION);
+  cacheUrl.searchParams.set('__atabeh_page_cache_rev', pageCacheRevision(env));
   const key = new Request(cacheUrl.toString(), { method: 'GET' });
   try{
     const hit=await cache.match(key);

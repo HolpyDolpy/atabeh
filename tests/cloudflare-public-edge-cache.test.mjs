@@ -134,3 +134,30 @@ test('expired R2 HTML is served while a safe refresh runs in the background',asy
   assert.equal(renders,1);
   assert.match(new TextDecoder().decode(objects.get('edge-pages/v2/product/rug-stale.html').body),/fresh 1/);
 });
+
+test('Supabase activation never serves old-provider regional or R2 cached HTML',async()=>{
+  const saved=new Map();
+  const bucket={
+    async get(key){return null},
+    async put(key,body,options){saved.set(key,{bytes:(await new Response(body).arrayBuffer()).byteLength,options})}
+  };
+  const oldEnv={PRODUCT_MEDIA:bucket};
+  const newEnv={
+    PRODUCT_MEDIA:bucket,
+    ATABEH_DB_PROVIDER:'supabase',
+    ATABEH_SUPABASE_CUTOVER_APPROVED:'2026-11-02'
+  };
+  let rendered=0;
+  const render=async()=>html('db '+ ++rendered);
+  await servePublicPage(page('/product/rug-1'),oldEnv,ctx,render);
+  await Promise.all(tasks);
+  tasks=[];
+  await servePublicPage(page('/product/rug-1'),newEnv,ctx,render);
+  await Promise.all(tasks);
+  assert.equal(rendered,2);
+  assert.ok(saved.has('edge-pages/v2/product/rug-1.html'));
+  assert.ok(saved.has('edge-pages/v3/product/rug-1.html'));
+  const second=await servePublicPage(page('/product/rug-1'),newEnv,ctx,render);
+  assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
+  assert.equal(rendered,2);
+});

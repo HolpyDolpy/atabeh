@@ -1,0 +1,34 @@
+name: Atabeh safe Supabase cutover compatibility check
+on:
+  push:
+    branches:
+      - migration/supabase-cutover-ready-20261102
+    paths:
+      - .github/workflows/atabeh-supabase-cutover-compatibility.yml
+      - lib/db.js
+      - workers/requestFastPaths.mjs
+      - workers/mediaCron.mjs
+      - workers/publicEdgeCache.mjs
+      - tests/cloudflare-public-edge-cache.test.mjs
+      - tests/supabase-cutover-guard.test.mjs
+      - tests/supabase-migration-freeze.test.mjs
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify production cutover guard and HTML cache revision
+        run: node --test tests/supabase-cutover-guard.test.mjs tests/supabase-migration-freeze.test.mjs tests/cloudflare-public-edge-cache.test.mjs
+      - name: Build Next.js Worker without deploying
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
