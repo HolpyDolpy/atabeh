@@ -14,6 +14,7 @@ const staticPages = [
   { path: '/guides', priority: 0.7, changeFrequency: 'monthly' },
   ...guides.map(guide => ({ path: `/guides/${guide.slug}`, priority: 0.65, changeFrequency: 'monthly' })),
   { path: '/business-info', priority: 0.6, changeFrequency: 'monthly' },
+  { path: '/carpets-nablus', priority: 0.85, changeFrequency: 'monthly' },
   { path: '/site-map', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/shipping', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/returns', priority: 0.4, changeFrequency: 'monthly' },
