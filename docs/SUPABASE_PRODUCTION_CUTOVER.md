@@ -89,3 +89,30 @@ Do NOT merge this draft PR or enable ATABEH_DB_PROVIDER until these checks pass.
 See: https://developers.cloudflare.com/hyperdrive/get-started/
 
 Current status: the GitHub code deployment alone cannot activate Supabase; both cutover flags must be set. Hyperdrive query caching must be disabled before activation.
+
+
+## Zero-data-loss order transition
+The cutover support code also recognizes an explicit temporary write freeze:
+`ATABEH_MIGRATION_FREEZE=freeze-2026-11-02`. During this window all
+non-GET/HEAD/OPTIONS requests to `/api/` return 503 and `Retry-After: 120`.
+Normal site browsing remains available; this setting is not configured by
+default. Its use can temporarily prevent checkout, login, and admin changes.
+
+For activation:
+1. Confirm Hyperdrive origin is Supabase AND Prisma ORM proof passes.
+2. Confirm Cloudflare Hyperdrive **query caching is disabled**; session and
+   inventory reads must not remain stale after writes.
+3. Deploy the maintenance-freeze flag, verify checkout writes are blocked, and
+   stop any external order/inventory/admin writes.
+4. Complete a final parity audit and a session/rate-limit synchronization in
+   the cloud runner, and ensure recoverable backups are available.
+5. Deploy BOTH `ATABEH_DB_PROVIDER=supabase` and
+   `ATABEH_SUPABASE_CUTOVER_APPROVED=2026-11-02`, while removing the freeze
+   flag in the same release.
+6. Verify `/api/health/database?backend=1` reports Supabase, and test
+   catalog, media, login, checkout, order history and stock deduction.
+7. Retain the original database as a read-only recovery copy. Never roll back
+   to it without first reconciling writes made after the Supabase cutover.
+
+No flags are set by the draft PR; deploying the support code alone does
+not migrate user traffic.
