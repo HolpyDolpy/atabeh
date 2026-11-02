@@ -2,7 +2,8 @@
 // Cache API is the fast regional L1; R2 is a small global L2 so a request in a
 // new Cloudflare region does not have to cold-start the full Next.js runtime.
 // Bump after SEO/branding releases so regional and R2 HTML snapshots cannot reuse old identity text.
-const PAGE_CACHE_REVISION = 'v2';
+// Invalidate both R2 and regional HTML copies at database-provider cutover.
+const PAGE_CACHE_REVISION = 'v3';
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 const STATIC_PUBLIC_PAGES = new Set([
   '/about','/contact','/privacy','/returns','/shipping','/cart','/checkout',
