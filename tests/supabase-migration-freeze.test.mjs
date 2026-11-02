@@ -6,7 +6,7 @@ const root = 'https://atabeh.ps';
 const freeze = { ATABEH_MIGRATION_FREEZE: 'freeze-2026-11-02' };
 
 test('explicit maintenance freeze rejects checkout and authenticated writes', async () => {
-  for (const path of ['/api/checkout','/api/auth/login','/api/admin/products']) {
+  for (const path of ['/api/checkout','/api/auth/login','/api/admin/products','/admin/products','/checkout','/']) {
     const response = await serveRequestFastPath(new Request(root + path, { method:'POST' }), freeze);
     assert.equal(response.status, 503);
     assert.equal(response.headers.get('retry-after'), '120');
