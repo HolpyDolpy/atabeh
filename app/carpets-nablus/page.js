@@ -1,0 +1,58 @@
+import Link from 'next/link';
+import { BRAND_AR, BRAND_EN, FACEBOOK_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
+
+export const metadata = {
+  title: 'سجاد نابلس | Carpets in Nablus | منار العتبة للسجاد والموكيت',
+  description: 'تبحث عن محل سجاد في نابلس؟ منار العتبة للسجاد والموكيت Manar Al Atabeh Carpets: سجاد تركي وبلجيكي وهندي ومقاسات متنوعة حسب المتوفر. فرع شارع يافا 0599085646 وفرع غرناطة 0594393930.',
+  alternates: { canonical: '/carpets-nablus' },
+  openGraph: {
+    title: 'سجاد وموكيت في نابلس | Manar Al Atabeh Carpets',
+    description: 'تعرّف على تشكيلات السجاد والمقاسات المتاحة وفرعَي منار العتبة للسجاد في نابلس.',
+    url: '/carpets-nablus'
+  }
+};
+
+export default function CarpetsNablusPage() {
+  return <main id="main-content">
+    <section className="atabeh-contact-hero" style={{ background: '#FDFBE6', padding: 'clamp(40px,6vw,80px) 0' }}>
+      <div className="container">
+        <p className="eyebrow">{BRAND_EN} • Nablus, Palestine</p>
+        <h1>سجاد وموكيت في نابلس — {BRAND_AR}</h1>
+        <p>تبحث عن <strong>سجاد نابلس</strong> أو <strong>carpets in Nablus</strong>؟ زر معارض {BRAND_AR} في شارع يافا أو شارع غرناطة، أو استكشف المنتجات والمقاسات والأسعار على موقعنا الرسمي.</p>
+        <Link className="btn btn-primary" href="/shop">شاهد السجاد المتوفر</Link>
+      </div>
+    </section>
+
+    <section className="container section" aria-label="اختيار السجاد">
+      <h2>اختَر السجاد المناسب لبيتك في نابلس</h2>
+      <p>تضم تشكيلات متجرنا أنواعاً مختلفة من السجاد والموكيت، وقد تشمل السجاد التركي والبلجيكي والهندي والمصري والقطع اليدوية والسجاد الدائري، حسب التوفّر. يمكنك تصفح كل نوع ومعرفة اللون والنقشة والمقاسات والأسعار المعروضة قبل اتخاذ القرار.</p>
+      <p>عند اختيار سجادة لغرفة المعيشة، قِس المساحة واترك فراغاً مناسباً حول الأثاث. للممرات، تأكد من العرض والطول. لبعض المنتجات مقاسات جاهزة، وقد تتاح خيارات مقاس خاص عندما تكون موضحة في صفحة المنتج.</p>
+      <p><Link href="/guides/rug-sizes">كيف تختار مقاس السجادة؟</Link> · <Link href="/guides/choose-carpet">كيف تختار نوع السجاد؟</Link> · <Link href="/shop">كل السجاد في المتجر</Link></p>
+    </section>
+
+    <section className="container section" aria-label="معارض السجاد في نابلس">
+      <h2>فرعا منار العتبة للسجاد والموكيت في نابلس</h2>
+      <p>لدينا فرعان لاستقبال الزبائن، ويمكنك الاتصال مباشرة لمعرفة أوقات العمل وتوفّر المنتج أو المقاس الذي تبحث عنه.</p>
+      <div className="atabeh-contact-grid">
+        {STORE_BRANCHES.map(branch => <article className="atabeh-contact-card" key={branch.id}>
+          <h3>{branch.name}</h3>
+          <p>{branch.address}</p>
+          <p><a dir="ltr" href={`tel:${branch.telephone}`}>{branch.phoneDisplay}</a></p>
+          <p><Link href={`/contact#${branch.id}`}>تفاصيل الفرع والتواصل</Link></p>
+        </article>)}
+      </div>
+    </section>
+
+    <section className="container section" aria-label="أسئلة شائعة عن السجاد">
+      <h2>أسئلة يطرحها زبائن السجاد في نابلس</h2>
+      <h3>كيف أعرف سعر السجادة؟</h3>
+      <p>افتح صفحة المنتج واختر المقاس المتاح. يعرض المتجر الأسعار وفق مساحة السجادة وطريقة تسعير المنتج، ويمكنك تأكيد التفاصيل معنا قبل الطلب.</p>
+      <h3>هل يتوفر سجاد بمقاس خاص؟</h3>
+      <p>بعض المنتجات تتيح المقاسات الخاصة، لكن ذلك يعتمد على المنتج نفسه. تظهر الخيارات المتاحة في صفحة المنتج.</p>
+      <h3>هل لديكم معارض في نابلس؟</h3>
+      <p>نعم. فرع شارع يافا قرب قاعة القلعة، وفرع شارع غرناطة في وسط البلد، عمارة الدبس.</p>
+      <h3>ما اسم المتجر الرسمي؟</h3>
+      <p>اسمنا {BRAND_EN} — {BRAND_AR}، وهو نشاط مستقل عن المجموعات أو الشركات الأخرى التي تحمل اسم العتبة. تابعنا عبر <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">صفحة فيسبوك المنشورة</a> أو <Link href="/business-info">صفحة الهوية الرسمية</Link>.</p>
+    </section>
+  </main>;
+}
