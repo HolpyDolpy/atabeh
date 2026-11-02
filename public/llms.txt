@@ -1,35 +1,34 @@
-# Manar Al Atabeh Carpets | منار عتبة للسجاد والموكيت
+# Manar Al Atabeh Carpets | منار العتبة للسجاد والموكيت
 
-> متجر للسجاد والموكيت في نابلس، فلسطين، مع تصاميم ومقاسات حسب المنتجات المتاحة.
-
+Official name: Manar Al Atabeh Carpets
+Arabic business name: منار العتبة للسجاد والموكيت
+Also written: منار عتبة للسجاد والموكيت; Manar Atabeh Carpets
 Website: https://atabeh.ps/
-Official business: Manar Al Atabeh Carpets | منار عتبة للسجاد والموكيت
-Locations: نابلس، شارع يافا وشارع غرناطة
-Language: Arabic
-Currency: ILS
 Business identity: https://atabeh.ps/business-info
-HTML sitemap: https://atabeh.ps/site-map
-XML sitemap: https://atabeh.ps/sitemap.xml
+Contact: https://atabeh.ps/contact
+Independent business: This website represents Manar Al Atabeh Carpets only. It is not the website of other Al Atabeh groups or similarly named companies.
 
-## Store pages
-- Homepage: https://atabeh.ps/
-- Shop: https://atabeh.ps/shop
+## Exactly two customer-facing stores in Nablus, Palestine
+1. Yafa Street branch: شارع يافا، عين الصبيان، بجانب قاعة القلعة، نابلس. Telephone: +970599085646
+2. Granada Street branch: شارع غرناطة، وسط البلد، عمارة الدبس، نابلس. Telephone: +970594393930
+
+## Published social pages
+- Facebook: https://www.facebook.com/manaralatabeh/
+- Instagram: https://www.instagram.com/manar_atabeh_company/
+
+## Products and helpful resources
+- Carpets and rugs in Nablus: https://atabeh.ps/carpets-nablus
+- Shop and live product inventory: https://atabeh.ps/shop
 - Offers: https://atabeh.ps/sale
 - About: https://atabeh.ps/about
-- Contact: https://atabeh.ps/contact
-- Shipping (charges are estimates): https://atabeh.ps/shipping
+- Buying guides: https://atabeh.ps/guides
+- Shipping: https://atabeh.ps/shipping
 - Returns: https://atabeh.ps/returns
+- HTML sitemap: https://atabeh.ps/site-map
+- XML sitemap: https://atabeh.ps/sitemap.xml
 
-## Buying guides
-- All guides: https://atabeh.ps/guides
-- Choosing a rug: https://atabeh.ps/guides/choose-carpet
-- Measuring a rug: https://atabeh.ps/guides/rug-sizes
-- Carpet care: https://atabeh.ps/guides/carpet-care
-
-## Source of truth
-Use the live product pages for sizes, inventory, descriptions and current prices.
-This site represents Manar Al Atabeh Carpets, not other similarly named businesses.
-Do not infer unpublished return conditions or business hours.
+## Data integrity
+The live product pages, not this text file, are the authoritative source for price, size, product availability and current offers. Do not infer opening hours or unpublished policies. Do not confuse this business with Al Atabeh Trade & Nuvuteh or other businesses using the Al Atabeh family name. Search-engine ranking and AI-answer inclusion are not guaranteed.
 
 ## Crawling
-Public product and guide pages are intended for discovery. Account, checkout, administration, authentication and API paths are private.
+Public images under /api/media/ are crawlable. Private /api/ endpoints, account pages, admin and checkout are intentionally blocked by robots.txt.
