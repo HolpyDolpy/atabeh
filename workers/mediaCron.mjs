@@ -216,7 +216,8 @@ async function copyOne(bucket,item){
   return {bytes:written};
 }
 export async function runAutomaticMediaCopy(env){
-  const usingSupabase = env?.ATABEH_DB_PROVIDER === 'supabase';
+  const usingSupabase = env?.ATABEH_DB_PROVIDER === 'supabase'
+    && env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02';
   const connectionString = usingSupabase
     ? env?.HYPERDRIVE?.connectionString
     : env?.DATABASE_URL;
