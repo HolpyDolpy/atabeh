@@ -135,11 +135,12 @@ export async function serveRequestFastPath(request, env) {
   // source-database freeze; ordinary deployments never block orders.
   if (env?.ATABEH_MIGRATION_FREEZE === 'freeze-2026-11-02' &&
       !['GET','HEAD','OPTIONS'].includes(request.method) &&
-      url.pathname.startsWith('/api/')) {
-    return new Response(JSON.stringify({ error: 'المتجر يجري تحديثاً قصيراً لقاعدة البيانات. يرجى إعادة المحاولة بعد قليل.' }), {
+      true) {
+    const api = url.pathname.startsWith('/api/');
+    return new Response(api ? JSON.stringify({ error: 'المتجر يجري تحديثاً قصيراً لقاعدة البيانات. يرجى إعادة المحاولة بعد قليل.' }) : 'Temporarily unavailable while the store database is being migrated.', {
       status: 503,
       headers: {
-        'content-type': 'application/json; charset=utf-8',
+        'content-type': api ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8',
         'cache-control': 'private, no-store',
         'retry-after': '120',
         'x-atabeh-fast-path': 'database-migration-write-freeze'
