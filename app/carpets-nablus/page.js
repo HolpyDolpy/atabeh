@@ -39,7 +39,7 @@ export default function CarpetsNablusPage() {
           <h3>{branch.name}</h3>
           <p>{branch.address}</p>
           <p><a dir="ltr" href={`tel:${branch.telephone}`}>{branch.phoneDisplay}</a></p>
-          <p><Link href={`/contact#${branch.id}`}>تفاصيل الفرع والتواصل</Link></p>
+          <p><Link href={branch.pagePath}>تفاصيل الفرع والتواصل</Link></p>
         </article>)}
       </div>
     </section>
