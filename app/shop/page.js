@@ -8,8 +8,8 @@ import { getCatalogFilterOptions, getShopProducts } from '../../lib/catalogCache
 import { toPublicProductCard } from '../../lib/publicMedia';
 
 export const metadata = {
-  title: 'تسوّق السجاد والموكيت',
-  description: 'تصفح سجاد وموكيت عتبة حسب النوع واللون والنقشة والمقاس، واختر المقاس المناسب لتعرف السعر النهائي قبل الطلب.',
+  title: 'تسوّق السجاد والموكيت في نابلس',
+  description: 'تسوّق السجاد والموكيت لدى منار العتبة للسجاد في نابلس. اختر النوع واللون والنقشة والمقاس، وشاهد السعر قبل الطلب.',
   alternates: { canonical: '/shop' }
 };
 
