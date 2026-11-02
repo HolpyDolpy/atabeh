@@ -5,6 +5,11 @@ on:
       - migration/supabase-cutover-ready-20261102
     paths:
       - .github/workflows/atabeh-supabase-cutover-compatibility.yml
+      - lib/db.js
+      - workers/requestFastPaths.mjs
+      - workers/mediaCron.mjs
+      - tests/supabase-cutover-guard.test.mjs
+      - tests/supabase-migration-freeze.test.mjs
 permissions:
   contents: read
 jobs:
@@ -22,6 +27,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Verify production cutover guard and HTML cache revision
-        run: node --test tests/supabase-cutover-guard.test.mjs
+        run: node --test tests/supabase-cutover-guard.test.mjs tests/supabase-migration-freeze.test.mjs
       - name: Build Next.js Worker without deploying
         run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
