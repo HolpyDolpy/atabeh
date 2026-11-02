@@ -5,6 +5,7 @@ on:
       - migration/supabase-readonly-audit-20261102
     paths:
       - .github/workflows/atabeh-supabase-readonly-recheck.yml
+      - scripts/verify-supabase-preview-media.mjs
 permissions:
   contents: read
 concurrency:
