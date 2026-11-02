@@ -17,7 +17,7 @@ const tables=[
 ];
 function expression(table,excluded){
   if(table==='SiteSetting')return "(CASE WHEN t.key IN ('heroPoster','heroVideo','showcaseCards') THEN to_jsonb(t) - 'value' ELSE to_jsonb(t) END)::text";
-  return excluded.reduce((x,k)=>x+" - '"+k+"'",'to_jsonb(t)')+'::text';
+  return '('+excluded.reduce((x,k)=>x+" - '"+k+"'",'to_jsonb(t)')+')::text';
 }
 async function check(client,table,excluded){
   const exp=expression(table,excluded);
