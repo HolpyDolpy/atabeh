@@ -1,0 +1,77 @@
+name: Atabeh session and rate-limit parity audit - read-only
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-supabase-ephemeral-audit.yml
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SOURCE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare session and rate limit entries without sharing their identifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$RUNNER_TEMP/atabeh-session-audit"
+          mkdir -p "$tmp"
+          trap 'rm -rf -- "$tmp"' EXIT
+          python3 - <<'PY'
+          import os, pathlib, re
+          from urllib.parse import urlsplit, unquote
+          s=urlsplit(os.environ['SOURCE_URL'])
+          t=urlsplit(os.environ['TARGET_URL'])
+          ref='mqkslejuiuypqltoycmj'
+          assert s.hostname=='db.prisma.io' and s.password
+          assert t.password and (
+            (t.hostname==f'db.{ref}.supabase.co' and unquote(t.username or '') in ('postgres','prisma'))
+            or ((t.hostname or '').endswith('.pooler.supabase.com') and unquote(t.username or '') in (f'postgres.{ref}',f'prisma.{ref}'))
+          )
+          data=pathlib.Path('lib/db.js').read_text()
+          cert=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',data)
+          assert cert, 'Public CA certificate missing'
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'atabeh-session-audit'/'ca.crt'
+          path.write_text(cert.group(0)+'\n')
+          path.chmod(0o600)
+          print('Database endpoints and public Supabase TLS CA validated.')
+          PY
+
+          read -r -d '' SQL <<'SQL' || true
+          SELECT 'Session',id,md5(to_jsonb(t)::text) FROM public."Session" t
+          UNION ALL SELECT 'RateLimit',id,md5(to_jsonb(t)::text) FROM public."RateLimit" t
+          ORDER BY 1,2;
+          SQL
+          export SQL
+          docker run --rm --network host --env SOURCE_URL --env SQL \
+            postgres:18 bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$SOURCE_URL" -c "$SQL"' > "$tmp/source.txt"
+          docker run --rm --network host -v "$tmp/ca.crt:/root/.postgresql/root.crt:ro" \
+            --env TARGET_URL --env SQL \
+            postgres:18 bash -ec 'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$TARGET_URL" -c "$SQL"' > "$tmp/target.txt"
+          AUDIT_DIR="$tmp" python3 - <<'PY'
+          import os,pathlib
+          base=pathlib.Path(os.environ['AUDIT_DIR'])
+          def read(name):
+              d={}
+              for row in (base/name).read_text().splitlines():
+                  typ,identifier,digest=row.split('|',2)
+                  d.setdefault(typ,{})[identifier]=digest
+              return d
+          a=read('source.txt')
+          b=read('target.txt')
+          for typ in ('Session','RateLimit'):
+              source=a.get(typ,{})
+              target=b.get(typ,{})
+              missing=len(source.keys()-target.keys())
+              stale=len(target.keys()-source.keys())
+              changed=sum(source[k]!=target[k] for k in source.keys()&target.keys())
+              print(f'EPHEMERAL_PARITY {typ}: source={len(source)},target={len(target)},missing={missing},stale={stale},changed={changed}')
+          print('No tokens, IP addresses, customer identifiers, or credentials were printed.')
+          PY
