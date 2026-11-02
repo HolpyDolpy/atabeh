@@ -39,5 +39,8 @@
       "id": "16e94a4bc64249148e3f837574248e5c",
       "localConnectionString": "postgresql://atabeh_build:atabeh_build@127.0.0.1:5432/atabeh_build"
     }
-  ]
+  ],
+  "vars": {
+    "ATABEH_MIGRATION_FREEZE": "freeze-2026-11-02"
+  }
 }
