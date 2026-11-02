@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import '../contact/seo-contact.css';
 import { BRAND_AR, BRAND_EN, FACEBOOK_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
 
 export const metadata = {
