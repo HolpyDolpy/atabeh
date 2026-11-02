@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const releaseConfig=JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+const expectSupabase=releaseConfig.vars?.ATABEH_DB_PROVIDER==='supabase' && releaseConfig.vars?.ATABEH_SUPABASE_CUTOVER_APPROVED==='2026-11-02';
 
 const base = String(process.env.STAGING_URL || '').replace(/\/$/, '');
 const expectedAfter = Date.parse(process.env.EXPECTED_DEPLOY_AFTER || '');
@@ -113,7 +117,12 @@ for (const [path, phone] of [
   ['/business-info', 'Manar Al Atabeh Carpets']
 ]) {
   try {
-    const response = await request(path, { headers: { accept: 'text/html' } });
+    let response;
+    for (let attempt=1; attempt<=3; attempt++) {
+      response = await request(path, { headers: { accept: 'text/html' } });
+      if (response.status!==503 || attempt===3) break;
+      await sleep(1200*attempt);
+    }
     assert.equal(response.status, 200);
     assert.ok((await response.text()).includes(phone), `Missing ${phone} on ${path}`);
     console.log(`PASS SEO location ${path}`);
@@ -145,6 +154,17 @@ const health = await expectStatus('database health', '/api/health/database', 200
 if (health) {
   try { assert.equal((await health.json()).ok, true); }
   catch (error) { failures.push(`database health payload: ${error.message}`); }
+}
+
+if (expectSupabase) {
+  try {
+    const resp=await request('/api/health/database?backend=1');
+    assert.equal(resp.status,200);
+    const json=await resp.json();
+    assert.equal(json.ok,true);
+    assert.equal(json.provider,'supabase');
+    console.log('PASS production Cloudflare Worker reads Supabase through Hyperdrive');
+  } catch (error) { failures.push('Supabase provider: '+error.message); }
 }
 
 let cacheHits = 0;
