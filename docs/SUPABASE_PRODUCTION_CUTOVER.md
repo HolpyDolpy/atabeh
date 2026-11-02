@@ -45,8 +45,9 @@ Do **not** move to Cloudflare D1 or reset any user/order/inventory data.
 
 ## Activation PR
 The separate PR `migration/supabase-cutover-ready-20261102` adds:
-- `ATABEH_DB_PROVIDER=supabase` to Worker runtime vars (not exposed to
-  browsers unless explicitly used in client code).
+- The code recognizes `ATABEH_DB_PROVIDER=supabase`, but does NOT set it on deploy.
+  Activation requires a separate Cloudflare dashboard configuration change
+  only after the verification gates pass.
 - Fail-closed DB adapter selection of
   `env.HYPERDRIVE.connectionString`, while keeping Prisma/pg ORM.
 - No schema destructive operations, database password changes, or account reset.
@@ -65,3 +66,23 @@ Do not simply switch back to Prisma Postgres if new users, sessions, orders,
 stock edits or other writes already exist on Supabase: that would split the
 database history and lose writes. Snapshot and forward-sync before rollback.
 Keep the source database as an archive only after the cutover is validated.
+
+## Verified publication blockers — November 2, 2026
+- The latest Cloudflare staging build for the read-only Hyperdrive probe passed,
+  but the smoke test failed waiting for a new deployment (run 41465632405).
+  The public Worker still serves the older version and /api/health/hyperdrive
+  returns 404; therefore Hyperdrive origin is **not yet verified**.
+- A cloud image audit on the isolated Hyperdrive preview reported 70 HTTP 503
+  fallback responses out of 241 tested media references (run 41466467401).
+  The audit uses synthetic `?v=audit` URLs, so these failures do not prove
+  the same number of real customer image URLs fail, but the fallback must be
+  validated using actual versioned URLs before cutover.
+- Cloudflare's documentation warns that Hyperdrive's eligible read queries may
+  be cached for 60 seconds by default and writes do not invalidate this cache.
+  Verify the current config is caching-disabled (or appropriately bypassed)
+  for inventory/order correctness.
+- GitHub Actions has NO Cloudflare API token or account ID. The automated
+  Worker proof cannot manage deployments with current connector permissions.
+
+Do NOT merge this draft PR or enable ATABEH_DB_PROVIDER until these checks pass.
+See: https://developers.cloudflare.com/hyperdrive/get-started/
