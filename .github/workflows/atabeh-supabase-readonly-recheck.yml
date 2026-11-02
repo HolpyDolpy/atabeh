@@ -1,0 +1,124 @@
+name: Atabeh source-vs-Supabase parity - cloud-only safe recheck
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-supabase-readonly-recheck.yml
+permissions:
+  contents: read
+concurrency:
+  group: atabeh-20261102-readonly-recheck
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SOURCE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - name: Validate database destinations without showing credentials
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, unquote
+
+          ref = "mqkslejuiuypqltoycmj"
+          def parse(key):
+              try: return urlsplit(os.environ.get(key, ""))
+              except ValueError: return None
+
+          src = parse("SOURCE_URL")
+          if not src or src.hostname != "db.prisma.io" or src.port != 5432 or not src.password:
+              raise SystemExit("Source secret invalid or missing; no queries were run.")
+
+          dst = parse("TARGET_URL")
+          reason = "unapproved-project-or-port"
+          allowed = False
+          if not dst or not os.environ.get("TARGET_URL"):
+              reason = "missing"
+          elif not dst.password:
+              reason = "missing-password"
+          else:
+              user = unquote(dst.username or "")
+              hostname = dst.hostname or ""
+              direct = hostname == f"db.{ref}.supabase.co" and user in ("postgres", "prisma") and dst.port == 5432
+              pooler = hostname.endswith(".pooler.supabase.com") and user in (f"postgres.{ref}", f"prisma.{ref}") and dst.port in (5432, 6543)
+              allowed = direct or pooler
+              if allowed: reason = "approved"
+
+          print("Prisma source secret: validated.")
+          print("Supabase target secret:", reason)
+          print("Target is not accessed unless project ID, username, password and connection port are approved.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"target_valid={'true' if allowed else 'false'}\n")
+          PY
+      - name: Read source counts and compare full-row digests if safe
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          audit_dir="$RUNNER_TEMP/atabeh-safe-readonly-recheck"
+          mkdir -p "$audit_dir"
+          trap 'rm -rf -- "$audit_dir"' EXIT
+
+          read -r -d '' AUDIT_SQL <<'SQL' || true
+          SELECT table_name, row_count, content_digest
+          FROM (
+          SELECT 'User' AS table_name, count(*) AS row_count,
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) AS content_digest
+          FROM public."User" t
+          UNION ALL SELECT 'Category', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."Category" t
+          UNION ALL SELECT 'Product', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."Product" t
+          UNION ALL SELECT 'Variant', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."Variant" t
+          UNION ALL SELECT 'Order', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."Order" t
+          UNION ALL SELECT 'OrderItem', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."OrderItem" t
+          UNION ALL SELECT 'Session', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."Session" t
+          UNION ALL SELECT 'EmailVerificationToken', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."EmailVerificationToken" t
+          UNION ALL SELECT 'PasswordResetToken', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."PasswordResetToken" t
+          UNION ALL SELECT 'RateLimit', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."RateLimit" t
+          UNION ALL SELECT 'SiteSetting', count(*),
+          md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' ORDER BY t.id), '')) FROM public."SiteSetting" t
+          ) AS parity
+          ORDER BY table_name;
+          SQL
+          export AUDIT_SQL
+
+          docker run --rm --network host --env SOURCE_URL --env AUDIT_SQL \
+            postgres:18 bash -ec \
+            'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$SOURCE_URL" -c "$AUDIT_SQL"' \
+            > "$audit_dir/source.txt"
+
+          echo "Source business-table counts (no customer data):"
+          cut -d '|' -f1,2 "$audit_dir/source.txt"
+
+          if [ "${{ steps.validate.outputs.target_valid }}" != "true" ]; then
+            echo "::error::Supabase GitHub secret needs correction; source read succeeded, but target comparison was safely skipped."
+            exit 3
+          fi
+
+          docker run --rm --network host --env TARGET_URL --env AUDIT_SQL \
+            postgres:18 bash -ec \
+            'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$TARGET_URL" -c "$AUDIT_SQL"' \
+            > "$audit_dir/target.txt"
+
+          if cmp -s "$audit_dir/source.txt" "$audit_dir/target.txt"; then
+            echo "PARITY PASS: All 11 application-table counts and complete row digests match."
+          else
+            echo "::error::PARITY FAIL: At least one table differs; do not cut over."
+            diff -u <(cut -d '|' -f1,2 "$audit_dir/source.txt") <(cut -d '|' -f1,2 "$audit_dir/target.txt") || true
+            exit 2
+          fi
