@@ -5,6 +5,7 @@ on:
       - migration/supabase-readonly-audit-20261102
     paths:
       - .github/workflows/atabeh-fast-final-parity-20261102.yml
+      - scripts/fast-final-core-parity.mjs
 permissions:
   contents: read
 jobs:
