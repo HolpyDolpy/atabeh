@@ -1,24 +1,62 @@
 {
   "@context": "https://schema.org",
-  "@type": "Store",
-  "@id": "https://atabeh.ps/#organization",
-  "name": "Manar Al Atabeh Carpets",
-  "alternateName": [
-    "منار عتبة للسجاد والموكيت",
-    "عتبة للسجاد",
-    "Atabeh"
-  ],
-  "url": "https://atabeh.ps/",
-  "description": "Manar Al Atabeh Carpets is a carpet and rug store in Nablus, Palestine. The official website is atabeh.ps.",
-  "sameAs": [
-    "https://www.instagram.com/manar_atabeh_company/",
-    "https://www.facebook.com/manaralatabeh/"
-  ],
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "شارع يافا",
-    "addressLocality": "Nablus",
-    "addressCountry": "PS"
-  },
-  "mainEntityOfPage": "https://atabeh.ps/business-info"
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://atabeh.ps/#organization",
+      "name": "Manar Al Atabeh Carpets",
+      "alternateName": [
+        "منار العتبة للسجاد والموكيت",
+        "منار عتبة للسجاد والموكيت",
+        "Manar Atabeh Carpets"
+      ],
+      "url": "https://atabeh.ps/",
+      "description": "Independent carpet and rug retailer in Nablus, Palestine, with customer-facing locations on Yafa Street and Granada Street. Not affiliated with similarly named Al Atabeh companies or groups.",
+      "sameAs": [
+        "https://www.facebook.com/manaralatabeh/",
+        "https://www.instagram.com/manar_atabeh_company/"
+      ],
+      "logo": "https://atabeh.ps/icon-512.png",
+      "subOrganization": [
+        {
+          "@id": "https://atabeh.ps/#store-yafa"
+        },
+        {
+          "@id": "https://atabeh.ps/#store-granada"
+        }
+      ]
+    },
+    {
+      "@type": "Store",
+      "@id": "https://atabeh.ps/#store-yafa",
+      "name": "Manar Al Atabeh Carpets",
+      "telephone": "+970599085646",
+      "url": "https://atabeh.ps/contact#yafa",
+      "parentOrganization": {
+        "@id": "https://atabeh.ps/#organization"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "شارع يافا، عين الصبيان، بجانب قاعة القلعة",
+        "addressLocality": "نابلس",
+        "addressCountry": "PS"
+      }
+    },
+    {
+      "@type": "Store",
+      "@id": "https://atabeh.ps/#store-granada",
+      "name": "Manar Al Atabeh Carpets",
+      "telephone": "+970594393930",
+      "url": "https://atabeh.ps/contact#granada",
+      "parentOrganization": {
+        "@id": "https://atabeh.ps/#organization"
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "شارع غرناطة، وسط البلد، عمارة الدبس",
+        "addressLocality": "نابلس",
+        "addressCountry": "PS"
+      }
+    }
+  ]
 }
