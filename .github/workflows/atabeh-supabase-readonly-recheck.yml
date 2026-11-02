@@ -261,3 +261,45 @@ jobs:
           echo "Public catalog image references to verify: $(wc -l < "$audit_dir/public-image-paths.txt")"
           ATABEH_HYPERDRIVE_PREVIEW_URL="https://migration-cloudflare-supabase-preview-v4-atabeh-store-staging.atabeh-royal-carpet-store.workers.dev" \
             node scripts/verify-supabase-preview-media.mjs "$audit_dir/public-image-paths.txt"
+
+
+          # SESSION AND RATELIMIT ROW AUDIT: compare sensitive rows by digests only;
+          # never upload or print session hashes, tokens, IP addresses or user IDs.
+          read -r -d '' EPHEMERAL_SQL <<'SQL' || true
+          SELECT 'Session' AS table_name, id, md5(to_jsonb(t)::text)
+          FROM public."Session" t
+          UNION ALL
+          SELECT 'RateLimit', id, md5(to_jsonb(t)::text)
+          FROM public."RateLimit" t
+          ORDER BY table_name, id;
+          SQL
+          export EPHEMERAL_SQL
+          docker run --rm --network host --env SOURCE_URL --env EPHEMERAL_SQL \
+            postgres:18 bash -ec \
+            'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$SOURCE_URL" -c "$EPHEMERAL_SQL"' \
+            > "$audit_dir/source-ephemeral.txt"
+          docker run --rm --network host --env TARGET_URL --env EPHEMERAL_SQL \
+            --volume "$audit_dir/supabase-root.crt:/root/.postgresql/root.crt:ro" \
+            postgres:18 bash -ec \
+            'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At -F "|" --dbname="$TARGET_URL" -c "$EPHEMERAL_SQL"' \
+            > "$audit_dir/target-ephemeral.txt"
+
+          AUDIT_DIR="$audit_dir" python3 - <<'PY'
+          import os,pathlib
+          root=pathlib.Path(os.environ['AUDIT_DIR'])
+          def load(name):
+              data={}
+              for row in (root/name).read_text().splitlines():
+                  table,id,digest=row.split('|',2)
+                  data.setdefault(table,{})[id]=digest
+              return data
+          source=load('source-ephemeral.txt')
+          target=load('target-ephemeral.txt')
+          for table in ('Session','RateLimit'):
+              a=source.get(table,{})
+              b=target.get(table,{})
+              missing=len(a.keys()-b.keys())
+              extra=len(b.keys()-a.keys())
+              changed=sum(a[k]!=b[k] for k in a.keys() & b.keys())
+              print(f'EPHEMERAL AUDIT {table}: source={len(a)}, destination={len(b)}, missing_from_supabase={missing}, changed={changed}, supabase_only={extra}')
+          PY
