@@ -123,6 +123,12 @@ export default async function Home(){
 
     <WorkShowcase home={home}/>
     <ExploreAllSection/>
+    <section className="section" aria-label="سجاد نابلس وفروع منار العتبة"><div className="container" style={{textAlign:'center',maxWidth:900}}>
+      <p className="eyebrow">Manar Al Atabeh Carpets · نابلس</p>
+      <h2>سجاد وموكيت في نابلس — فرعان لخدمتكم</h2>
+      <p>منار العتبة للسجاد والموكيت متجر مستقل في نابلس. زورونا في شارع يافا، عين الصبيان بجانب قاعة القلعة، أو شارع غرناطة، وسط البلد عمارة الدبس. تصفّح السجاد ومقاساته وأسعاره قبل الزيارة.</p>
+      <Link className="btn btn-primary" href="/carpets-nablus">تعرف على معرض السجاد في نابلس</Link>
+    </div></section>
     <section className="section section-v7 trust-section-v7"><div className="container trust-grid-v7"><div><Icon name="shield"/><span><b>تفاصيل واضحة</b><small>شاهد اللون والنقشة والنسيج.</small></span></div><div><Icon name="lock"/><span><b>على مقاسك</b><small>اختر من المقاسات المتاحة.</small></span></div><div><Icon name="cart"/><span><b>طلب سهل</b><small>اختيار سريع وخطوات واضحة.</small></span></div><div><Icon name="truck"/><span><b>نساعدك تختار</b><small>تواصل معنا عبر واتساب.</small></span></div></div></section>
   </main>;
 }
