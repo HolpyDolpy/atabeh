@@ -200,3 +200,42 @@ jobs:
           print('CORE BUSINESS PARITY PASS: nine business tables match with intentional media URL changes excluded.')
           print('This is not a cutover authorization: validate R2 media, user sessions, and final backup before production.')
           PY
+
+
+          # Read only public catalog image references, never image bytes or private records.
+          read -r -d '' PROBE_SQL <<'SQL' || true
+          SELECT DISTINCT probe
+          FROM (
+            SELECT CASE
+              WHEN image LIKE '/api/media/r2/%' THEN 'r2|' || image
+              WHEN image LIKE 'data:image/%' THEN 'legacy|/api/media/category/' || id || '?v=audit'
+              ELSE NULL END AS probe
+            FROM public."Category" WHERE active
+            UNION ALL
+            SELECT CASE
+              WHEN image LIKE '/api/media/r2/%' THEN 'r2|' || image
+              WHEN image LIKE 'data:image/%' THEN 'legacy|/api/media/product/' || id || '?v=audit'
+              ELSE NULL END
+            FROM public."Product" WHERE active
+            UNION ALL
+            SELECT CASE
+              WHEN v.image LIKE '/api/media/r2/%' THEN 'r2|' || v.image
+              WHEN v.image LIKE 'data:image/%' THEN 'legacy|/api/media/variant/' || v.id || '?v=audit'
+              ELSE NULL END
+            FROM public."Variant" v
+            JOIN public."Product" p ON p.id=v."productId"
+            WHERE v.active AND p.active
+          ) AS public_images
+          WHERE probe IS NOT NULL
+          ORDER BY probe;
+          SQL
+          export PROBE_SQL
+          docker run --rm --network host --env TARGET_URL --env PROBE_SQL \
+            --volume "$audit_dir/supabase-root.crt:/root/.postgresql/root.crt:ro" \
+            postgres:18 bash -ec \
+            'psql --no-psqlrc -X -v ON_ERROR_STOP=1 -At --dbname="$TARGET_URL" -c "$PROBE_SQL"' \
+            > "$audit_dir/public-image-paths.txt"
+
+          echo "Public catalog image references to verify: $(wc -l < "$audit_dir/public-image-paths.txt")"
+          ATABEH_HYPERDRIVE_PREVIEW_URL="https://migration-cloudflare-supabase-preview-v4-atabeh-store-staging.atabeh-royal-carpet-store.workers.dev" \
+            node scripts/verify-supabase-preview-media.mjs "$audit_dir/public-image-paths.txt"
