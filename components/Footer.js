@@ -11,7 +11,7 @@ export default function Footer(){
   return <>
     <footer className="footer"><div className="container footer-grid">
       <div className="footer-brand"><img src="/images/logo.webp" alt="Manar Al Atabeh Carpets" width="140" height="76" loading="lazy" decoding="async" style={{ width: 140, height: 76, objectFit: 'contain' }} /><p><strong>Manar Al Atabeh Carpets</strong> — منار العتبة للسجاد والموكيت في نابلس. سجاد وموكيت ومقاسات مختلفة.</p><p>فرع شارع يافا: <a href={`tel:${STORE_BRANCHES[0].telephone}`} dir="ltr">{STORE_BRANCHES[0].phoneDisplay}</a></p><p>فرع شارع غرناطة: <a href={`tel:${STORE_BRANCHES[1].telephone}`} dir="ltr">{STORE_BRANCHES[1].phoneDisplay}</a></p>
-        {socials.length?<div className="footer-socials" aria-label="تابعنا على مواقع التواصل">{socials.map(s=><a key={s.key} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}><Icon name={s.icon} size={20}/></a>)}</div>:null}
+        {socials.length?<div className="footer-socials" aria-label="تابعنا على مواقع التواصل">{socials.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label}><Icon name={s.icon} size={20}/></a>)}</div>:null}
       </div>
       <div><h3>التسوق</h3><p><Link href="/shop">كل المنتجات</Link></p><p><Link href="/shop?filter=new">وصل حديثاً</Link></p><p><Link href="/shop?filter=best">الأكثر مبيعاً</Link></p><p><Link href="/sale">العروض</Link></p></div>
       <div><h3>الأقسام</h3><p><Link href="/shop">كل الأنواع</Link></p><p><Link href="/shop?filter=best">الأكثر طلباً</Link></p><p><Link href="/shop?filter=new">جديد المتجر</Link></p><p><Link href="/contact">اطلب مساعدة</Link></p></div>
