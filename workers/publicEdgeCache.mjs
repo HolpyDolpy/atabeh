@@ -1,6 +1,8 @@
 // Cloudflare Free: keep repeated anonymous page views out of Next.js/Prisma.
 // Cache API is the fast regional L1; R2 is a small global L2 so a request in a
 // new Cloudflare region does not have to cold-start the full Next.js runtime.
+// Bump after SEO/branding releases so regional and R2 HTML snapshots cannot reuse old identity text.
+const PAGE_CACHE_REVISION = 'v2';
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 const STATIC_PUBLIC_PAGES = new Set([
   '/about','/contact','/privacy','/returns','/shipping','/cart','/checkout',
@@ -44,7 +46,7 @@ function durablePageKey(request){
   const pathname=normalizedPath(u.pathname);
   if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
     /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
-    return `edge-pages/v1${pathname==='/'?'/home':pathname}.html`;
+    return `edge-pages/${PAGE_CACHE_REVISION}${pathname==='/'?'/home':pathname}.html`;
   }
   return '';
 }
@@ -113,7 +115,9 @@ export async function servePublicPage(request,env,ctx,render){
   if(!ttl)return render(request,env,ctx);
   const cache=typeof caches!=='undefined'?caches.default:null;
   if(!cache)return render(request,env,ctx);
-  const key=new Request(request.url,{method:'GET'});
+  const cacheUrl = new URL(request.url);
+  cacheUrl.searchParams.set('__atabeh_page_cache_rev', PAGE_CACHE_REVISION);
+  const key = new Request(cacheUrl.toString(), { method: 'GET' });
   try{
     const hit=await cache.match(key);
     if(hit){
