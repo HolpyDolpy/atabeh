@@ -1,0 +1,49 @@
+name: Atabeh Supabase real versioned media audit
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-supabase-real-media-audit.yml
+permissions:
+  contents: read
+jobs:
+  verify-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Load public Supabase CA cert and validate database destination
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import os,re,pathlib
+          from urllib.parse import urlsplit, unquote
+          ref="mqkslejuiuypqltoycmj"
+          db=urlsplit(os.environ.get('TARGET_URL',''))
+          host=db.hostname or ''
+          user=unquote(db.username or '')
+          valid=(host==f'db.{ref}.supabase.co' and user in ('postgres','prisma')) or (host.endswith('.pooler.supabase.com') and user in (f'postgres.{ref}',f'prisma.{ref}'))
+          if not valid or not db.password:
+              raise SystemExit('Unapproved Supabase target URL')
+          source=pathlib.Path('lib/db.js').read_text()
+          match=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',source)
+          if not match: raise SystemExit('Missing checked-in public Supabase TLS CA')
+          cert=pathlib.Path(os.environ['RUNNER_TEMP'])/'supabase-readonly-ca.crt'
+          cert.write_text(match.group(0)+'\n')
+          cert.chmod(0o600)
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+              out.write('SUPABASE_CA_FILE='+str(cert)+'\n')
+          print('Read-only media audit destination validated')
+          PY
+      - name: Check real versioned images against Supabase preview and public site
+        run: node scripts/audit-catalog-media-real-urls.mjs
