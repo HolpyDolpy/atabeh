@@ -38,8 +38,5 @@
       "binding": "HYPERDRIVE",
       "id": "16e94a4bc64249148e3f837574248e5c"
     }
-  ],
-  "vars": {
-    "ATABEH_DB_PROVIDER": "supabase"
-  }
+  ]
 }
