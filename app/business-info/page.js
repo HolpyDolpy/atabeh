@@ -29,6 +29,7 @@ export default function BusinessInfo() {
         <h3>{branch.name}</h3>
         <p>العنوان: {branch.address}</p>
         <p>الهاتف: <a dir="ltr" href={`tel:${branch.telephone}`}>{branch.phoneDisplay}</a></p>
+        <p><Link href={branch.pagePath}>تفاصيل {branch.name}</Link></p>
       </article>)}
       <p><Link href="/contact">تفاصيل التواصل مع الفرعين</Link></p>
     </section>
