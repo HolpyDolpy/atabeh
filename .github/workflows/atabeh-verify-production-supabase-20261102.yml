@@ -1,0 +1,73 @@
+name: Verify live Supabase cutover and all real product images
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-verify-production-supabase-20261102.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+      ATABEH_MEDIA_AUDIT_PRIMARY: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify actual Supabase provider and unfreezed invalid checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          streak=0
+          for i in $(seq 1 100); do
+            response=$(curl -fsS --connect-timeout 7 --max-time 20 "https://atabeh.ps/api/health/database?backend=1" 2>/dev/null || echo '{}')
+            if PROVIDER_RESPONSE="$response" python3 - <<'PY'
+          import os,json
+          d=json.loads(os.environ['PROVIDER_RESPONSE'])
+          assert d.get('ok') is True and d.get('provider')=='supabase'
+          PY
+            then
+              code=$(curl -sS --connect-timeout 7 --max-time 20 -o /dev/null -w '%{http_code}' -X POST \
+                -H 'content-type: application/json' --data '{}' https://atabeh.ps/api/checkout) || code=000
+              if [ "$code" = 400 ]; then
+                streak=$((streak+1))
+                echo "PRODUCTION_SUPABASE_OK: attempt=$i consecutive=$streak, invalid checkout=400"
+                if [ "$streak" -ge 3 ]; then break; fi
+              else
+                streak=0
+                echo "Checkout still frozen or not healthy: $code"
+              fi
+            else
+              streak=0
+              echo "Cloudflare still deploying Supabase release (attempt $i)"
+            fi
+            sleep 10
+          done
+          if [ "$streak" -lt 3 ]; then
+            echo "::error::Supabase release / checkout unfreeze not verified. Do not call cutover complete."
+            exit 3
+          fi
+          echo "PASS: Supabase is live and checkout validation is enabled (no real order placed)"
+      - name: Load pinned public Supabase TLS CA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,re,pathlib
+          source=pathlib.Path('lib/db.js').read_text()
+          m=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',source)
+          if not m:raise SystemExit('Supabase CA unavailable')
+          cert=pathlib.Path(os.environ['RUNNER_TEMP'])/'supabase-ca.crt'
+          cert.write_text(m.group(0)+'\n')
+          cert.chmod(0o600)
+          with open(os.environ['GITHUB_ENV'],'a') as out:out.write('SUPABASE_CA_FILE='+str(cert)+'\n')
+          PY
+      - name: Verify all 242 customer-facing image URL versions on live site
+        run: node scripts/audit-catalog-media-real-urls.mjs
