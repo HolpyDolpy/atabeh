@@ -131,6 +131,21 @@ async function serveR2Object(request, env, key, { fallThroughWhenMissing = false
 
 export async function serveRequestFastPath(request, env) {
   const url = new URL(request.url);
+  // Temporary cutover guard. Explicitly opt in only during the final
+  // source-database freeze; ordinary deployments never block orders.
+  if (env?.ATABEH_MIGRATION_FREEZE === 'freeze-2026-11-02' &&
+      !['GET','HEAD','OPTIONS'].includes(request.method) &&
+      url.pathname.startsWith('/api/')) {
+    return new Response(JSON.stringify({ error: 'المتجر يجري تحديثاً قصيراً لقاعدة البيانات. يرجى إعادة المحاولة بعد قليل.' }), {
+      status: 503,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'private, no-store',
+        'retry-after': '120',
+        'x-atabeh-fast-path': 'database-migration-write-freeze'
+      }
+    });
+  }
   const sessionCookie = env?.SESSION_COOKIE_NAME || 'atabeh_session';
   const hasSession = hasCookie(request, sessionCookie);
 
