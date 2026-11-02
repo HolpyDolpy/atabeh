@@ -3,7 +3,9 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { legacyVersion, isLegacyMedia } from '../lib/legacyMediaKeys.js';
 
-const preview = 'https://migration-cloudflare-supabase-preview-v4-atabeh-store-staging.atabeh-royal-carpet-store.workers.dev';
+const preview = process.env.ATABEH_MEDIA_AUDIT_PRIMARY === 'production'
+  ? 'https://atabeh.ps'
+  : 'https://migration-cloudflare-supabase-preview-v4-atabeh-store-staging.atabeh-royal-carpet-store.workers.dev';
 const live = 'https://atabeh.ps';
 const ref = 'mqkslejuiuypqltoycmj';
 const u = new URL(process.env.TARGET_URL || '');
