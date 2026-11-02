@@ -111,7 +111,7 @@ test('R2 provides a global second-level cache after the regional cache is empty'
 });
 
 test('expired R2 HTML is served while a safe refresh runs in the background',async()=>{
-  const objects=new Map([['edge-pages/v2/product/rug-stale.html',{
+  const objects=new Map([['edge-pages/v3/product/rug-stale.html',{
     body:new TextEncoder().encode('<html>safe stale product</html>'),
     customMetadata:{expiresAt:String(Date.now()-1000)},
     httpMetadata:{contentType:'text/html; charset=utf-8'}
@@ -132,5 +132,5 @@ test('expired R2 HTML is served while a safe refresh runs in the background',asy
   assert.match(await response.text(),/safe stale product/);
   await Promise.all(tasks);
   assert.equal(renders,1);
-  assert.match(new TextDecoder().decode(objects.get('edge-pages/v2/product/rug-stale.html').body),/fresh 1/);
+  assert.match(new TextDecoder().decode(objects.get('edge-pages/v3/product/rug-stale.html').body),/fresh 1/);
 });
