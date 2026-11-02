@@ -1,0 +1,52 @@
+name: Synchronize live sessions to Supabase before final cutover
+on:
+  push:
+    branches:
+      - migration/supabase-session-sync-20261102
+    paths:
+      - .github/workflows/atabeh-supabase-ephemeral-sync.yml
+permissions:
+  contents: read
+concurrency:
+  group: atabeh-supabase-ephemeral-sync
+  cancel-in-progress: false
+jobs:
+  synchronize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Extract public Supabase CA and validate destinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import os,pathlib,re
+          from urllib.parse import urlsplit,unquote
+          src=urlsplit(os.environ.get('SOURCE_URL',''))
+          dst=urlsplit(os.environ.get('TARGET_URL',''))
+          ref='mqkslejuiuypqltoycmj'
+          allowed= (dst.hostname==f'db.{ref}.supabase.co' and unquote(dst.username or '') in ('postgres','prisma')) or (
+             (dst.hostname or '').endswith('.pooler.supabase.com') and unquote(dst.username or '') in (f'postgres.{ref}',f'prisma.{ref}'))
+          if src.hostname!='db.prisma.io' or not src.password or not allowed or not dst.password:
+              raise SystemExit('Database secrets are not configured for approved source/destination')
+          contents=pathlib.Path('lib/db.js').read_text()
+          match=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',contents)
+          if not match: raise SystemExit('Supabase root CA unavailable')
+          ca=pathlib.Path(os.environ['RUNNER_TEMP'])/'supabase-ca.crt'
+          ca.write_text(match.group(0)+'\n')
+          ca.chmod(0o600)
+          with open(os.environ['GITHUB_ENV'],'a') as f: f.write('SUPABASE_CA_FILE='+str(ca)+'\n')
+          print('Source/destination checked; no credentials exposed.')
+          PY
+      - name: Sync only Session and RateLimit data into destination, verify and commit atomically
+        run: node scripts/sync-source-ephemeral-to-supabase.mjs
