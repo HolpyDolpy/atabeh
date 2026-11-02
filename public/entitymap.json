@@ -31,7 +31,7 @@
       "@id": "https://atabeh.ps/#store-yafa",
       "name": "Manar Al Atabeh Carpets",
       "telephone": "+970599085646",
-      "url": "https://atabeh.ps/contact#yafa",
+      "url": "https://atabeh.ps/locations/yafa",
       "parentOrganization": {
         "@id": "https://atabeh.ps/#organization"
       },
@@ -40,14 +40,15 @@
         "streetAddress": "شارع يافا، عين الصبيان، بجانب قاعة القلعة",
         "addressLocality": "نابلس",
         "addressCountry": "PS"
-      }
+      },
+      "hasMap": "https://maps.google.com/maps?cid=424747306956190801"
     },
     {
       "@type": "Store",
       "@id": "https://atabeh.ps/#store-granada",
       "name": "Manar Al Atabeh Carpets",
       "telephone": "+970594393930",
-      "url": "https://atabeh.ps/contact#granada",
+      "url": "https://atabeh.ps/locations/granada",
       "parentOrganization": {
         "@id": "https://atabeh.ps/#organization"
       },
