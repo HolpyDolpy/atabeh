@@ -1,0 +1,26 @@
+name: Atabeh isolated Hyperdrive preview read-only smoke
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-hyperdrive-preview-smoke.yml
+      - scripts/smoke-hyperdrive-preview-readonly.mjs
+permissions:
+  contents: read
+concurrency:
+  group: atabeh-hyperdrive-preview-readonly-smoke
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate isolated preview public APIs and user flows without writing data
+        env:
+          ATABEH_HYPERDRIVE_PREVIEW_URL: https://migration-cloudflare-supabase-preview-v4-atabeh-store-staging.atabeh-royal-carpet-store.workers.dev
+        run: node scripts/smoke-hyperdrive-preview-readonly.mjs
