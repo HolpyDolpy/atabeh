@@ -134,8 +134,7 @@ export async function serveRequestFastPath(request, env) {
   // Temporary cutover guard. Explicitly opt in only during the final
   // source-database freeze; ordinary deployments never block orders.
   if (env?.ATABEH_MIGRATION_FREEZE === 'freeze-2026-11-02' &&
-      !['GET','HEAD','OPTIONS'].includes(request.method) &&
-      true) {
+      !['GET','HEAD','OPTIONS'].includes(request.method)) {
     const api = url.pathname.startsWith('/api/');
     return new Response(api ? JSON.stringify({ error: 'المتجر يجري تحديثاً قصيراً لقاعدة البيانات. يرجى إعادة المحاولة بعد قليل.' }) : 'Temporarily unavailable while the store database is being migrated.', {
       status: 503,
