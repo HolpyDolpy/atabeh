@@ -225,6 +225,27 @@ jobs:
             FROM public."Variant" v
             JOIN public."Product" p ON p.id=v."productId"
             WHERE v.active AND p.active
+            UNION ALL
+            SELECT CASE
+              WHEN x.image LIKE '/api/media/r2/%' THEN 'r2|' || x.image
+              WHEN x.image LIKE 'data:image/%' THEN 'legacy|/api/media/' || x.kind || '/' || x.product_id || '%3A' || x.idx || '?v=audit'
+              ELSE NULL END
+            FROM (
+              SELECT p.id AS product_id, (g.ordinality - 1)::text AS idx,
+                CASE WHEN g.entry LIKE '__ATB_DETAIL__%'
+                  THEN substring(g.entry FROM char_length('__ATB_DETAIL__') + 1)::jsonb->>'image'
+                  ELSE g.entry END AS image,
+                CASE WHEN g.entry LIKE '__ATB_DETAIL__%' THEN 'detail' ELSE 'gallery' END AS kind
+              FROM public."Product" p
+              CROSS JOIN LATERAL unnest(p.gallery) WITH ORDINALITY AS g(entry, ordinality)
+              WHERE p.active
+            ) x
+            UNION ALL
+            SELECT CASE
+              WHEN value LIKE '/api/media/r2/%' THEN 'r2|' || value
+              WHEN value LIKE 'data:image/%' THEN 'legacy|/api/media/site/heroPoster?v=audit'
+              ELSE NULL END
+            FROM public."SiteSetting" WHERE key = 'heroPoster'
           ) AS public_images
           WHERE probe IS NOT NULL
           ORDER BY probe;
