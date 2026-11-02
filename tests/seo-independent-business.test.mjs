@@ -51,3 +51,25 @@ test('contact details and social links are consistent on all public pages', () =
   assert.match(info, /STORE_BRANCHES\.map/);
   assert.match(read('app/layout.js'), /STORE_BRANCHES\.map/);
 });
+
+
+test('each of the exactly two storefronts has a canonical crawlable local page', () => {
+  const identity = read('lib/businessIdentity.js');
+  const page = read('app/locations/[branch]/page.js');
+  const sitemap = read('app/sitemap.js');
+  const contact = read('app/contact/page.js');
+  assert.match(identity, /pagePath: '\/locations\/yafa'/);
+  assert.match(identity, /pagePath: '\/locations\/granada'/);
+  assert.match(page, /generateStaticParams/);
+  assert.match(page, /BreadcrumbList/);
+  assert.match(page, /'@type': 'Store'/);
+  assert.match(page, /canonical: item\.pagePath/);
+  assert.match(page, /if \(!item\) notFound\(\)/);
+  assert.match(sitemap, /STORE_BRANCHES\.map/);
+  assert.match(contact, /href=\{branch\.pagePath\}/);
+  assert.match(read('public/llms.txt'), /https:\/\/atabeh\.ps\/locations\/yafa/);
+  const map = JSON.parse(read('public/entitymap.json'));
+  const urls = map['@graph'].filter(x => x['@type'] === 'Store').map(x => x.url).sort();
+  assert.deepEqual(urls, ['https://atabeh.ps/locations/granada','https://atabeh.ps/locations/yafa']);
+});
+

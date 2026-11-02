@@ -2,6 +2,7 @@ import { prisma } from '../lib/db';
 import { absoluteUrl } from '../lib/seo';
 import { publicMediaUrl } from '../lib/publicMedia';
 import { guides } from '../lib/carpetGuides';
+import { STORE_BRANCHES } from '../lib/businessIdentity';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ const staticPages = [
   { path: '/sale', priority: 0.8, changeFrequency: 'daily' },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
+  ...STORE_BRANCHES.map(branch => ({ path: branch.pagePath, priority: 0.7, changeFrequency: 'monthly' })), 
   { path: '/guides', priority: 0.7, changeFrequency: 'monthly' },
   ...guides.map(guide => ({ path: `/guides/${guide.slug}`, priority: 0.65, changeFrequency: 'monthly' })),
   { path: '/business-info', priority: 0.6, changeFrequency: 'monthly' },

@@ -93,7 +93,8 @@ export default function RootLayout({ children }) {
         '@id': `${SITE_URL}/#store-${branch.id}`,
         name: BUSINESS_NAME,
         description: `${BRAND_AR} — ${branch.name} في نابلس`,
-        url: `${SITE_URL}/contact#${branch.id}`,
+        url: `${SITE_URL}${branch.pagePath}`,
+        ...(branch.mapsUrl ? { hasMap: branch.mapsUrl } : {}),
         telephone: branch.telephone,
         parentOrganization: { '@id': `${SITE_URL}/#organization` },
         address: {

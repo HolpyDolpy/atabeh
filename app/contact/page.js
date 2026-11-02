@@ -24,6 +24,7 @@ export default function ContactPage() {
           <p><strong>الهاتف:</strong> <a dir="ltr" href={`tel:${branch.telephone}`}>{branch.phoneDisplay}</a></p>
           <div className="atabeh-contact-links">
             <a href={`tel:${branch.telephone}`}>اتصل بالفرع</a>
+            <Link href={branch.pagePath}>تفاصيل {branch.name}</Link>
             {branch.id === 'yafa' && <a href="https://wa.me/970599085646" target="_blank" rel="noopener noreferrer">واتساب شارع يافا</a>}
           </div>
         </article>)}
