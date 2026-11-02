@@ -1,0 +1,35 @@
+name: Verify live checkout freeze before Supabase cutover
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/verify-live-freeze-20261102.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 11
+    steps:
+      - name: Check Cloudflare deployed maintenance freeze, no valid checkout submitted
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 48); do
+            # Invalid empty checkout cannot create an order in either mode.
+            code=$(curl -sS --connect-timeout 7 --max-time 15 -o /dev/null -w '%{http_code}' \
+              -H 'content-type: application/json' -X POST --data '{}' https://atabeh.ps/api/checkout) || code=000
+            if [ "$code" = 503 ]; then
+              echo "FREEZE_PASS: invalid checkout receives HTTP 503; no live writes can proceed through Worker mutation guard"
+              auth=$(curl -sS --connect-timeout 7 --max-time 15 -o /dev/null -w '%{http_code}' \
+                -X POST -H 'content-type: application/x-www-form-urlencoded' --data '' https://atabeh.ps/api/auth/login) || auth=000
+              if [ "$auth" = 503 ]; then echo "FREEZE_AUTH_PASS: login writes blocked"; exit 0; fi
+              echo "::error::Checkout is frozen but auth is not: HTTP $auth"
+              exit 2
+            fi
+            echo "Freeze not yet active: attempt $i, invalid-checkout code $code"
+            sleep 10
+          done
+          echo "::error::Cloudflare did not activate the freeze. DO NOT cut over."
+          exit 3
