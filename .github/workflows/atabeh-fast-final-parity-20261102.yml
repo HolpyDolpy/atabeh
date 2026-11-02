@@ -1,0 +1,39 @@
+name: Atabeh final source-Supabase critical parity during checkout freeze
+on:
+  push:
+    branches:
+      - migration/supabase-readonly-audit-20261102
+    paths:
+      - .github/workflows/atabeh-fast-final-parity-20261102.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SOURCE_URL: ${{ secrets.ATABEH_SOURCE_DATABASE_URL }}
+      TARGET_URL: ${{ secrets.ATABEH_SUPABASE_DATABASE_URL_V2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Load trusted Supabase CA for TLS
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,re,pathlib
+          source=pathlib.Path('lib/db.js').read_text()
+          m=re.search(r'-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----',source)
+          if not m: raise SystemExit('No Supabase CA available')
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'atabeh-tls-ca.crt'
+          p.write_text(m.group(0)+'\n')
+          p.chmod(0o600)
+          with open(os.environ['GITHUB_ENV'],'a') as out:out.write('SUPABASE_CA_FILE='+str(p)+'\n')
+          PY
+      - name: Check exact data parity under freeze
+        run: node scripts/fast-final-core-parity.mjs
