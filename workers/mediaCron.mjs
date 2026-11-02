@@ -216,14 +216,18 @@ async function copyOne(bucket,item){
   return {bytes:written};
 }
 export async function runAutomaticMediaCopy(env){
-  if(!env.DATABASE_URL||!env.PRODUCT_MEDIA){
-    console.error('Media copy requires staging DATABASE_URL and PRODUCT_MEDIA binding');
+  const usingSupabase = env?.ATABEH_DB_PROVIDER === 'supabase';
+  const connectionString = usingSupabase
+    ? env?.HYPERDRIVE?.connectionString
+    : env?.DATABASE_URL;
+  if(!connectionString||!env?.PRODUCT_MEDIA){
+    console.error('Media copy requires the active database and PRODUCT_MEDIA binding');
     return;
   }
   const bucket=env.PRODUCT_MEDIA;
   let state=await loadState(bucket);
   const db=new pg.Client({
-    connectionString:env.DATABASE_URL,
+    connectionString,
     connectionTimeoutMillis:9000,
     query_timeout:12000
   });
