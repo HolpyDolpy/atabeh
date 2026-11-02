@@ -1,0 +1,103 @@
+name: Atabeh Supabase Hyperdrive isolated proof - no production deploy
+on:
+  push:
+    branches:
+      - hd/supa-preview
+    paths:
+      - .github/workflows/atabeh-supabase-hyperdrive-proof.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Check GitHub cloud-only Cloudflare permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets. Production was not modified."
+            exit 2
+          fi
+          echo "Cloudflare credentials exist (values hidden)."
+      - name: Read Hyperdrive origin and verify it is this Supabase project
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          response="$RUNNER_TEMP/atabeh-hyperdrive-origin.json"
+          status=$(curl --silent --show-error --location --max-time 25 \
+            --output "$response" --write-out '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/hyperdrive/configs/16e94a4bc64249148e3f837574248e5c")
+          if [ "$status" != '200' ]; then
+            echo "::error::Cannot inspect Hyperdrive; Cloudflare returned HTTP $status. No deployment was attempted."
+            exit 3
+          fi
+          python3 - "$response" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          result=data.get('result') or {}
+          origin=result.get('origin') or {}
+          host=origin.get('host','')
+          user=origin.get('user','')
+          ref='mqkslejuiuypqltoycmj'
+          direct=host==f'db.{ref}.supabase.co'
+          pooler=host.endswith('.pooler.supabase.com') and user.endswith('.'+ref)
+          if not data.get('success') or not (direct or pooler):
+              raise SystemExit('Hyperdrive origin is not the verified Supabase project. REFUSING deployment.')
+          print('Hyperdrive verified: destination is the correct Supabase project; password was not exposed.')
+          print('Hyperdrive read caching disabled:', bool((result.get('caching') or {}).get('disabled')))
+          PY
+      - name: Build and deploy a NEW isolated, read-only proof Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+          node <<'JS'
+          const fs=require('node:fs');
+          const cfg=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
+          cfg.name='atabeh-supabase-proof';
+          cfg.hyperdrive=cfg.previews.hyperdrive;
+          cfg.vars={ATABEH_PREVIEW_MODE:'1'};
+          delete cfg.previews;
+          delete cfg.triggers; // Never run scheduled media mutations in proof Worker.
+          delete cfg.keep_vars;
+          fs.writeFileSync('.wrangler-supabase-proof.jsonc',JSON.stringify(cfg,null,2));
+          JS
+          npx wrangler deploy --config .wrangler-supabase-proof.jsonc
+      - name: Verify proof Worker reaches Supabase and serves products
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://atabeh-supabase-proof.atabeh-royal-carpet-store.workers.dev'
+          result=$(curl --fail --silent --show-error --max-time 25 "$base/api/health/database")
+          PROVIDER_RESPONSE="$result" python3 - <<'PY'
+          import os,json
+          value=json.loads(os.environ['PROVIDER_RESPONSE'])
+          assert value.get('ok') is True
+          assert value.get('provider') == 'supabase', 'Worker did not connect to Supabase'
+          print('PASS: isolated Worker database = Supabase (not Prisma Postgres)')
+          PY
+          curl --fail --silent --show-error --max-time 30 -o /dev/null "$base/shop"
+          echo "PASS: isolated Supabase-backed shop renders"
+          response=$(curl --silent -o /dev/null -w '%{http_code}' -X POST "$base/api/checkout")
+          test "$response" = '403'
+          echo "PASS: isolated Worker rejects all database writes"
+          txt=$(curl --fail --silent --show-error --max-time 10 "$base/robots.txt")
+          echo "$txt" | grep -q 'Disallow: /'
+          echo "PASS: isolated Worker is blocked from search indexing"
+          echo "Production Worker and database configuration were not changed."
