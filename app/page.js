@@ -27,12 +27,12 @@ function CategorySection({categories}){
 
 function FeaturedSection({featured}){
   if(!featured.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات عتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات منار العتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function MostExpensiveSection({products}){
   if(!products.length) return null;
-  return <section className="section section-v7 atabeh-expensive-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">من الفئة الفاخرة</span><h2>سجادات فاخرة.</h2><p className="section-copy">من أعلى السجادات سعراً حسب سعر المتر المربع الحالي، دون تكرار مختارات عتبة أعلاه.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح التشكيلة</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section section-v7 atabeh-expensive-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">من الفئة الفاخرة</span><h2>سجادات فاخرة.</h2><p className="section-copy">من أعلى السجادات سعراً حسب سعر المتر المربع الحالي، دون تكرار مختارات منار العتبة أعلاه.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">تصفّح التشكيلة</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
 }
 
 function NewSection({newItems}){
