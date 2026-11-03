@@ -1,3 +1,4 @@
+import { brandedPageMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { isOnSale } from '../../lib/sale';
 import ProductCard from '../../components/ProductCard';
@@ -5,7 +6,11 @@ import { Icon } from '../../components/Icons';
 import { getSaleCatalog } from '../../lib/catalogCache';
 
 export const revalidate=300;
-export const metadata={title:'عروض السجاد',description:'اكتشف عروض منار العتبة للسجاد والموكيت في نابلس، واختر المقاس المناسب لتشاهد السعر النهائي قبل الطلب.',alternates:{canonical:'/sale'}};
+export const metadata = brandedPageMetadata({
+  title: "عروض السجاد والموكيت في نابلس",
+  description: "اكتشف عروض السجاد والموكيت لدى منار العتبة للسجاد والموكيت في نابلس. اختر لون السجادة ومقاسها وتعرّف على السعر قبل الطلب.",
+  path: "/sale"
+});
 
 export default async function SalePage() {
   const candidates=await getSaleCatalog();
