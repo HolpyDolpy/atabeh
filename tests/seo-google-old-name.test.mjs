@@ -47,3 +47,26 @@ test('formerly misbranded Google-indexed URLs all use official Manar metadata', 
   assert.match(read('app/sitemap.js'), /rebrandLastModified/);
   assert.match(read('app/sitemap.js'), /new Date\('2026-11-03T06:00:00.000Z'\)/);
 });
+
+
+test('old Royal Carpet icon assets are replaced with branded Manar PNGs', () => {
+  const sources = [
+    ['public/favicon.png',64],
+    ['public/manar-favicon.png',64],
+    ['public/icon-192.png',192],
+    ['public/icon-512.png',512]
+  ];
+  const signature = Buffer.from([137,80,78,71,13,10,26,10]);
+  for (const [path,size] of sources) {
+    const buffer = readFileSync(new URL('../' + path, import.meta.url));
+    assert.deepEqual(buffer.subarray(0,8), signature, path);
+    assert.equal(buffer.readUInt32BE(16), size, path);
+    assert.equal(buffer.readUInt32BE(20), size, path);
+  }
+  const layout=read('app/layout.js');
+  const manifest=read('app/manifest.js');
+  assert.match(layout, /\/manar-favicon\.png/);
+  assert.doesNotMatch(layout, /\/favicon\.png\?v=2/);
+  assert.match(manifest, /\/icon-192\.png\?v=3/);
+  assert.match(manifest, /\/icon-512\.png\?v=3/);
+});
