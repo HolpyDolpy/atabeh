@@ -1,12 +1,13 @@
+import { brandedPageMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { BRAND_AR, BRAND_EN, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
 import './seo-contact.css';
 
-export const metadata = {
-  title: 'تواصل معنا | فرعا منار العتبة للسجاد في نابلس',
-  description: 'فروع منار العتبة للسجاد والموكيت في نابلس: شارع يافا بجانب قاعة القلعة 0599085646، وشارع غرناطة عمارة الدبس 0594393930. فيسبوك وإنستغرام الرسميان.',
-  alternates: { canonical: '/contact' }
-};
+export const metadata = brandedPageMetadata({
+  title: "تواصل معنا — فرعا نابلس",
+  description: "تواصل مع منار العتبة للسجاد والموكيت في نابلس. فرع شارع يافا 0599085646 وفرع شارع غرناطة 0594393930، ومعلومات المعرضين.",
+  path: "/contact"
+});
 
 export default function ContactPage() {
   return <main id="main-content" className="atabeh-contact">
