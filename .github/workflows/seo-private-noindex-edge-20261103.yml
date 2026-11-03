@@ -1,0 +1,25 @@
+name: Atabeh private Google noindex edge enforcement
+on:
+  push:
+    branches:
+      - seo/clear-cached-private-indexing-20261103
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Test cached-page noindex protection and Supabase isolation
+        run: node --test tests/private-noindex-edge.test.mjs tests/search-private-indexing-social.test.mjs tests/cloudflare-public-edge-cache.test.mjs tests/supabase-cutover-guard.test.mjs
+      - name: Build Cloudflare release without deploying
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
