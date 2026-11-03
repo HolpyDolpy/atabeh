@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { canonicalDomainRedirect } from '../cloudflare-worker.mjs';
+import { SITE_NAME, SITE_URL, brandedPageMetadata } from '../lib/seo.js';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('old HTTP/www Google results redirect permanently to one HTTPS canonical without dropping paths', () => {
+  for (const [source, destination] of [
+    ['http://atabeh.ps/returns', 'https://atabeh.ps/returns'],
+    ['https://www.atabeh.ps/about', 'https://atabeh.ps/about'],
+    ['http://www.atabeh.ps/sale?filter=new', 'https://atabeh.ps/sale?filter=new'],
+    ['http://atabeh.ps/contact#yafa', 'https://atabeh.ps/contact']
+  ]) {
+    const redirect = canonicalDomainRedirect(new Request(source));
+    assert.equal(redirect?.status, 301, source);
+    assert.equal(redirect.headers.get('location'), destination, source);
+  }
+  assert.equal(canonicalDomainRedirect(new Request('https://atabeh.ps/returns')), null);
+  assert.equal(canonicalDomainRedirect(new Request('https://atabeh-store-staging.example.workers.dev/about')), null);
+});
+
+test('rebrand metadata consistently includes exact name, canonical, social preview, and unique page title', () => {
+  assert.equal(SITE_NAME, 'Manar Al Atabeh Carpets');
+  const meta = brandedPageMetadata({
+    title: 'التبديل والإرجاع',
+    description: 'التبديل والإرجاع لدى منار العتبة للسجاد والموكيت في نابلس.',
+    path: '/returns'
+  });
+  assert.equal(meta.title.absolute, 'التبديل والإرجاع | Manar Al Atabeh Carpets');
+  assert.equal(meta.alternates.canonical, '/returns');
+  assert.equal(meta.openGraph.url, SITE_URL + '/returns');
+  assert.equal(meta.openGraph.title, meta.title.absolute);
+  assert.equal(meta.twitter.title, meta.title.absolute);
+  assert.doesNotMatch(JSON.stringify(meta), /Atabeh Royal Carpet/i);
+});
+
+test('formerly misbranded Google-indexed URLs all use official Manar metadata', () => {
+  for (const route of ['returns','about','sale','shipping','privacy','shop','contact']) {
+    const code = read('app/' + route + '/page.js');
+    assert.match(code, /brandedPageMetadata\(/);
+    assert.match(code, /path: "\//);
+    assert.doesNotMatch(code, /Atabeh Royal Carpet|Royal Carpet/);
+    assert.doesNotMatch(code, /لدى عتبة|متجر عتبة/);
+  }
+  assert.match(read('app/sitemap.js'), /rebrandLastModified/);
+  assert.match(read('app/sitemap.js'), /new Date\('2026-11-03T06:00:00.000Z'\)/);
+});
