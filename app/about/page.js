@@ -1,10 +1,11 @@
+import { brandedPageMetadata } from '../../lib/seo';
 import PolicyLayout from '../../components/PolicyLayout';
 
-export const metadata={
-  title:'من نحن',
-  description:'Manar Al Atabeh Carpets — تعرّف على منار العتبة للسجاد والموكيت في نابلس وطريقتنا في مساعدتك على اختيار السجاد والموكيت المناسب لبيتك ومقاسك وميزانيتك.',
-  alternates:{canonical:'/about'}
-};
+export const metadata = brandedPageMetadata({
+  title: "من نحن",
+  description: "تعرّف على Manar Al Atabeh Carpets — منار العتبة للسجاد والموكيت، متجر مستقل في نابلس بفرعين في شارع يافا وشارع غرناطة.",
+  path: "/about"
+});
 
 export default function About(){return <PolicyLayout eyebrow="بيت يبدأ من التفاصيل" title="من نحن" intro="في منار العتبة للسجاد والموكيت في نابلس نساعدك تختار القطعة التي تناسب المكان فعلاً، من اللون والنقشة إلى المقاس والسعر.">
   <section><h2>اختيار أوضح وأسهل</h2><p>جمعنا تجربة التسوق في مكان واحد حتى تقارن الأنواع والتصاميم والمقاسات بهدوء. يعرض كل منتج تفاصيله وخياراته وسعره حسب المساحة قبل إضافة الطلب، لتعرف ما الذي تختاره وما الذي ستدفعه.</p></section>
