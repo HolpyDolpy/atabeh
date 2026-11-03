@@ -28,13 +28,35 @@ export function canonicalDomainRedirect(request) {
   });
 }
 
+
+// Some customer routes were historically indexed while robots.txt blocked
+// Google from reading their <meta name="robots" content="noindex">. Apply
+// the same instruction at the Worker response layer even for cached HTML.
+const NOINDEX_CUSTOMER_PATHS = new Set([
+  '/account', '/cart', '/checkout', '/login', '/logout', '/register',
+  '/verify-email', '/forgot-password', '/reset-password'
+]);
+export function enforceCustomerNoindex(request, response) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
+  const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+  if (!NOINDEX_CUSTOMER_PATHS.has(pathname)) return response;
+  const headers = new Headers(response.headers);
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
     if (redirect) return redirect;
     const fastResponse = await serveRequestFastPath(request, env);
-    if (fastResponse) return fastResponse;
-    return servePublicPage(request, env, ctx, renderWithOpenNext);
+    if (fastResponse) return enforceCustomerNoindex(request, fastResponse);
+    const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
+    return enforceCustomerNoindex(request, response);
   },
   scheduled(_event, env, ctx) {
     ctx.waitUntil(

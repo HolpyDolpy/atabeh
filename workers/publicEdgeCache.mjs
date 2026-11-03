@@ -6,7 +6,7 @@
 // Use a separate namespace automatically when the TWO cutover flags are set.
 function pageCacheRevision(env) {
   return env?.ATABEH_DB_PROVIDER === 'supabase' &&
-    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v4' : 'v2';
+    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v5' : 'v2';
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 const STATIC_PUBLIC_PAGES = new Set([
