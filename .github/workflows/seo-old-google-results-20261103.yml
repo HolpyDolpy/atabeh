@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Check canonical redirect, brand metadata and sitemap regression
-        run: node --test tests/seo-google-old-name.test.mjs
+        run: node --test tests/seo-google-old-name.test.mjs tests/cloudflare-public-edge-cache.test.mjs tests/supabase-cutover-guard.test.mjs
+      - name: Check deployed smoke-test syntax
+        run: node --check scripts/smoke-cloudflare-staging.mjs
       - name: Verify Worker and pages compile for Cloudflare
         run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
