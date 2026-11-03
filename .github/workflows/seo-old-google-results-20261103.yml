@@ -1,0 +1,25 @@
+name: Atabeh Google legacy-title SEO regression
+on:
+  push:
+    branches:
+      - seo/fix-old-google-royal-results-20261103
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Check canonical redirect, brand metadata and sitemap regression
+        run: node --test tests/seo-google-old-name.test.mjs
+      - name: Verify Worker and pages compile for Cloudflare
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
