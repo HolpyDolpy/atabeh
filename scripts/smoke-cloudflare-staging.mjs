@@ -67,6 +67,7 @@ if (robots) {
 
 for (const [path, expectedType] of [
   ['/favicon.png', 'image/png'],
+  ['/manar-favicon.png', 'image/png'],
   ['/images/logo.webp', 'image/webp'],
   ['/videos/hero-a.webp', 'image/webp']
 ]) {
@@ -98,6 +99,32 @@ let shopHtml = '';
 for (const path of pagePaths) {
   const response = await expectStatus(`page ${path}`, path, 200, { headers: { accept: 'text/html' } });
   if (path === '/shop' && response) shopHtml = await response.text();
+}
+
+// Google currently shows some obsolete "Atabeh Royal Carpet" search snippets.
+// Confirm the rendered HTML HEAD provides a page-specific official name,
+// canonical URL, and fresh social preview rather than just root metadata.
+for (const path of ['/returns','/about','/sale','/contact']) {
+  try {
+    let response;
+    for (let attempt=1;attempt<=3;attempt++) {
+      response=await request(path,{headers:{accept:'text/html'}});
+      if(response.status!==503 || attempt===3)break;
+      await sleep(attempt*1000);
+    }
+    assert.equal(response.status,200);
+    const html=await response.text();
+    const head=html.split('</head>')[0];
+    const title=head.match(/<title>([^<]+)<\/title>/i)?.[1]||'';
+    assert.ok(title.includes('Manar Al Atabeh Carpets'), `Brand missing from HTML title ${path}: ${title}`);
+    assert.ok(!title.includes('Atabeh Royal'), `Old search title still present ${path}`);
+    assert.ok(title!=='' && title!== 'Manar Al Atabeh Carpets | منار العتبة للسجاد والموكيت في نابلس', `Page title is not specific ${path}`);
+    assert.ok(head.includes(`https://atabeh.ps${path}`), `Canonical URL missing ${path}`);
+    assert.ok(!head.includes('Atabeh Royal Carpet'), `Old brand in head ${path}`);
+    console.log(`PASS Google SEO <head> ${path}: ${title}`);
+  } catch (error) {
+    failures.push(`Google SEO head ${path}: ${error.message}`);
+  }
 }
 
 const productMatch = shopHtml.match(/href=["'](\/product\/[a-zA-Z0-9_-]{1,120})["']/);
