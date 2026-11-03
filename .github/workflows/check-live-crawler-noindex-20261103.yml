@@ -1,0 +1,31 @@
+name: Check live Google noindex response headers
+on:
+  push:
+    branches:
+      - seo/live-noindex-header-probe-20261103
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check response headers on public site without modifying data
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in login cart account; do
+            pass=false
+            for i in $(seq 1 15); do
+              headers=$(curl -sSL --connect-timeout 6 --max-time 15 -D - -o /dev/null "https://atabeh.ps/$path" | tr -d '\r' || true)
+              if echo "$headers" | grep -iq '^x-robots-tag: noindex, nofollow$'; then
+                echo "NOINDEX_HEADER_PASS /$path attempt=$i"
+                pass=true
+                break
+              fi
+              echo "NOINDEX_HEADER_NOT_YET /$path attempt=$i"
+              sleep 8
+            done
+            test "$pass" = true || { echo "::error::No x-robots-tag noindex for /$path"; exit 2; }
+          done
+          echo "PUBLIC_CRAWL_HEADER_PASS: all critical customer pages protected"
