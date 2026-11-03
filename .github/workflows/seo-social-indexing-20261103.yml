@@ -1,0 +1,25 @@
+name: Atabeh Search Console and social-crawl fix
+on:
+  push:
+    branches:
+      - seo/social-ai-crawl-20261103
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Test noindex, genuine original Reels, and no Supabase regression
+        run: node --test tests/search-private-indexing-social.test.mjs tests/supabase-cutover-guard.test.mjs tests/seo-google-old-name.test.mjs
+      - name: Build the production Cloudflare worker without deploying
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion

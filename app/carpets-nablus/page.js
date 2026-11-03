@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import '../contact/seo-contact.css';
-import { BRAND_AR, BRAND_EN, FACEBOOK_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
+import { BRAND_AR, BRAND_EN, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
 
 export const metadata = {
   title: 'سجاد نابلس | Carpets in Nablus | منار العتبة للسجاد والموكيت',
@@ -42,6 +42,11 @@ export default function CarpetsNablusPage() {
           <p><Link href={branch.pagePath}>تفاصيل الفرع والتواصل</Link></p>
         </article>)}
       </div>
+    </section>
+
+    <section className="container section" aria-label="صور وفيديوهات حقيقية من المعرض">
+      <h2>شاهد صور وفيديوهات منار العتبة للسجاد</h2>
+      <p>للمساعدة في مقارنة أشكال السجاد وخيارات الأرضيات قبل زيارة أحد فرعينا في نابلس، يمكنك مشاهدة <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">الحساب الرسمي لمنار العتبة على إنستغرام</a> أو <a href="https://www.instagram.com/manar_atabeh_company/reel/DeW3h5Ui0GP/" target="_blank" rel="noopener noreferrer">مقطع عرض أرضيات PVC المنشور على الحساب</a>. يتم تأكيد المواصفات والتوافر الفعلي في صفحات المنتجات أو بالتواصل مع المعرض.</p>
     </section>
 
     <section className="container section" aria-label="أسئلة شائعة عن السجاد">

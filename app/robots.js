@@ -1,9 +1,11 @@
 import { SITE_URL } from '../lib/seo';
 
 // Images in the sitemap are delivered through public /api/media/ routes.
-// Keep everything else under /api/ blocked from crawling.
+// Keep private APIs and admin blocked. Customer-facing login/account/cart pages
+// are accessible to crawlers ONLY so they can read noindex and disappear
+// from old Google listings; they contain no public indexable content.
 const publicPaths = ['/', '/api/media/'];
-const privatePaths = ['/admin/', '/account/', '/api/', '/cart/', '/checkout/', '/login/', '/logout/', '/register/'];
+const privatePaths = ['/admin', '/api/'];
 const aiCrawlers = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended'];
 
 export default function robots() {

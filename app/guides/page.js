@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { guides } from '../../lib/carpetGuides';
+import { INSTAGRAM_URL } from '../../lib/businessIdentity';
 
 export const metadata = {
   title: 'أدلة السجاد والموكيت',
@@ -18,6 +19,11 @@ export default function GuidesPage(){
         <p>{guide.description}</p><Link className="text-link" href={`/guides/${guide.slug}`}>اقرأ الدليل ←</Link>
       </article>)}
     </div>
+    <section aria-label="فيديوهات منار العتبة" style={{marginTop:30,padding:'22px 24px',background:'#FDFBE6',border:'1px solid #e8dfd3',borderRadius:14}}>
+      <h2 style={{fontSize:21}}>فيديوهات حقيقية من معرضنا</h2>
+      <p>تعرّف على ألوان وتشطيبات أرضيات PVC من خلال فيديو منشور على حساب منار العتبة في إنستغرام. للمقاسات والأسعار والتوافر، اعتمد على تفاصيل المنتجات الحالية.</p>
+      <p><a className="text-link" href="https://www.instagram.com/manar_atabeh_company/reel/DeW3h5Ui0GP/" target="_blank" rel="noopener noreferrer">شاهد فيديو أرضيات PVC على إنستغرام</a> · <a className="text-link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">جميع فيديوهات وصور منار العتبة</a></p>
+    </section>
     <p style={{marginTop:30}}>هل تريد رؤية المنتجات؟ <Link className="text-link" href="/shop">تصفح السجاد المتاح</Link>.</p>
   </main>;
 }
