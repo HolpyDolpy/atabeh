@@ -32,9 +32,9 @@ export const metadata = {
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,
   icons: {
-    icon: [{ url: '/favicon.png?v=2', type: 'image/png', sizes: '64x64' }, { url: '/icon-192.png?v=2', type: 'image/png', sizes: '192x192' }],
-    shortcut: '/favicon.png?v=2',
-    apple: '/apple-touch-icon.png'
+    icon: [{ url: '/manar-favicon.png', type: 'image/png', sizes: '64x64' }, { url: '/icon-192.png?v=3', type: 'image/png', sizes: '192x192' }],
+    shortcut: '/manar-favicon.png',
+    apple: '/icon-192.png?v=3'
   },
   openGraph: {
     type: 'website',
@@ -72,7 +72,7 @@ export default function RootLayout({ children }) {
         sameAs: [FACEBOOK_URL, INSTAGRAM_URL],
         subOrganization: STORE_BRANCHES.map(branch => ({ '@id': `${SITE_URL}/#store-${branch.id}` })),
         contactPoint: STORE_BRANCHES.map(branch => ({ '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'PS', telephone: branch.telephone, availableLanguage: ['ar'] })),
-        logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
+        logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png?v=3'), width: 512, height: 512 },
       },
       {
         '@type': 'WebSite',
