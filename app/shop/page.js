@@ -1,3 +1,4 @@
+import { brandedPageMetadata } from '../../lib/seo';
 import { Suspense } from 'react';
 import CatalogFilters from '../../components/CatalogFilters';
 import ProductCard from '../../components/ProductCard';
@@ -7,11 +8,11 @@ import { isOnSale } from '../../lib/sale';
 import { getCatalogFilterOptions, getShopProducts } from '../../lib/catalogCache';
 import { toPublicProductCard } from '../../lib/publicMedia';
 
-export const metadata = {
-  title: 'تسوّق السجاد والموكيت في نابلس',
-  description: 'تسوّق السجاد والموكيت لدى منار العتبة للسجاد في نابلس. اختر النوع واللون والنقشة والمقاس، وشاهد السعر قبل الطلب.',
-  alternates: { canonical: '/shop' }
-};
+export const metadata = brandedPageMetadata({
+  title: "سجاد وموكيت نابلس — تسوّق الآن",
+  description: "تسوّق السجاد والموكيت في نابلس لدى Manar Al Atabeh Carpets. تصفح الموديلات والمقاسات والألوان والأسعار المتاحة على موقعنا الرسمي.",
+  path: "/shop"
+});
 
 async function ShopContent({params}){
   const category=String(params?.category||'').slice(0,80), filter=String(params?.filter||'').slice(0,20), size=String(params?.size||'').slice(0,40), pattern=String(params?.pattern||'').slice(0,80), q=String(params?.q||'').slice(0,80).trim(), sort=String(params?.sort||'featured').slice(0,20);

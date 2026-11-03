@@ -6,6 +6,11 @@ import { STORE_BRANCHES } from '../lib/businessIdentity';
 
 export const dynamic = 'force-dynamic';
 
+// Only pages actually refreshed for the November 2026 Manar rebrand get a new lastmod.
+// Do not fabricate a changing timestamp on every sitemap request.
+const rebrandedPaths = new Set(['/', '/about', '/returns', '/sale', '/shop', '/contact', '/shipping', '/privacy']);
+const rebrandLastModified = new Date('2026-11-03T06:00:00.000Z');
+
 const staticPages = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
   { path: '/shop', priority: 0.9, changeFrequency: 'daily' },
@@ -24,7 +29,7 @@ const staticPages = [
 ];
 
 export default async function sitemap() {
-  const base = staticPages.map(({path,...page}) => ({ url: absoluteUrl(path), ...page }));
+  const base = staticPages.map(({path,...page}) => ({ url: absoluteUrl(path), ...page, ...(rebrandedPaths.has(path) ? { lastModified: rebrandLastModified } : {}) }));
   try {
     const products = await prisma.product.findMany({
       where: { active: true },
