@@ -11,7 +11,7 @@ test('old HTTP/www Google results redirect permanently to one HTTPS canonical wi
     ['http://atabeh.ps/returns', 'https://atabeh.ps/returns'],
     ['https://www.atabeh.ps/about', 'https://atabeh.ps/about'],
     ['http://www.atabeh.ps/sale?filter=new', 'https://atabeh.ps/sale?filter=new'],
-    ['http://atabeh.ps/contact#yafa', 'https://atabeh.ps/contact']
+    ['http://atabeh.ps/contact?branch=yafa', 'https://atabeh.ps/contact?branch=yafa']
   ]) {
     const redirect = canonicalDomainRedirect(new Request(source));
     assert.equal(redirect?.status, 301, source);
