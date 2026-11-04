@@ -47,6 +47,7 @@ test('caches repeated public carpet-image GET requests without a second R2 read'
 
   const second = await serveRequestFastPath(new Request(url), env, ctx);
   assert.equal(second.status, 200);
+  assert.equal(second.headers.get('x-atabeh-media-cache'), 'HIT');
   await second.arrayBuffer();
   assert.equal(readCount(), 1);
 });
