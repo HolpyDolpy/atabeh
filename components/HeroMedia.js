@@ -31,7 +31,10 @@ export default function HeroMedia({video,poster}){
     // Full hero video can exceed 50 MB on phones. Show the existing poster first;
     // mobile visitors can still play the video explicitly using its control.
     const mobileViewport=window.matchMedia('(max-width: 640px)').matches;
-    const manualOnly=reducedMotion||slowConnection||mobileViewport;
+    // The built-in clip is under 1 MB; merchant-uploaded videos can exceed 50 MB.
+    // Never auto-download a large R2/legacy hero video just to open the homepage.
+    const bundledLightweightClip=source==='/videos/hero-loop.mp4';
+    const manualOnly=reducedMotion||slowConnection||mobileViewport||!bundledLightweightClip;
     setShowControl(true);
 
     let idleId;
