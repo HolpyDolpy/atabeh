@@ -79,8 +79,44 @@ async function serveInvalidMutation(request,url){
   return null;
 }
 
-async function serveR2Object(request, env, key, { fallThroughWhenMissing = false } = {}) {
+// R2 is persistent storage, but each read still counts as an R2 operation.
+// The regional Cache API keeps repeated public carpet-image requests out of R2.
+// Never cache HTML, authenticated responses, videos, ranges, or error responses.
+const MAX_EDGE_IMAGE_BYTES = 3 * 1024 * 1024;
+function imageCacheRequestEligible(request) {
+  return request.method === 'GET' && !request.headers.has('range') &&
+    !request.headers.has('if-none-match') && !request.headers.has('if-modified-since') &&
+    !request.headers.has('authorization');
+}
+function imageCacheKey(request) {
+  return new Request(request.url, { method: 'GET' });
+}
+async function readEdgeImage(request) {
+  if (!imageCacheRequestEligible(request)) return null;
+  try {
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    return cache ? await cache.match(imageCacheKey(request)) : null;
+  } catch { return null; }
+}
+function cacheEdgeImage(request, response, ctx) {
+  if (!imageCacheRequestEligible(request) || response.status !== 200) return response;
+  if (!/^image\\/(?:avif|jpeg|png|webp|gif)(?:;|$)/i.test(response.headers.get('content-type') || '')) return response;
+  const size = Number(response.headers.get('content-length'));
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_EDGE_IMAGE_BYTES) return response;
+  if (response.headers.has('set-cookie') || /(?:private|no-store)/i.test(response.headers.get('cache-control') || '')) return response;
+  try {
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    if (cache && typeof ctx?.waitUntil === 'function') {
+      ctx.waitUntil(cache.put(imageCacheKey(request), response.clone()).catch(() => {}));
+    }
+  } catch { /* A cache failure must not prevent image delivery. */ }
+  return response;
+}
+
+async function serveR2Object(request, env, key, { fallThroughWhenMissing = false, ctx = null } = {}) {
   if (!key) return new Response('Not found', { status: 404 });
+  const cached = await readEdgeImage(request);
+  if (cached) return cached;
   if (!env?.PRODUCT_MEDIA) return new Response('Media temporarily unavailable', { status: 503 });
 
   try {
@@ -122,14 +158,14 @@ async function serveR2Object(request, env, key, { fallThroughWhenMissing = false
       }
     }
     if (status === 200) headers.set('content-length', String(object.size));
-    return new Response(object.body, { status, headers });
+    return cacheEdgeImage(request, new Response(object.body, { status, headers }), ctx);
   } catch (error) {
     console.error('R2 media fast path failed:', error?.message || error);
     return fallThroughWhenMissing ? null : new Response('Media temporarily unavailable', { status: 503 });
   }
 }
 
-export async function serveRequestFastPath(request, env) {
+export async function serveRequestFastPath(request, env, ctx) {
   const url = new URL(request.url);
   // Temporary cutover guard. Explicitly opt in only during the final
   // source-database freeze; ordinary deployments never block orders.
@@ -199,12 +235,12 @@ export async function serveRequestFastPath(request, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
 
   if (url.pathname.startsWith('/api/media/r2/')) {
-    return serveR2Object(request, env, directMediaKey(url.pathname));
+    return serveR2Object(request, env, directMediaKey(url.pathname), { ctx });
   }
 
   const legacy = legacyMediaKey(url);
   if (legacy.matched) {
-    const migrated = await serveR2Object(request, env, legacy.key, { fallThroughWhenMissing: true });
+    const migrated = await serveR2Object(request, env, legacy.key, { fallThroughWhenMissing: true, ctx });
     if (migrated) return migrated;
   }
 
