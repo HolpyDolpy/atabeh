@@ -24,10 +24,9 @@ async function compressImage(file) {
       el.src = objectUrl;
     });
 
-    // Preserve visible rug weave and room-photo detail on large home sections.
-    // The R2 upload endpoint is capped at 2MB, so resize only very large
-    // originals and use high-quality WebP/JPEG rather than aggressively crushing them.
-    const maxSide = 2400;
+    // Keep enough resolution for zooming into rug texture, but avoid storing
+    // unnecessarily large originals that every mobile shopper would download.
+    const maxSide = 2000;
     const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
     const width = Math.max(1, Math.round(img.naturalWidth * scale));
     const height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -40,14 +39,14 @@ async function compressImage(file) {
     ctx.drawImage(img, 0, 0, width, height);
 
     let type = 'image/webp';
-    let blob = await canvasBlob(canvas, type, 0.9);
+    let blob = await canvasBlob(canvas, type, 0.86);
     if (blob.type !== 'image/webp') {
       type = 'image/jpeg';
-      blob = await canvasBlob(canvas, type, 0.9);
+      blob = await canvasBlob(canvas, type, 0.86);
     }
-    if (blob.size > 1_650_000) blob = await canvasBlob(canvas, type, 0.84);
-    if (blob.size > 1_850_000) blob = await canvasBlob(canvas, type, 0.76);
-    if (blob.size > 1_950_000) throw new Error('الصورة عالية الحجم حتى بعد ضغط عالي الجودة. استخدم صورة أصغر قليلاً أو بصيغة WebP/JPEG.');
+    if (blob.size > 1_150_000) blob = await canvasBlob(canvas, type, 0.80);
+    if (blob.size > 1_450_000) blob = await canvasBlob(canvas, type, 0.74);
+    if (blob.size > 1_950_000) throw new Error('الصورة عالية الحجم حتى بعد الضغط. استخدم صورة أصغر قليلاً أو بصيغة WebP/JPEG.');
     return blob;
   } finally {
     URL.revokeObjectURL(objectUrl);
