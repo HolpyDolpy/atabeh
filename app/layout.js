@@ -27,7 +27,7 @@ export const metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: [BUSINESS_NAME, 'منار العتبة للسجاد والموكيت', 'سجاد نابلس', 'محل سجاد نابلس', 'carpets Nablus', 'carpet store Nablus', 'سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة'],
+  keywords: [BUSINESS_NAME, 'منار العتبة للسجاد والموكيت', 'سجاد نابلس', 'محل سجاد نابلس', 'محلات سجاد في نابلس', 'معارض سجاد نابلس', 'موكيت نابلس', 'carpets Nablus', 'carpet store Nablus', 'rug shop Nablus', 'سجاد', 'سجاد فلسطين', 'موكيت', 'سجاد حسب الطلب', 'سجاد مقاسات خاصة'],
   authors: [{ name: BUSINESS_NAME, url: SITE_URL }],
   creator: BUSINESS_NAME,
   publisher: BUSINESS_NAME,

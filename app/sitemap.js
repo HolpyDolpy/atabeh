@@ -10,6 +10,9 @@ export const dynamic = 'force-dynamic';
 // Do not fabricate a changing timestamp on every sitemap request.
 const rebrandedPaths = new Set(['/', '/about', '/returns', '/sale', '/shop', '/contact', '/shipping', '/privacy']);
 const rebrandLastModified = new Date('2026-11-03T06:00:00.000Z');
+// Update lastmod only for pages whose local-search copy changed on November 4.
+const localSearchUpdatedAt = new Date('2026-11-04T10:00:00.000Z');
+const localSearchPaths = new Set(['/', '/shop', '/carpets-nablus', ...STORE_BRANCHES.map(branch => branch.pagePath)]);
 
 const staticPages = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
@@ -29,7 +32,7 @@ const staticPages = [
 ];
 
 export default async function sitemap() {
-  const base = staticPages.map(({path,...page}) => ({ url: absoluteUrl(path), ...page, ...(rebrandedPaths.has(path) ? { lastModified: rebrandLastModified } : {}) }));
+  const base = staticPages.map(({path,...page}) => ({ url: absoluteUrl(path), ...page, ...(localSearchPaths.has(path) ? { lastModified: localSearchUpdatedAt } : rebrandedPaths.has(path) ? { lastModified: rebrandLastModified } : {}) }));
   try {
     const products = await prisma.product.findMany({
       where: { active: true },

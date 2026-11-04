@@ -1,4 +1,5 @@
 import { brandedPageMetadata } from '../../lib/seo';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import CatalogFilters from '../../components/CatalogFilters';
 import ProductCard from '../../components/ProductCard';
@@ -9,8 +10,8 @@ import { getCatalogFilterOptions, getShopProducts } from '../../lib/catalogCache
 import { toPublicProductCard } from '../../lib/publicMedia';
 
 export const metadata = brandedPageMetadata({
-  title: "سجاد وموكيت نابلس — تسوّق الآن",
-  description: "تسوّق السجاد والموكيت في نابلس لدى Manar Al Atabeh Carpets. تصفح الموديلات والمقاسات والألوان والأسعار المتاحة على موقعنا الرسمي.",
+  title: "تسوّق سجاد وموكيت في نابلس",
+  description: "متجر منار العتبة للسجاد والموكيت في نابلس. قارن موديلات السجاد والألوان والمقاسات والأسعار، وتعرّف على فرعي شارع يافا وغرناطة.",
   path: "/shop"
 });
 
@@ -51,5 +52,5 @@ async function ShopContent({params}){
 
 export default async function Shop({searchParams}){
   const params=await searchParams;
-  return <main id="main-content"><div className="page-title shop-title shop-title-v5"><div className="container"><span className="eyebrow">Manar Al Atabeh Carpets</span><h1>تسوّق السجاد</h1><p>اختر ما يناسب مكانك. صفّ حسب النوع والمقاس والنقشة.</p></div></div><section className="section section-v5"><Suspense fallback={<div className="container"><PageSkeleton kind="filters"/></div>}><ShopContent params={params}/></Suspense></section></main>;
+  return <main id="main-content"><div className="page-title shop-title shop-title-v5"><div className="container"><span className="eyebrow">Manar Al Atabeh Carpets</span><h1>سجاد وموكيت في نابلس</h1><p>تبحث عن محل سجاد في نابلس؟ تصفّح خيارات منار العتبة، ثم صفِّ السجاد حسب النوع والمقاس والنقشة والسعر.</p><p><Link href="/carpets-nablus">دليل محلات السجاد في نابلس</Link> · <Link href="/locations/yafa">معرض شارع يافا</Link> · <Link href="/locations/granada">معرض شارع غرناطة</Link></p></div></div><section className="section section-v5"><Suspense fallback={<div className="container"><PageSkeleton kind="filters"/></div>}><ShopContent params={params}/></Suspense></section></main>;
 }

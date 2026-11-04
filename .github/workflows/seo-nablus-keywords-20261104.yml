@@ -1,0 +1,25 @@
+name: Verify Nablus carpet and moquette SEO intent
+on:
+  push:
+    branches:
+      - seo/nablus-intent-keywords-20261104
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      DATABASE_URL: postgresql://build:build@127.0.0.1:5432/atabeh_build
+      APP_URL: https://atabeh.ps
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Verify local search content, brand, cloud cache and Supabase safety
+        run: node --test tests/nablus-keyword-intent.test.mjs tests/seo-independent-business.test.mjs tests/seo-google-old-name.test.mjs tests/cloudflare-public-edge-cache.test.mjs tests/supabase-cutover-guard.test.mjs tests/private-noindex-edge.test.mjs
+      - name: Build Cloudflare Worker without deploying
+        run: npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
