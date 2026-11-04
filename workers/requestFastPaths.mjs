@@ -95,7 +95,12 @@ async function readEdgeImage(request) {
   if (!imageCacheRequestEligible(request)) return null;
   try {
     const cache = typeof caches !== 'undefined' ? caches.default : null;
-    return cache ? await cache.match(imageCacheKey(request)) : null;
+    if (!cache) return null;
+    const hit = await cache.match(imageCacheKey(request));
+    if (!hit) return null;
+    const headers = new Headers(hit.headers);
+    headers.set('x-atabeh-media-cache', 'HIT');
+    return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
   } catch { return null; }
 }
 function cacheEdgeImage(request, response, ctx) {
@@ -104,6 +109,7 @@ function cacheEdgeImage(request, response, ctx) {
   const size = Number(response.headers.get('content-length'));
   if (!Number.isFinite(size) || size <= 0 || size > MAX_EDGE_IMAGE_BYTES) return response;
   if (response.headers.has('set-cookie') || /(?:private|no-store)/i.test(response.headers.get('cache-control') || '')) return response;
+  response.headers.set('x-atabeh-media-cache', 'MISS');
   try {
     const cache = typeof caches !== 'undefined' ? caches.default : null;
     if (cache && typeof ctx?.waitUntil === 'function') {
