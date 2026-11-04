@@ -2,6 +2,7 @@ import { prisma } from '../../../../../lib/db';
 import { isEmbeddedImage } from '../../../../../lib/publicMedia';
 import { isLegacyMedia, legacyR2Key } from '../../../../../lib/legacyMediaKeys';
 import { getProductMediaStorage } from '../../../../../lib/r2';
+import { readCachedPublicImage, cachePublicImage } from '../../../../../lib/edgeMediaCache';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -70,10 +71,13 @@ async function serve(request,{params}){
   const key=legacyR2Key(type,id,version);
   if(!key)return new Response('Not found',{status:404});
 
+  const cached=await readCachedPublicImage(request);
+  if(cached)return cached;
+
   // Once a cron batch copies the object, requests hit private R2 first. No
   // PostgreSQL image query, Base64 decode or Vercel Blob transfer is needed.
   const migrated=await migratedResponse(request,key);
-  if(migrated)return migrated;
+  if(migrated)return cachePublicImage(request,migrated);
 
   const source=await loadImage(type,id);
   if(!isLegacyMedia(source))return new Response('Not found',{status:404});
