@@ -1,0 +1,29 @@
+name: Mobile Lighthouse audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'public/**'
+      - 'next.config.mjs'
+      - '.github/workflows/mobile-lighthouse.yml'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run mobile and desktop Lighthouse against live storefront
+        run: |
+          mkdir -p lighthouse-results
+          for device in mobile desktop; do
+            if [ "$device" = mobile ]; then preset=""; else preset="--preset=desktop"; fi
+            npx --yes lighthouse@12 https://atabeh.ps/ --chrome-flags="--headless --no-sandbox" $preset --output=json --output=html --output-path="./lighthouse-results/home-$device" --quiet
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-home-reports
+          path: lighthouse-results/
+          retention-days: 14
