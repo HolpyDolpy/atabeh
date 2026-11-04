@@ -3,11 +3,11 @@ import '../contact/seo-contact.css';
 import { BRAND_AR, BRAND_EN, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../../lib/businessIdentity';
 
 export const metadata = {
-  title: { absolute: 'محلات سجاد في نابلس | منار العتبة للسجاد والموكيت | Manar Al Atabeh Carpets' }
-  description: 'تبحث عن محلات سجاد في نابلس أو معرض موكيت؟ منار العتبة للسجاد والموكيت بفرعين في شارع يافا وشارع غرناطة. تصفّح الموديلات والمقاسات والأسعار.'
+  title: { absolute: 'محلات سجاد في نابلس | منار العتبة للسجاد والموكيت | Manar Al Atabeh Carpets' },
+  description: 'تبحث عن محلات سجاد في نابلس أو معرض موكيت؟ منار العتبة للسجاد والموكيت بفرعين في شارع يافا وشارع غرناطة. تصفّح الموديلات والمقاسات والأسعار.',
   alternates: { canonical: '/carpets-nablus' },
   openGraph: {
-    title: 'محلات السجاد والموكيت في نابلس | Manar Al Atabeh Carpets'
+    title: 'محلات السجاد والموكيت في نابلس | Manar Al Atabeh Carpets',
     description: 'تعرّف على تشكيلات السجاد والمقاسات المتاحة وفرعَي منار العتبة للسجاد في نابلس.',
     url: '/carpets-nablus'
   }
