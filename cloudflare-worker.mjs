@@ -53,7 +53,7 @@ export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
     if (redirect) return redirect;
-    const fastResponse = await serveRequestFastPath(request, env);
+    const fastResponse = await serveRequestFastPath(request, env, ctx);
     if (fastResponse) return enforceCustomerNoindex(request, fastResponse);
     const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
     return enforceCustomerNoindex(request, response);
