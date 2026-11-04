@@ -100,7 +100,7 @@ async function readEdgeImage(request) {
 }
 function cacheEdgeImage(request, response, ctx) {
   if (!imageCacheRequestEligible(request) || response.status !== 200) return response;
-  if (!/^image\\/(?:avif|jpeg|png|webp|gif)(?:;|$)/i.test(response.headers.get('content-type') || '')) return response;
+  if (!/^image\/(?:avif|jpeg|png|webp|gif)(?:;|$)/i.test(response.headers.get('content-type') || '')) return response;
   const size = Number(response.headers.get('content-length'));
   if (!Number.isFinite(size) || size <= 0 || size > MAX_EDGE_IMAGE_BYTES) return response;
   if (response.headers.has('set-cookie') || /(?:private|no-store)/i.test(response.headers.get('cache-control') || '')) return response;
