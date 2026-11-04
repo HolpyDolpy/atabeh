@@ -1,4 +1,5 @@
 import { getProductMediaStorage } from '../../../../../lib/r2';
+import { readCachedPublicImage, cachePublicImage } from '../../../../../lib/edgeMediaCache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,9 @@ function mediaKey(params) {
 async function serve(request, context, headOnly = false) {
   const key = mediaKey(await context.params);
   if (!key) return new Response('Not found', { status: 404 });
+
+  const cached = await readCachedPublicImage(request);
+  if (cached) return cached;
 
   try {
     const { bucket } = await getProductMediaStorage();
@@ -61,7 +65,7 @@ async function serve(request, context, headOnly = false) {
 
     if (status === 200) headers.set('content-length', String(object.size));
     // Stream bytes directly to the browser; do not allocate a large ArrayBuffer.
-    return new Response(object.body, { status, headers });
+    return cachePublicImage(request, new Response(object.body, { status, headers }));
   } catch (error) {
     console.error('R2 media request failed:', error?.message || error);
     return new Response('Media temporarily unavailable', { status: 503 });
