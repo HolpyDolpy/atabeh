@@ -26,5 +26,5 @@ test('SEO response wrapper does not affect products, static assets or mutations'
 });
 test('Supabase cache revision changed to evict all old legacy-index HTML',()=>{
   const code=readFileSync(new URL('../workers/publicEdgeCache.mjs',import.meta.url),'utf8');
-  assert.match(code,/\? 'v5' : 'v2'/);
+  assert.match(code,/\? 'v6' : 'v2'/);
 });
