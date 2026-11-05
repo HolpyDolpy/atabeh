@@ -27,7 +27,7 @@ function CategorySection({categories}){
 
 function FeaturedSection({featured}){
   if(!featured.length) return null;
-  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات منار العتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map(product=><ProductCard key={product.id} product={product}/>)}</div></div></section>;
+  return <section className="section alt section-v7 home-best-v30 home-best-v31 atabeh-best-v32 atabeh-featured-v35"><div className="container"><div className="section-head section-head-v7"><div><span className="eyebrow">اختيارات منار العتبة</span><h2>سجادات اخترناها لك بعناية.</h2><p className="section-copy">تصاميم مميزة تستحق نظرة أقرب، مع صور واضحة وأسعار ومقاسات متاحة.</p></div><Link className="text-link atabeh-text-hover-v33" href="/shop"><span className="atabeh-word-v33">اكتشف كل السجاد</span></Link></div><div className="grid products products-v5 atabeh-products-grid-v30">{featured.slice(0,5).map((product,index)=><ProductCard key={product.id} product={product} priority={index<2}/>)}</div></div></section>;
 }
 
 function MostExpensiveSection({products}){
@@ -113,6 +113,7 @@ export default async function Home(){
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
   return <main id="main-content">
+    {home.heroPoster&&<link rel="preload" as="image" href={home.heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>
     <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Manar Al Atabeh Carpets" style={{backgroundImage:`url("${home.heroPoster}")`}}>
       <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
