@@ -46,7 +46,7 @@ test('XML sitemap uses a truthful update date only on changed local pages', () =
 test('Supabase cache is invalidated without changing database activation controls', () => {
   const cache=read('workers/publicEdgeCache.mjs');
   const wrangler=JSON.parse(read('wrangler.jsonc'));
-  assert.match(cache, /\? 'v6' : 'v2'/);
+  assert.match(cache, /\? 'v7' : 'v2'/);
   assert.equal(wrangler.vars?.ATABEH_DB_PROVIDER, 'supabase');
   assert.equal(wrangler.vars?.ATABEH_SUPABASE_CUTOVER_APPROVED, '2026-11-02');
   assert.equal(wrangler.hyperdrive?.[0]?.binding, 'HYPERDRIVE');
