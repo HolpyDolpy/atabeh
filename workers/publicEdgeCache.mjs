@@ -9,9 +9,11 @@ function pageCacheRevision(env) {
     env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v6' : 'v2';
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
+// Only editorial and informational routes are cacheable as anonymous HTML.
+ // Cart, checkout, account, and auth pages stay dynamic even without a cookie:
+ // they are customer flows and must never be placed in a shared HTML cache.
 const STATIC_PUBLIC_PAGES = new Set([
-  '/about','/contact','/privacy','/returns','/shipping','/cart','/checkout',
-  '/login','/register','/verify-email','/logout','/account'
+  '/about','/contact','/privacy','/returns','/shipping'
 ]);
 
 function normalizedPath(pathname){
