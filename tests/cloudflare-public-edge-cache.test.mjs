@@ -35,11 +35,12 @@ test('shop query arguments are distinct cache keys',async()=>{
   await servePublicPage(page('/shop?category=red'),{},ctx,render);
   assert.equal(renders,2);
 });
-test('admin, API, logged-in, POST and Next RSC traffic bypasses cache',()=>{
+test('admin, customer flows, API, POST and Next RSC traffic bypass cache',()=>{
   assert.equal(publicPageTtl(page('/admin')),0);
-  assert.equal(publicPageTtl(page('/account')),300);
-  assert.equal(publicPageTtl(page('/cart')),300);
-  assert.equal(publicPageTtl(page('/checkout')),300);
+  for (const path of ['/account','/cart','/checkout','/login','/register','/verify-email','/logout']) {
+    assert.equal(publicPageTtl(page(path)),0);
+  }
+  assert.equal(publicPageTtl(page('/about')),300);
   assert.equal(publicPageTtl(page('/api/auth/session')),0);
   assert.equal(publicPageTtl(page('/shop?auth=token')),0);
   assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',cookie:'atabeh_session=123'}})),0);
