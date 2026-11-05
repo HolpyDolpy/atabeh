@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import ResponsiveStoreImage from './ResponsiveStoreImage';
 
 const OPTIMIZED_STATIC_IMAGES = new Map([
   ['/images/hero.png', '/images/hero.webp'],
@@ -41,7 +42,7 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
     const dimensions = fill
       ? { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', maxWidth: '100%' }
       : { maxWidth: '100%', height: 'auto' };
-    return <img
+    return <ResponsiveStoreImage
       src={supportsCloudflareResize ? cloudflareImageUrl(safeSrc, 640) : safeSrc}
       srcSet={srcSet}
       sizes={sizes}
@@ -52,14 +53,7 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
       width={fill ? undefined : width}
       height={fill ? undefined : height}
       style={{ ...dimensions, ...style }}
-      onError={event => {
-        const image = event.currentTarget;
-        if (supportsCloudflareResize && image.currentSrc.includes('/cdn-cgi/image/')) {
-          image.removeAttribute('srcset');
-          image.src = safeSrc;
-        }
-        onError?.(event);
-      }}
+      fallbackSrc={supportsCloudflareResize ? safeSrc : undefined}
       {...imageProps}
     />;
   }
