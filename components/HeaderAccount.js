@@ -19,10 +19,10 @@ export default function HeaderAccount(){
   const signedIn=Boolean(session?.authenticated);
   return <>
     {session?.role==='ADMIN' && <Link className="icon-link admin-only-link" href="/admin" aria-label="الإدارة"><Icon name="grid"/><span>الإدارة</span></Link>}
-    <Link className="icon-link" href={signedIn?'/account':'/login'} aria-label="الحساب"><Icon name="user"/><span>{signedIn?'حسابي':'دخول'}</span></Link>
+    <Link className="icon-link" href={signedIn?'/account':'/login'}><Icon name="user"/><span>{signedIn?'حسابي':'دخول'}</span></Link>
   </>;
 }
 
 export function HeaderAccountFallback(){
-  return <Link className="icon-link" href="/login" aria-label="الحساب"><Icon name="user"/><span>دخول</span></Link>;
+  return <Link className="icon-link" href="/login"><Icon name="user"/><span>دخول</span></Link>;
 }
