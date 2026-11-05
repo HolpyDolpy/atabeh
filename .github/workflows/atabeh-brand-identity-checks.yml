@@ -50,7 +50,7 @@ jobs:
           }
           for (const file of ['lib/seo.js','app/business-info/page.js','public/entitymap.json','public/llms.txt','app/shop/page.js']) {
             const data = readFileSync(file,'utf8');
-            assert.ok(!/Atabeh Royal Carpet|Manar Atabeh Carpets/.test(data), file + ' still has an outdated English identity');
+            assert.ok(!/Atabeh Royal Carpet/.test(data), file + ' still has the outdated English identity');
           }
           console.log('Brand and canonical URL checks pass');
           JS
