@@ -37,11 +37,14 @@ const NOINDEX_CUSTOMER_PATHS = new Set([
   '/verify-email', '/forgot-password', '/reset-password'
 ]);
 export function enforceCustomerNoindex(request, response) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
   const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
   if (!NOINDEX_CUSTOMER_PATHS.has(pathname)) return response;
   const headers = new Headers(response.headers);
   headers.set('X-Robots-Tag', 'noindex, nofollow');
+  // Customer-flow HTML must remain private even when the framework emits
+  // an s-maxage hint for an otherwise static route.
+  headers.set('Cache-Control', 'private, no-store');
+  headers.delete('Surrogate-Control');
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -52,8 +55,8 @@ export function enforceCustomerNoindex(request, response) {
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
-    if (redirect) return redirect;
-    const fastResponse = await serveRequestFastPath(request, env);
+    if (redirect) return enforceCustomerNoindex(request, redirect);
+    const fastResponse = await serveRequestFastPath(request, env, ctx);
     if (fastResponse) return enforceCustomerNoindex(request, fastResponse);
     const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
     return enforceCustomerNoindex(request, response);

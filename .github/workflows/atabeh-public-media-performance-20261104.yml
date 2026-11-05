@@ -1,0 +1,51 @@
+name: Atabeh public media cache and mobile Lighthouse
+on:
+  push:
+    branches:
+      - perf/cloudflare-media-cache-20261104
+  pull_request:
+    branches:
+      - migration/cloudflare-supabase
+  workflow_dispatch:
+
+jobs:
+  media-cache-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Parse Worker entry points
+        run: |
+          node --check cloudflare-worker.mjs
+          node --check workers/requestFastPaths.mjs
+          node --check workers/publicEdgeCache.mjs
+      - name: Verify media and private-session cache boundaries
+        run: node --test tests/public-image-cache.test.mjs tests/cloudflare-public-edge-cache.test.mjs
+
+  lighthouse-live-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Mobile and desktop report for currently deployed atabeh.ps
+        shell: bash
+        run: |
+          mkdir -p lighthouse
+          for device in mobile desktop; do
+            if [ "$device" = desktop ]; then preset="--preset=desktop"; else preset=""; fi
+            npx --yes lighthouse@12 https://atabeh.ps/ \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              $preset --only-categories=performance,accessibility,best-practices,seo \
+              --output=json --output=html --output-path="./lighthouse/atabeh-$device" --quiet
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atabeh-live-lighthouse-reports
+          path: lighthouse/
+          retention-days: 14
