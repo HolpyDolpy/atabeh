@@ -11,6 +11,12 @@ const OPTIMIZED_STATIC_IMAGES = new Map([
   ['/images/rug-gray.png', '/images/rug-gray.webp']
 ]);
 
+const RESPONSIVE_WIDTHS = [320, 480, 640, 960, 1280, 1600];
+
+function cloudflareImageUrl(src, width) {
+  return `/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down${src}`;
+}
+
 function canUseOptimizer(src) {
   const value = String(src || '');
   // Database-backed and Blob media are already compressed and CDN-cached.
@@ -27,12 +33,18 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
   if (!canUseOptimizer(safeSrc)) {
     // next/image's fill positioning is not inherited by a plain img.
     // Remote / R2 images must receive explicit dimensions and object-fit.
-    const { style, ...imageProps } = props;
+    const { style, onError, ...imageProps } = props;
+    const supportsCloudflareResize = safeSrc.startsWith('/api/media/');
+    const srcSet = supportsCloudflareResize
+      ? RESPONSIVE_WIDTHS.map(width => `${cloudflareImageUrl(safeSrc, width)} ${width}w`).join(', ')
+      : undefined;
     const dimensions = fill
       ? { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', maxWidth: '100%' }
       : { maxWidth: '100%', height: 'auto' };
     return <img
-      src={safeSrc}
+      src={supportsCloudflareResize ? cloudflareImageUrl(safeSrc, 640) : safeSrc}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
@@ -40,6 +52,14 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
       width={fill ? undefined : width}
       height={fill ? undefined : height}
       style={{ ...dimensions, ...style }}
+      onError={event => {
+        const image = event.currentTarget;
+        if (supportsCloudflareResize && image.currentSrc.includes('/cdn-cgi/image/')) {
+          image.removeAttribute('srcset');
+          image.src = safeSrc;
+        }
+        onError?.(event);
+      }}
       {...imageProps}
     />;
   }
