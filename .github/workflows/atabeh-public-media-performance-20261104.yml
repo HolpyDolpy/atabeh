@@ -5,7 +5,7 @@ on:
       - perf/cloudflare-media-cache-20261104
   pull_request:
     branches:
-      - seo/nablus-intent-keywords-20261104
+      - migration/cloudflare-supabase
   workflow_dispatch:
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
           node --check workers/requestFastPaths.mjs
           node --check workers/publicEdgeCache.mjs
       - name: Verify media and private-session cache boundaries
-        run: node --test tests/public-image-cache.test.mjs
+        run: node --test tests/public-image-cache.test.mjs tests/cloudflare-public-edge-cache.test.mjs
 
   lighthouse-live-baseline:
     runs-on: ubuntu-latest
