@@ -116,7 +116,7 @@ test('expired R2 HTML is served while a safe refresh runs in the background',asy
     body:new TextEncoder().encode('<html>safe stale product</html>'),
     customMetadata:{expiresAt:String(Date.now()-1000)},
     httpMetadata:{contentType:'text/html; charset=utf-8'}
-  }]);
+  }]]);
   const bucket={
     async get(key){
       const value=objects.get(key);if(!value)return null;
