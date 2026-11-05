@@ -86,3 +86,11 @@
 @media(prefers-reduced-motion:reduce) {
   .admin-featured-product-v35 {transition:none;}
 }
+
+/* Accessibility and image density corrections from live Lighthouse. */
+.product-card-v5 .product-body-v5 .category-label-v5,
+.product-card-v5 .product-body-v5>.small {color:#6a6259;}
+.product-card-v5 .product-body-v5 .product-card-price del {color:#70645a;}
+@media(max-width:620px) {
+  .atabeh-explore-all-inner-v32 {gap:32px;}
+}
