@@ -99,3 +99,6 @@
 @media(max-width:620px) {
   .atabeh-explore-all-v32 {margin-top:104px;}
 }
+
+.shop-load-more-v1 {display:flex;align-items:center;justify-content:center;gap:12px;margin:28px 0 8px;}
+.shop-load-more-v1>span {color:#6a6259;font-size:13px;font-variant-numeric:tabular-nums;}
