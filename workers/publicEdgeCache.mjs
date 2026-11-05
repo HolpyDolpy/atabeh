@@ -12,9 +12,25 @@ const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 // Only editorial and informational routes are cacheable as anonymous HTML.
 // Cart, checkout, account, and auth pages stay dynamic even without a cookie:
 // they are customer flows and must never be placed in a shared HTML cache.
+const staleRefreshStartedAt=new Map();
 const STATIC_PUBLIC_PAGES = new Set([
   '/about','/contact','/privacy','/returns','/shipping'
 ]);
+
+function shouldRefreshStalePage(key){
+  const now=Date.now();
+  const last=staleRefreshStartedAt.get(key)||0;
+  if(now-last<30_000)return false;
+  staleRefreshStartedAt.set(key,now);
+  for(const [candidate,started] of staleRefreshStartedAt){
+    if(now-started>120_000)staleRefreshStartedAt.delete(candidate);
+  }
+  if(staleRefreshStartedAt.size>300){
+    const oldest=staleRefreshStartedAt.keys().next().value;
+    if(oldest)staleRefreshStartedAt.delete(oldest);
+  }
+  return true;
+}
 
 function normalizedPath(pathname){
   return pathname.length>1&&pathname.endsWith('/')?pathname.slice(0,-1):pathname;
@@ -141,7 +157,7 @@ export async function servePublicPage(request,env,ctx,render){
       const task=(async()=>{
         try{await cache.put(key,durable.clone())}
         catch(error){console.warn('Atabeh regional cache fill unavailable:',error?.message||error)}
-        if(!stale)return;
+        if(!stale||!shouldRefreshStalePage(key.url))return;
         try{
           const refreshed=await render(request,env,ctx);
           await storeRenderedPage(request,refreshed,env,cache,key,ttl);
