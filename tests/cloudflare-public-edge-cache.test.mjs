@@ -76,7 +76,7 @@ test('public cache rules exclude unknown paths and unsafe product keys',()=>{
   assert.equal(publicPageTtl(page('/product/%2fslash')),0);
   assert.equal(publicPageTtl(page('/?token=a')),0);
   assert.equal(publicPageTtl(page('/verify-email?email=private@example.com')),0);
-  assert.equal(publicPageTtl(page('/login?verified=1')),300);
+  assert.equal(publicPageTtl(page('/login?verified=1')),0);
 });
 
 test('R2 provides a global second-level cache after the regional cache is empty',async()=>{
@@ -116,7 +116,7 @@ test('expired R2 HTML is served while a safe refresh runs in the background',asy
     body:new TextEncoder().encode('<html>safe stale product</html>'),
     customMetadata:{expiresAt:String(Date.now()-1000)},
     httpMetadata:{contentType:'text/html; charset=utf-8'}
-  }]]);
+  }]);
   const bucket={
     async get(key){
       const value=objects.get(key);if(!value)return null;
