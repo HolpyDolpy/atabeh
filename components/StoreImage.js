@@ -12,7 +12,7 @@ const OPTIMIZED_STATIC_IMAGES = new Map([
   ['/images/rug-gray.png', '/images/rug-gray.webp']
 ]);
 
-const RESPONSIVE_WIDTHS = [320, 480, 640, 960, 1280, 1600];
+const RESPONSIVE_WIDTHS = [320, 400, 480, 640, 960, 1280, 1600];
 
 function cloudflareImageUrl(src, width) {
   return `/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down${src}`;
