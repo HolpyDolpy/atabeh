@@ -10,8 +10,8 @@ function pageCacheRevision(env) {
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 // Only editorial and informational routes are cacheable as anonymous HTML.
- // Cart, checkout, account, and auth pages stay dynamic even without a cookie:
- // they are customer flows and must never be placed in a shared HTML cache.
+// Cart, checkout, account, and auth pages stay dynamic even without a cookie:
+// they are customer flows and must never be placed in a shared HTML cache.
 const STATIC_PUBLIC_PAGES = new Set([
   '/about','/contact','/privacy','/returns','/shipping'
 ]);
@@ -38,10 +38,7 @@ export function publicPageTtl(request) {
   }
   if(/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname))
     return u.search?0:30;
-  if(STATIC_PUBLIC_PAGES.has(pathname)){
-    if(!u.search)return 300;
-    if(pathname==='/login'&&u.searchParams.size===1&&u.searchParams.get('verified')==='1')return 300;
-  }
+  if(STATIC_PUBLIC_PAGES.has(pathname)) return u.search ? 0 : 300;
   return 0;
 }
 
