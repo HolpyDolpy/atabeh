@@ -14,7 +14,7 @@ const VIDEO_TYPES=new Set(['video/mp4','video/webm','video/quicktime']);
 const IMAGE_TYPES=new Set(['image/jpeg','image/png','image/webp']);
 
 function fresh(){
-  return {phase:0,cursor:'',slot:0,completedCycles:0,copied:0,bytes:0,
+  return {phase:0,cursor:'',slot:0,completedCycles:0,optimizationCycles:0,copied:0,bytes:0,
     alreadyPresent:0,ignored:0,failed:0,retry:0,lastRun:''};
 }
 async function loadState(bucket){
@@ -62,14 +62,14 @@ function sourceSlots(phase,row){
 async function nextSlot(db,state){
   const phase=state.phase;
   const sql=phase===0
-    ? 'SELECT id,image,"updatedAt" FROM public."Product" WHERE id > $1 ORDER BY id LIMIT 1'
+    ? `SELECT id,image,"updatedAt" FROM public."Product" WHERE id > $1 AND (image LIKE 'data:image/%' OR image LIKE '%blob.vercel-storage.com/%') ORDER BY id LIMIT 1`
     : phase===1
-    ? 'SELECT id,image FROM public."Category" WHERE id > $1 ORDER BY id LIMIT 1'
+    ? `SELECT id,image FROM public."Category" WHERE id > $1 AND (image LIKE 'data:image/%' OR image LIKE '%blob.vercel-storage.com/%') ORDER BY id LIMIT 1`
     : phase===2
-    ? 'SELECT id,image,"updatedAt" FROM public."Variant" WHERE id > $1 ORDER BY id LIMIT 1'
+    ? `SELECT id,image,"updatedAt" FROM public."Variant" WHERE id > $1 AND (image LIKE 'data:image/%' OR image LIKE '%blob.vercel-storage.com/%') ORDER BY id LIMIT 1`
     : phase===3
-    ? 'SELECT id,gallery,"updatedAt" FROM public."Product" WHERE id > $1 ORDER BY id LIMIT 1'
-    : 'SELECT "key",value FROM public."SiteSetting" WHERE "key" > $1 ORDER BY "key" LIMIT 1';
+    ? `SELECT id,gallery,"updatedAt" FROM public."Product" WHERE id > $1 AND (gallery::text LIKE '%data:image/%' OR gallery::text LIKE '%blob.vercel-storage.com/%') ORDER BY id LIMIT 1`
+    : `SELECT "key",value FROM public."SiteSetting" WHERE "key" > $1 AND (value LIKE '%data:image/%' OR value LIKE '%blob.vercel-storage.com/%') ORDER BY "key" LIMIT 1`;
   const {rows}=await db.query(sql,[state.cursor]);
   if(!rows.length){
     state.phase++;
@@ -227,6 +227,12 @@ export async function runAutomaticMediaCopy(env){
   }
   const bucket=env.PRODUCT_MEDIA;
   let state=await loadState(bucket);
+  // The first two complete, filtered passes cover current legacy media and
+  // give transient source failures one retry. New uploads are written to R2.
+  if((state.optimizationCycles||0)>=2){
+    console.log('Automatic media copy complete; no recurring database scan needed');
+    return;
+  }
   const db=new pg.Client({
     connectionString,
     connectionTimeoutMillis:9000,
@@ -237,7 +243,11 @@ export async function runAutomaticMediaCopy(env){
     let work=0,steps=0;
     while(work<MAX_ITEMS_PER_RUN&&steps++<MAX_STEPS){
       const next=await nextSlot(db,state);
-      if(next?.endOfCycle){await saveState(bucket,state);break}
+      if(next?.endOfCycle){
+        state.optimizationCycles=(state.optimizationCycles||0)+1;
+        await saveState(bucket,state);
+        break;
+      }
       if(!next)continue;
       const item=next.candidate;
       if(!item){state.slot++;continue}
@@ -266,7 +276,7 @@ export async function runAutomaticMediaCopy(env){
     await saveState(bucket,state);
     console.log('Media copy batch:',JSON.stringify({
       copied:state.copied,bytes:state.bytes,phase:TABLES[state.phase],
-      completedCycles:state.completedCycles,errors:state.failed
+      completedCycles:state.completedCycles,optimizationCycles:state.optimizationCycles,errors:state.failed
     }));
   }catch(error){
     console.error('Automatic media copy postponed:',error?.message||error);
