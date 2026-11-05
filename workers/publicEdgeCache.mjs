@@ -1,12 +1,12 @@
 // Cloudflare Free: keep repeated anonymous page views out of Next.js/Prisma.
 // Cache API is the fast regional L1; R2 is a small global L2 so a request in a
 // new Cloudflare region does not have to cold-start the full Next.js runtime.
-// Bump after SEO/branding releases so regional and R2 HTML snapshots cannot reuse old identity text.
+// Bump after public HTML changes so regional and R2 snapshots cannot hide updated page hints.
 // Keep the old cache namespace while the original DB is still active.
 // Use a separate namespace automatically when the TWO cutover flags are set.
 function pageCacheRevision(env) {
   return env?.ATABEH_DB_PROVIDER === 'supabase' &&
-    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v6' : 'v2';
+    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v7' : 'v2';
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 // Only editorial and informational routes are cacheable as anonymous HTML.
