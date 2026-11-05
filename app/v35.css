@@ -94,3 +94,8 @@
 @media(max-width:620px) {
   .atabeh-explore-all-inner-v32 {gap:32px;}
 }
+
+/* Keep the final browse CTA clear of the preceding product-card hit areas on small screens. */
+@media(max-width:620px) {
+  .atabeh-explore-all-v32 {margin-top:104px;}
+}
