@@ -12,10 +12,10 @@ const OPTIMIZED_STATIC_IMAGES = new Map([
   ['/images/rug-gray.png', '/images/rug-gray.webp']
 ]);
 
-const RESPONSIVE_WIDTHS = [320, 400, 480, 640, 960, 1280, 1600];
+const RESPONSIVE_WIDTHS = [160, 240, 320, 400, 480, 640, 960, 1280, 1600];
 
-function cloudflareImageUrl(src, width) {
-  return `/cdn-cgi/image/width=${width},quality=75,format=auto,fit=scale-down${src}`;
+function cloudflareImageUrl(src, width, quality = 75) {
+  return `/cdn-cgi/image/width=${width},quality=${quality},format=auto,fit=scale-down${src}`;
 }
 
 function canUseOptimizer(src) {
@@ -28,22 +28,22 @@ function canUseOptimizer(src) {
   return value.startsWith('/') || /^https:\/\/images\.unsplash\.com\//i.test(value);
 }
 
-export default function StoreImage({ src, alt, priority = false, fill = false, sizes, width, height, ...props }) {
+export default function StoreImage({ src, alt, priority = false, fill = false, sizes, width, height, quality = 75, ...props }) {
   const originalSrc = String(src || '/images/rug-1.webp');
   const safeSrc = OPTIMIZED_STATIC_IMAGES.get(originalSrc) || originalSrc;
-  if (!canUseOptimizer(safeSrc)) {
+  if (!canUseOptimizer(safeSrc) || safeSrc.startsWith('/images/')) {
     // next/image's fill positioning is not inherited by a plain img.
     // Remote / R2 images must receive explicit dimensions and object-fit.
     const { style, onError, ...imageProps } = props;
-    const supportsCloudflareResize = safeSrc.startsWith('/api/media/');
+    const supportsCloudflareResize = safeSrc.startsWith('/api/media/') || safeSrc.startsWith('/images/');
     const srcSet = supportsCloudflareResize
-      ? RESPONSIVE_WIDTHS.map(width => `${cloudflareImageUrl(safeSrc, width)} ${width}w`).join(', ')
+      ? RESPONSIVE_WIDTHS.map(width => `${cloudflareImageUrl(safeSrc, width, quality)} ${width}w`).join(', ')
       : undefined;
     const dimensions = fill
       ? { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', maxWidth: '100%' }
       : { maxWidth: '100%', height: 'auto' };
     return <ResponsiveStoreImage
-      src={supportsCloudflareResize ? cloudflareImageUrl(safeSrc, 640) : safeSrc}
+      src={supportsCloudflareResize ? cloudflareImageUrl(safeSrc, 640, quality) : safeSrc}
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}
