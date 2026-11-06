@@ -30,6 +30,6 @@ test('both HTTP Prisma ORM and scheduled media copier require two explicit activ
 test('old anonymous page cache namespace is discarded when switching database provider', () => {
   const c=read('workers/publicEdgeCache.mjs');
   assert.match(c, /function pageCacheRevision\(env\)/);
-  assert.match(c, /\? 'v8' : 'v2'/);
+  assert.match(c, /\? 'v9' : 'v2'/);
   assert.match(c, /pageCacheRevision\(env\)/);
 });
