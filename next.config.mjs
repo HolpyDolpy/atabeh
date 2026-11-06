@@ -20,10 +20,6 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/llms.txt',
-        headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }]
-      },
-      {
         source: '/images/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }]
       },
