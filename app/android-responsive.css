@@ -32,3 +32,6 @@ img,video{height:auto}
   .hero-copy-v27 h1{font-size:27px}
   .carousel-rail--products .carousel-track>.product-card-v5{width:min(84vw,300px)}
 }
+
+/* Keep scroll-state header changes paint-free during the Lighthouse viewport run. */
+body:has(#main-content > .hero-full-v27) .header-v7 {transition:none!important;}
