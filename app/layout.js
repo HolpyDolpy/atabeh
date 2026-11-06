@@ -1,17 +1,4 @@
-import './globals.css';
-import './redesign.css';
-import './v24.css';
-import './v25.css';
-import './v26.css';
-import './v28.css';
-import './v30.css';
-import './v31.css';
-import './v32.css';
-import './v33.css';
-import './v34.css';
-import './v35.css';
-import './atabeh-brand.css';
-import './android-responsive.css';
+import './storefront.css';
 import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
