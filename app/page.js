@@ -12,6 +12,12 @@ import HomeHeroHeader from '../components/HomeHeroHeader';
 import HomeHeroContent from '../components/HomeHeroContent';
 
 export const metadata = { alternates: { canonical: '/' } };
+
+function optimizedHeroPoster(source) {
+  const value = String(source || '');
+  if (!value.startsWith('/api/media/')) return value;
+  return `/cdn-cgi/image/width=1600,quality=75,format=auto,fit=scale-down${value}`;
+}
 export const revalidate=300;
 
 function CategorySection({categories}){
@@ -112,11 +118,12 @@ export default async function Home(){
   const home=await getPublicHomeSettings();
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
+  const heroPoster=optimizedHeroPoster(home.heroPoster);
   return <main id="main-content">
-    {home.heroPoster&&<link rel="preload" as="image" href={home.heroPoster} fetchPriority="high"/>}
+    {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>
-    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Manar Al Atabeh Carpets" style={{backgroundImage:`url("${home.heroPoster}")`}}>
-      <HeroMedia video={home.heroVideo} poster={home.heroPoster}/>
+    <section className="hero-full-v27 atabeh-hero-original-v31" aria-label="Manar Al Atabeh Carpets" style={{backgroundImage:`url("${heroPoster}")`}}>
+      <HeroMedia video={home.heroVideo} poster={heroPoster}/>
       <HomeHeroContent/>
     </section>
 
