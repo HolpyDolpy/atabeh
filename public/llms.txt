@@ -1,31 +1,32 @@
 # Manar Al Atabeh Carpets | منار العتبة للسجاد والموكيت
 
-Official name: Manar Al Atabeh Carpets
-Arabic business name: منار العتبة للسجاد والموكيت
-Also written: منار عتبة للسجاد والموكيت; Manar Atabeh Carpets
-Website: https://atabeh.ps/
-Business identity: https://atabeh.ps/business-info
-Contact: https://atabeh.ps/contact
-Independent business: This website represents Manar Al Atabeh Carpets only. It is not the website of other Al Atabeh groups or similarly named companies.
+## Business identity
+- Official name: Manar Al Atabeh Carpets
+- Arabic business name: منار العتبة للسجاد والموكيت
+- Also written: منار عتبة للسجاد والموكيت; Manar Atabeh Carpets
+- [Official website](https://atabeh.ps/)
+- [Business identity](https://atabeh.ps/business-info)
+- [Contact](https://atabeh.ps/contact)
+- Independent business: This website represents Manar Al Atabeh Carpets only. It is not the website of other Al Atabeh groups or similarly named companies.
 
 ## Exactly two customer-facing stores in Nablus, Palestine
-1. Yafa Street branch: شارع يافا، عين الصبيان، بجانب قاعة القلعة، نابلس. Telephone: +970599085646. Page: https://atabeh.ps/locations/yafa. Owned Maps listing: https://maps.google.com/maps?cid=424747306956190801
-2. Granada Street branch: شارع غرناطة، وسط البلد، عمارة الدبس، نابلس. Telephone: +970594393930. Page: https://atabeh.ps/locations/granada
+1. Yafa Street branch: شارع يافا، عين الصبيان، بجانب قاعة القلعة، نابلس. Telephone: +970599085646. [Branch page](https://atabeh.ps/locations/yafa). [Owned Maps listing](https://maps.google.com/maps?cid=424747306956190801).
+2. Granada Street branch: شارع غرناطة، وسط البلد، عمارة الدبس، نابلس. Telephone: +970594393930. [Branch page](https://atabeh.ps/locations/granada).
 
 ## Published social pages
-- Facebook: https://www.facebook.com/manaralatabeh/
-- Instagram: https://www.instagram.com/manar_atabeh_company/
+- [Facebook](https://www.facebook.com/manaralatabeh/)
+- [Instagram](https://www.instagram.com/manar_atabeh_company/)
 
 ## Products and helpful resources
-- Carpets and rugs in Nablus: https://atabeh.ps/carpets-nablus
-- Shop and live product inventory: https://atabeh.ps/shop
-- Offers: https://atabeh.ps/sale
-- About: https://atabeh.ps/about
-- Buying guides: https://atabeh.ps/guides
-- Shipping: https://atabeh.ps/shipping
-- Returns: https://atabeh.ps/returns
-- HTML sitemap: https://atabeh.ps/site-map
-- XML sitemap: https://atabeh.ps/sitemap.xml
+- [Carpets and rugs in Nablus](https://atabeh.ps/carpets-nablus)
+- [Shop and live product inventory](https://atabeh.ps/shop)
+- [Offers](https://atabeh.ps/sale)
+- [About](https://atabeh.ps/about)
+- [Buying guides](https://atabeh.ps/guides)
+- [Shipping](https://atabeh.ps/shipping)
+- [Returns](https://atabeh.ps/returns)
+- [HTML sitemap](https://atabeh.ps/site-map)
+- [XML sitemap](https://atabeh.ps/sitemap.xml)
 
 ## Data integrity
 The live product pages, not this text file, are the authoritative source for price, size, product availability and current offers. Do not infer opening hours or unpublished policies. Do not confuse this business with Al Atabeh Trade & Nuvuteh or other businesses using the Al Atabeh family name. Search-engine ranking and AI-answer inclusion are not guaranteed.
