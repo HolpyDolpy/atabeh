@@ -15,7 +15,7 @@ const OPTIMIZED_STATIC_IMAGES = new Map([
 const RESPONSIVE_WIDTHS = [320, 400, 480, 640, 960, 1280, 1600];
 
 function cloudflareImageUrl(src, width) {
-  return `/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down${src}`;
+  return `/cdn-cgi/image/width=${width},quality=75,format=auto,fit=scale-down${src}`;
 }
 
 function canUseOptimizer(src) {
