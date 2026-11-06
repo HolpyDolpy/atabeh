@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import StoreImage from './StoreImage';
 
 const SHOW_AFTER_MS = 220;
 const MAX_WAIT_MS = 9000;
@@ -102,7 +103,7 @@ export default function GlobalUX(){
     aria-live="polite" aria-hidden={!busy}>
     <div className="global-loading-bar"/>
     <div className="global-loading-panel" role="status">
-      <div className="loading-brand-row"><img src="/images/logo.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async"/><div>
+      <div className="loading-brand-row"><StoreImage src="/images/logo.webp" alt="" width={64} height={42} sizes="64px" quality={70} style={{width:64,height:42,objectFit:"contain"}}/><div>
         <b>{label}</b><span>لحظات ونجهز لك المحتوى</span>
       </div></div>
       <div className="loading-skeleton-row"><i/><i/><i/></div>

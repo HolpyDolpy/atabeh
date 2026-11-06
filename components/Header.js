@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import HeaderAccount, { HeaderAccountFallback } from './HeaderAccount';
 import MegaMenu from './MegaMenu';
 import { Icon } from './Icons';
+import StoreImage from './StoreImage';
 import { getNavigationCatalog } from '../lib/catalogCache';
 
 export default async function Header(){
@@ -17,7 +18,7 @@ export default async function Header(){
 
     <header className="header header-v7">
       <div className="container header-main header-main-v7">
-        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="Manar Al Atabeh Carpets — الصفحة الرئيسية"><img src="/images/logo.webp" alt="Manar Al Atabeh Carpets" width="124" height="68" loading="eager" decoding="async" fetchPriority="high"/></Link>
+        <Link prefetch={false} href="/" className="brand brand-v7" aria-label="Manar Al Atabeh Carpets — الصفحة الرئيسية"><StoreImage src="/images/logo.webp" alt="Manar Al Atabeh Carpets" priority width={124} height={68} sizes="124px" quality={75} style={{width:124,height:68,objectFit:"contain"}}/></Link>
 
         <form className="site-search site-search-v7" action="/shop" role="search">
           <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث عن سجادة، لون، نقشة أو مقاس..." maxLength={80}/>
