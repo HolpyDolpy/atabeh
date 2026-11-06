@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { inlineCss: true },
   poweredByHeader: false,
   serverExternalPackages: ['@prisma/client', '.prisma/client'],
   images: {
