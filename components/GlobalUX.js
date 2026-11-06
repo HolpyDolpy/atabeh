@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import StoreImage from './StoreImage';
 
 const SHOW_AFTER_MS = 220;
 const MAX_WAIT_MS = 9000;
@@ -12,7 +11,6 @@ export default function GlobalUX(){
   const searchParams=useSearchParams();
   const routeKey=`${pathname||''}?${searchParams?.toString()||''}`;
   const [busy,setBusy]=useState(false);
-  const [label,setLabel]=useState('جاري فتح الصفحة...');
   const showTimer=useRef(null);
   const safetyTimer=useRef(null);
 
@@ -24,11 +22,10 @@ export default function GlobalUX(){
     setBusy(false);
   },[]);
 
-  const begin=useCallback((message='جاري تجهيز الصفحة...')=>{
+  const begin=useCallback(()=>{
     clearTimeout(showTimer.current);
     clearTimeout(safetyTimer.current);
-    setLabel(message);
-    // Already-cached navigation shouldn't flash a blocking loading panel.
+    // Cached navigations should not flash a loading indicator.
     showTimer.current=setTimeout(()=>setBusy(true),SHOW_AFTER_MS);
     // A failed request must never leave an overlay stuck over the store.
     safetyTimer.current=setTimeout(end,MAX_WAIT_MS);
@@ -65,11 +62,11 @@ export default function GlobalUX(){
       // Let client-side handlers preventDefault first: their own component
       // handles async states, so a global navigation overlay is unnecessary.
       queueMicrotask(()=>{
-        if(!event.defaultPrevented)begin('جاري تطبيق طلبك...');
+        if(!event.defaultPrevented)begin();
       });
     }
 
-    const onPop=()=>begin('جاري الرجوع...');
+    const onPop=()=>begin();
     const onPageShow=()=>end();
 
     // Capture Next Link clicks before its SPA navigation starts, but never
@@ -88,25 +85,8 @@ export default function GlobalUX(){
     };
   },[begin,end]);
 
-  // While the overlay is genuinely visible, do not allow scrolling/interacting
-  // with the outgoing page; restore the original scroll behavior immediately.
-  useEffect(()=>{
-    if(!busy)return;
-    const root=document.documentElement;
-    const previous=root.style.overflow;
-    root.style.overflow='hidden';
-    return ()=>{root.style.overflow=previous};
-  },[busy]);
-
-  return <div className={`global-loading ${busy?'is-active':''}`}
-    style={{pointerEvents:busy?'auto':'none'}}
-    aria-live="polite" aria-hidden={!busy}>
+  return <div className={`global-loading ${busy?'is-active':''}`} aria-hidden={!busy}>
     <div className="global-loading-bar"/>
-    <div className="global-loading-panel" role="status">
-      <div className="loading-brand-row"><StoreImage src="/images/logo.webp" alt="" width={64} height={42} sizes="64px" quality={70} style={{width:64,height:42,objectFit:"contain"}}/><div>
-        <b>{label}</b><span>لحظات ونجهز لك المحتوى</span>
-      </div></div>
-      <div className="loading-skeleton-row"><i/><i/><i/></div>
-    </div>
+    <span className="global-loading-status" role="status">جاري تجهيز الصفحة...</span>
   </div>;
 }

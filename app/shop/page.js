@@ -6,7 +6,7 @@ import ProgressiveProductGrid from '../../components/ProgressiveProductGrid';
 import PageSkeleton from '../../components/PageSkeleton';
 import { scoreProduct } from '../../lib/fuzzySearch';
 import { isOnSale } from '../../lib/sale';
-import { getCatalogFilterOptions, getShopProducts } from '../../lib/catalogCache';
+import { getCatalogFilterOptions, getNavigationCatalog, getShopProducts } from '../../lib/catalogCache';
 import { toPublicProductCard } from '../../lib/publicMedia';
 
 export const metadata = brandedPageMetadata({
@@ -24,10 +24,16 @@ async function ShopContent({params}){
   if(filter==='sale') where.compareAt={not:null};
   if(size||pattern) where.variants={some:{active:true,...(size?{size}:{}),...(pattern?{pattern}:{})}};
   const orderBy = sort==='price-asc'?[{basePrice:'asc'}]:sort==='price-desc'?[{basePrice:'desc'}]:sort==='name'?[{name:'asc'}]:[{featured:'desc'},{bestseller:'desc'},{name:'asc'}];
-  const [baseProducts,filterOptions]=await Promise.all([
+  const [baseProducts,navigationCatalog]=await Promise.all([
     getShopProducts(where,orderBy,q?90:filter==='sale'?90:36,Boolean(q)),
-    getCatalogFilterOptions()
+    getNavigationCatalog()
   ]);
+  // A known-empty category has no useful size/pattern choices. Avoid the
+  // separate 2,000-variant filter scan and reuse the navigation categories.
+  const emptyUnfilteredCategory=Boolean(category)&&!filter&&!size&&!pattern&&!q&&baseProducts.length===0;
+  const filterOptions=emptyUnfilteredCategory
+    ?{categories:navigationCatalog.categories,variantOptions:[]}
+    :await getCatalogFilterOptions();
   const {categories,variantOptions}=filterOptions;
   let products=filter==='sale'?baseProducts.filter(isOnSale):baseProducts;
   let fuzzyUsed=false;
@@ -43,7 +49,7 @@ async function ShopContent({params}){
   const activeFilters=[q&&`بحث: ${q}`,activeCategory?.name,size&&`مقاس ${size}`,pattern&&pattern,filter==='new'&&'وصل حديثاً',filter==='best'&&'الأكثر طلباً',filter==='sale'&&'العروض'].filter(Boolean);
 
   return <div className="container shop-layout shop-layout-v5">
-    <aside id="shop-filters" className="filters filters-v5"><CatalogFilters><form><div className="filter-heading"><b>فلترة النتائج</b><a href="/shop">مسح الكل</a></div><div className="field"><label>بحث</label><div className="filter-search-wrap"><input name="q" defaultValue={q} placeholder="اسم، لون، نقشة..." maxLength={80}/><button type="submit" className="filter-search-button" aria-label="بحث">⌕</button></div><p className="field-hint">لا يلزم كتابة الاسم حرفياً؛ سنحاول عرض أقرب النتائج.</p></div><div className="field"><label>النوع</label><select name="category" defaultValue={category}><option value="">كل الأنواع</option>{categories.map(c=><option key={c.id} value={c.slug}>{c.name}</option>)}</select></div><div className="field"><label>المجموعة</label><select name="filter" defaultValue={filter}><option value="">الكل</option><option value="sale">العروض</option><option value="new">وصل حديثاً</option><option value="best">الأكثر طلباً</option></select></div><div className="field"><label>المقاس</label><select name="size" defaultValue={size}><option value="">كل المقاسات</option>{rawSizes.map(v=><option key={v} value={v}>{v}</option>)}</select></div><div className="field"><label>النقشة</label><select name="pattern" defaultValue={pattern}><option value="">كل النقشات</option>{rawPatterns.map(v=><option key={v} value={v}>{v}</option>)}</select></div><input type="hidden" name="sort" value={sort}/><button className="btn btn-primary full" type="submit">عرض النتائج</button></form></CatalogFilters></aside>
+    <aside id="shop-filters" className="filters filters-v5"><CatalogFilters><form><div className="filter-heading"><b>فلترة النتائج</b><a href="/shop">مسح الكل</a></div><div className="field"><label>بحث</label><div className="filter-search-wrap"><input name="q" defaultValue={q} placeholder="اسم، لون، نقشة..." maxLength={80}/><button type="submit" className="filter-search-button" aria-label="بحث">⌕</button></div><p className="field-hint">لا يلزم كتابة الاسم حرفياً؛ سنحاول عرض أقرب النتائج.</p></div><div className="field"><label>النوع</label><select name="category" defaultValue={category}><option value="">كل الأنواع</option>{categories.map(c=><option key={c.id||c.slug} value={c.slug}>{c.name}</option>)}</select></div><div className="field"><label>المجموعة</label><select name="filter" defaultValue={filter}><option value="">الكل</option><option value="sale">العروض</option><option value="new">وصل حديثاً</option><option value="best">الأكثر طلباً</option></select></div><div className="field"><label>المقاس</label><select name="size" defaultValue={size}><option value="">كل المقاسات</option>{rawSizes.map(v=><option key={v} value={v}>{v}</option>)}</select></div><div className="field"><label>النقشة</label><select name="pattern" defaultValue={pattern}><option value="">كل النقشات</option>{rawPatterns.map(v=><option key={v} value={v}>{v}</option>)}</select></div><input type="hidden" name="sort" value={sort}/><button className="btn btn-primary full" type="submit">عرض النتائج</button></form></CatalogFilters></aside>
     <div><div className="shop-toolbar shop-toolbar-v5"><div><h2>{products.length} منتج</h2><p className="small">{activeFilters.length?activeFilters.join(' • '):'كل المنتجات المتاحة'}</p>{q&&fuzzyUsed&&<p className="search-assist">عرضنا لك أقرب النتائج لعبارة «{q}».</p>}</div><form className="sort-form-v5"><input type="hidden" name="q" value={q}/><input type="hidden" name="category" value={category}/><input type="hidden" name="filter" value={filter}/><input type="hidden" name="size" value={size}/><input type="hidden" name="pattern" value={pattern}/><label>ترتيب <select name="sort" defaultValue={sort}><option value="featured">مقترح</option><option value="price-asc">السعر: الأقل</option><option value="price-desc">السعر: الأعلى</option><option value="name">الاسم</option></select></label><button className="btn btn-outline" type="submit">تطبيق</button></form></div>
     {activeFilters.length>0&&<div className="active-filter-chips-v5">{activeFilters.map(x=><span key={x}>{x}</span>)}</div>}
     {products.length?<ProgressiveProductGrid products={products}/>:<div className="empty-state"><div className="empty-icon">⌕</div><h3>ما لقينا نتيجة مطابقة</h3><p>جرّب كلمة أقصر أو اسم النوع أو اللون. البحث يقبل الكلمات القريبة أيضاً.</p><a className="btn btn-primary" href="/shop">عرض كل المنتجات</a></div>}</div>
