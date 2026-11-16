@@ -6,7 +6,7 @@ import ProductCreateForm from '../../../components/ProductCreateForm';
 import AdminProductBulkTable from '../../../components/AdminProductBulkTable';
 
 export default async function ProductsAdmin({searchParams}){
-  if(!await requireAdmin()) redirect('/login');
+  if(!await requireAdmin()) redirect('/admin-access');
   const rawPage=Number.parseInt(String((await searchParams)?.page || '1'),10);
   const page=Number.isSafeInteger(rawPage) && rawPage>0 ? Math.min(rawPage,100000) : 1;
   const pageSize=50;

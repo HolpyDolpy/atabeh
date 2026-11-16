@@ -17,7 +17,7 @@ export default function AdminError({ error, reset }) {
         <div className="admin-table-actions">
           <button type="button" className="btn btn-primary" onClick={reset}>إعادة المحاولة</button>
           <a className="btn btn-soft" href="/admin">لوحة التحكم</a>
-          <a className="btn btn-soft" href="/login">تسجيل الدخول</a>
+          <a className="btn btn-soft" href="/admin-access">تسجيل الدخول</a>
         </div>
         {error?.digest && <p className="small" style={{marginTop:16}}>
           رقم تتبع الخطأ: {error.digest}

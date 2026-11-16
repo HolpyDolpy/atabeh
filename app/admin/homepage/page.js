@@ -6,7 +6,7 @@ import { prisma } from '../../../lib/db';
 import { publicMediaUrl } from '../../../lib/publicMedia';
 
 export default async function HomepageAdmin(){
-  if(!await requireAdmin()) redirect('/login');
+  if(!await requireAdmin()) redirect('/admin-access');
   const [settings,rows]=await Promise.all([
     getHomeSettings(),
     prisma.product.findMany({

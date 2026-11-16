@@ -12,6 +12,7 @@
 @import './v35.css';
 @import './atabeh-brand.css';
 @import './android-responsive.css';
+@import './clean-storefront.css';
 /* Keep route feedback visible without covering or freezing the storefront. */
 .global-loading{
   position:fixed;inset:0 0 auto;height:3px;z-index:9999;

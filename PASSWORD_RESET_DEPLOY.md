@@ -1,4 +1,6 @@
-# Atabeh Password Reset — Deployment notes
+# Archived: Atabeh Password Reset — Deployment notes
+
+> This historical document is retained for reference only. Customer email login and password-reset flows are disabled in the clean storefront. Do not configure Resend or deploy this flow without explicitly changing the admin-only access model.
 
 This patch is based on the user-provided `atabeh-main.zip` snapshot (dated 2026-10-17).
 It is **not** a change to your live Cloudflare Worker or current GitHub branch.

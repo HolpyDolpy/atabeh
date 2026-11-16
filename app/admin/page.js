@@ -35,7 +35,7 @@ async function loadAdminStats(){
 }
 
 export default async function AdminHome(){
-  if(!await requireAdmin()) redirect('/login');
+  if(!await requireAdmin()) redirect('/admin-access');
   const stats=await loadAdminStats();
   const [products,categories,users,orders,pending,revenue,lowStock]=stats.values;
   return <><div className="admin-topbar"><div><h1>لوحة التحكم</h1><p className="small">مركز إدارة المتجر بالكامل.</p></div><Link className="btn btn-primary" href="/shop">فتح المتجر</Link></div>

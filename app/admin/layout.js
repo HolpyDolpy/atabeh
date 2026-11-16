@@ -7,4 +7,4 @@ import AdminNav from '../../components/AdminNav';
 // private catalog data into a static page.
 export const dynamic = 'force-dynamic';
 
-export default async function AdminLayout({children}){const admin=await requireAdmin();if(!admin)redirect('/login');return <div className="admin-shell"><AdminNav/><main id="main-content" className="admin-main">{children}</main></div>}
+export default async function AdminLayout({children}){const admin=await requireAdmin();if(!admin)redirect('/admin-access');return <div className="admin-shell"><AdminNav/><main id="main-content" className="admin-main">{children}</main></div>}

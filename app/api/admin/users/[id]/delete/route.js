@@ -11,7 +11,7 @@ export async function POST(request,{params}){
   try{
     await prisma.user.delete({where:{id}});
     const deletingSelf=id===admin.id;
-    const redirect=deletingSelf?'/login':'/admin/users';
+    const redirect=deletingSelf?'/admin-access':'/admin/users';
     if(request.headers.get('x-requested-with')==='fetch')return NextResponse.json({ok:true,redirect,deletingSelf});
     return NextResponse.redirect(new URL(redirect,request.url),303);
   }catch(err){

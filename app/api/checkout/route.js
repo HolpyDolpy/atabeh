@@ -6,6 +6,7 @@ import { calculateCarpetPrice } from '../../../lib/pricing';
 import { calculateShippingFee } from '../../../lib/shipping';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { invalidateCatalog } from '../../../lib/cacheInvalidation';
+import { aggregateVariantQuantities, reserveOrderInventory } from '../../../lib/orderInventory';
 
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
@@ -16,10 +17,16 @@ export async function POST(request){
   try{
     const result=await prisma.$transaction(async tx=>{
       let subtotal=0;const items=[];
+      const requestedQuantities=aggregateVariantQuantities(parsed.data.items);
+      const variants=new Map();
       for(const requested of parsed.data.items){
-        const variant=await tx.variant.findUnique({where:{id:requested.variantId},include:{product:true}});
+        let variant=variants.get(requested.variantId);
+        if(!variant){
+          variant=await tx.variant.findUnique({where:{id:requested.variantId},include:{product:true}});
+          if(variant)variants.set(requested.variantId,variant);
+        }
         if(!variant||!variant.active||!variant.product.active||variant.productId!==requested.productId) throw new Error('INVALID_ITEM');
-        if(variant.stock<requested.quantity) throw new Error('OUT_OF_STOCK');
+        if(variant.stock<(requestedQuantities.get(requested.variantId)||0)) throw new Error('OUT_OF_STOCK');
         const hasCustom=requested.customWidth!==undefined||requested.customLength!==undefined;
         const customConfig=parseCustomSizeConfig(variant.product.gallery);
         const productOptions=parseProductOptions(variant.product.gallery);
@@ -40,8 +47,8 @@ export async function POST(request){
       }
       subtotal=Math.round(subtotal);
       const shipping=calculateShippingFee(parsed.data.shippingZone, parsed.data.city);const total=subtotal+shipping;
+      await reserveOrderInventory(tx,parsed.data.items);
       const order=await tx.order.create({data:{orderNumber:orderCode(),customerName:parsed.data.customerName,email:parsed.data.email.toLowerCase(),phone:parsed.data.phone,addressLine1:parsed.data.addressLine1,addressLine2:parsed.data.addressLine2||null,city:parsed.data.city,notes:parsed.data.notes||null,subtotal,shipping,total,items:{create:items}}});
-      for(const requested of parsed.data.items){await tx.variant.update({where:{id:requested.variantId},data:{stock:{decrement:requested.quantity}}})}
       return order;
     },{isolationLevel:'Serializable'});
     const saved=await prisma.order.findUnique({where:{id:result.id},include:{items:true}});

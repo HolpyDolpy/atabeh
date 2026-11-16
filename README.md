@@ -194,21 +194,10 @@ Admin category/product/variant forms support image upload and mobile camera capt
 - Carpet prices are now treated as **price per square meter**. A size such as `2.40x3.30` has an area of 7.92 m², so the displayed/checkout price is `7.92 × price-per-m²`.
 - Sizes are entered manually by the admin per product/variant. Accepted format examples: `2.40x3.30`, `2.4 × 3.3`.
 - The product **slug** is only the URL identifier (for example `super-hilton`). The type/origin such as `Turkish` should be created under **Types / Origin** and then selected from the product dropdown. The category/type itself also has its own slug such as `turkish`.
-- Login and registration now show inline Arabic validation/errors and loading states instead of navigating to raw JSON error pages.
+- The storefront uses guest checkout and an admin-only login at the unlinked `/admin-access` URL.
 - A global skeleton loading UI is included for slower navigation.
-- New customer registrations require email verification before login.
 
-### Email verification with Resend
-
-Add these server-side environment variables locally and in the hosting provider:
-
-```env
-RESEND_API_KEY="re_..."
-EMAIL_FROM="Manar Al Atabeh Carpets <verify@yourdomain.com>"
-APP_URL="https://your-production-domain.com"
-```
-
-For local testing, `APP_URL` can be `http://localhost:3000`. In production, use the actual HTTPS site URL. Verify your sending domain in Resend before using a custom `EMAIL_FROM` address.
+Customer registration, customer login, email verification, and email password reset are intentionally disabled. Do not add Resend or other email credentials for the storefront unless the access model is deliberately changed.
 
 After upgrading an existing database to V11, run:
 
@@ -218,7 +207,7 @@ npx.cmd prisma db push
 npm.cmd run seed
 ```
 
-`npm.cmd run seed` ensures the admin account is marked as email-verified.
+`npm.cmd run seed` ensures the admin account is available for the admin-only login.
 
 ## V13 UX & performance pass
 - Streamed homepage catalog sections with Suspense so the hero appears immediately while database-backed sections load.

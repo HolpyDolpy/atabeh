@@ -20,10 +20,9 @@ export async function POST(request){
     const user=await prisma.user.findUnique({where:{email}});
     const fallback='$2b$12$zNA9QshEjeGDgZ/vrdUD6OLucit4bQ3uD4KkpS/axYvh46rZP1o4S';
     const ok=await bcrypt.compare(parsed.data.password,user?.passwordHash||fallback);
-    if(!user||!ok) return NextResponse.json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},{status:401});
-    if(user.role!=='ADMIN' && !user.emailVerifiedAt) return NextResponse.json({error:'يرجى تأكيد بريدك الإلكتروني أولاً.',code:'EMAIL_NOT_VERIFIED'},{status:403});
+    if(!user||!ok||user.role!=='ADMIN') return NextResponse.json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},{status:401});
     await createSession(user.id,{ipHash:sha256(ip),userAgent:request.headers.get('user-agent')||''});
-    return NextResponse.json({ok:true,redirectTo:user.role==='ADMIN'?'/admin':'/account'});
+    return NextResponse.json({ok:true,redirectTo:'/admin'});
   }catch(error){
     console.error('Login database error:',error);
     return NextResponse.json({error:'قاعدة البيانات غير متاحة مؤقتاً. حاول مرة أخرى بعد قليل.'},{status:503});

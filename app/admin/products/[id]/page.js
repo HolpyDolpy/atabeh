@@ -17,7 +17,7 @@ function groupVariants(variants,detailImages){
 }
 
 export default async function EditProduct({params}){
-  if(!await requireAdmin()) redirect('/login');
+  if(!await requireAdmin()) redirect('/admin-access');
  const {id}=await params;
  const [product,categories]=await Promise.all([
   prisma.product.findUnique({where:{id},include:{category:true,variants:{orderBy:[{color:'asc'},{pattern:'asc'},{size:'asc'}]}}}),

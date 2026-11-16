@@ -35,7 +35,7 @@ export default function StoreImage({ src, alt, priority = false, fill = false, s
     // next/image's fill positioning is not inherited by a plain img.
     // Remote / R2 images must receive explicit dimensions and object-fit.
     const { style, onError, ...imageProps } = props;
-    const supportsCloudflareResize = safeSrc.startsWith('/api/media/') || safeSrc.startsWith('/images/');
+    const supportsCloudflareResize = process.env.NODE_ENV !== 'development' && (safeSrc.startsWith('/api/media/') || safeSrc.startsWith('/images/'));
     const srcSet = supportsCloudflareResize
       ? RESPONSIVE_WIDTHS.map(width => `${cloudflareImageUrl(safeSrc, width, quality)} ${width}w`).join(', ')
       : undefined;
