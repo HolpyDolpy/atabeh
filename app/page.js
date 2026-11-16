@@ -3,7 +3,6 @@ import { Suspense } from 'react';
 import HeroMedia from '../components/HeroMedia';
 import HomeHeroContent from '../components/HomeHeroContent';
 import HomeHeroHeader from '../components/HomeHeroHeader';
-import { Icon } from '../components/Icons';
 import PageSkeleton from '../components/PageSkeleton';
 import ProductCard from '../components/ProductCard';
 import StoreImage from '../components/StoreImage';
@@ -45,17 +44,11 @@ function Locations(){
   return <section className="section clean-locations"><div className="container clean-location-grid"><div className="clean-location-intro"><span className="eyebrow">زورونا في نابلس</span><h2>شاهد السجاد عن قرب</h2><p>منار العتبة من محلات سجاد وموكيت في نابلس. تصفّح المنتجات أولاً، ثم تواصل مع الفرع الأقرب للتأكد من التوفر قبل الزيارة.</p><div className="clean-location-links"><Link className="btn btn-primary" href="/contact">العناوين والتواصل</Link><Link href="/carpets-nablus">دليل سجاد نابلس ←</Link></div></div>{STORE_BRANCHES.map(branch=><article key={branch.id}><h3>{branch.name}</h3><p>{branch.address}</p><a href={`tel:${branch.telephone}`} dir="ltr">{branch.phoneDisplay}</a><Link href={branch.pagePath}>تفاصيل الفرع ←</Link></article>)}</div></section>;
 }
 
-function TrustStrip(){
-  const items=[['shield','تفاصيل واضحة','صور، مقاسات وأسعار مباشرة.'],['cart','طلب بسيط','سلة وخطوات قصيرة وواضحة.'],['truck','مساعدة محلية','تواصل سريع مع فرعَي نابلس.']];
-  return <section className="clean-trust"><div className="container">{items.map(([icon,title,copy])=><div key={title}><Icon name={icon}/><span><b>{title}</b><small>{copy}</small></span></div>)}</div></section>;
-}
-
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
-  const {categories,featured,newItems}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
+  const {categories,featured}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
   return <>
     <CategorySection categories={categories}/>
     <ProductSection eyebrow="مختاراتنا" title="سجاد اخترناه لك" products={featured} href="/shop"/>
-    <ProductSection eyebrow="وصل حديثاً" title="جديد المتجر" products={newItems} href="/shop?filter=new"/>
   </>;
 }
 
@@ -71,6 +64,5 @@ export default async function Home(){
     <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection}/></Suspense>
     <EditorialPromo/>
     <Locations/>
-    <TrustStrip/>
   </main>;
 }
