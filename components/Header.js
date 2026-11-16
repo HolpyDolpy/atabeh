@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icon } from './Icons';
 import StoreImage from './StoreImage';
 import { getNavigationCatalog } from '../lib/catalogCache';
+import WishlistLink from './WishlistLink';
 
 export default async function Header(){
   const {categories}=await getNavigationCatalog();
@@ -30,6 +31,7 @@ export default async function Header(){
             <input name="q" aria-label="ابحث في السجاد" placeholder="ابحث..." maxLength={80}/>
             <button type="submit" aria-label="بحث"><Icon name="search" size={19}/></button>
           </form>
+          <WishlistLink/>
           <Link prefetch={false} className="clean-cart" href="/cart" aria-label="سلة التسوق"><Icon name="bag"/><span>السلة</span><b aria-hidden="true">←</b></Link>
         </div>
       </div>

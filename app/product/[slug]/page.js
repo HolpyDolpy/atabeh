@@ -8,9 +8,11 @@ import ProductCard from '../../../components/ProductCard';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { SITE_NAME, SITE_URL, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
 import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from '../../../lib/publicMedia';
+import { getPreviewProduct, getPreviewRelatedProducts } from '../../../lib/catalogCache';
 
 const productQuery=unstable_cache(async slug => {
-  const product=await prisma.product.findUnique({
+  try{
+    const product=await prisma.product.findUnique({
     where: { slug },
     select: {
       id:true, name:true, slug:true, description:true, categoryId:true,
@@ -24,27 +26,36 @@ const productQuery=unstable_cache(async slug => {
         orderBy:[{color:'asc'},{pattern:'asc'},{price:'asc'},{size:'asc'}]
       }
     }
-  });
-  return toPublicProductDetail(product);
+    });
+    return toPublicProductDetail(product);
+  }catch(error){
+    console.error('Product detail unavailable:',error?.code||error?.message||error);
+    return toPublicProductDetail(getPreviewProduct(slug));
+  }
 },['product-by-slug-v3'],{revalidate:300,tags:['catalog']});
 const getProduct=cache(productQuery);
 
 const relatedQuery=unstable_cache(async(productId,categoryId)=>{
-  const sameCategory=await prisma.product.findMany({
+  try{
+    const sameCategory=await prisma.product.findMany({
     where:{active:true,categoryId,id:{not:productId}},
     select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
     take:6
-  });
-  if(sameCategory.length>=6)return sameCategory.map(toPublicProductCard);
-  const existingIds=[productId,...sameCategory.map(item=>item.id)];
-  const fallback=await prisma.product.findMany({
+    });
+    if(sameCategory.length>=6)return sameCategory.map(toPublicProductCard);
+    const existingIds=[productId,...sameCategory.map(item=>item.id)];
+    const fallback=await prisma.product.findMany({
     where:{active:true,id:{notIn:existingIds}},
     select:PRODUCT_CARD_SELECT,
     orderBy:[{featured:'desc'},{bestseller:'desc'},{createdAt:'desc'}],
     take:6-sameCategory.length
-  });
-  return [...sameCategory,...fallback].map(toPublicProductCard);
+    });
+    return [...sameCategory,...fallback].map(toPublicProductCard);
+  }catch(error){
+    console.error('Related products unavailable:',error?.code||error?.message||error);
+    return getPreviewRelatedProducts(productId,categoryId);
+  }
 },['related-products-v3'],{revalidate:300,tags:['catalog']});
 const getRelatedProducts=cache(relatedQuery);
 

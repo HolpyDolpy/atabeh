@@ -7,6 +7,7 @@ import { Icon } from '../components/Icons';
 import PageSkeleton from '../components/PageSkeleton';
 import ProductCard from '../components/ProductCard';
 import StoreImage from '../components/StoreImage';
+import CarouselRail from '../components/CarouselRail';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import { STORE_BRANCHES } from '../lib/businessIdentity';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
@@ -23,8 +24,8 @@ function optimizedHeroPoster(source){
 function CategorySection({categories}){
   if(!categories.length)return null;
   return <section id="collections" className="section clean-home-section"><div className="container">
-    <div className="clean-section-head"><div><span className="eyebrow">تصفّح بسهولة</span><h2>ابدأ بالنوع الذي يناسب بيتك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
-    <div className="clean-category-grid">{categories.slice(0,5).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={category.name} priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</div>
+    <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
+    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={category.name} priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
   </div></section>;
 }
 
@@ -32,8 +33,12 @@ function ProductSection({eyebrow,title,products,href}){
   if(!products.length)return null;
   return <section className="section clean-home-section clean-product-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link href={href}>عرض الكل ←</Link></div>
-    <div className="grid products products-v5 clean-product-grid">{products.slice(0,4).map((product,index)=><ProductCard key={product.id} product={product} priority={index<2}/>)}</div>
+    <CarouselRail label={title}>{products.slice(0,8).map((product,index)=><div className="clean-product-slide" key={product.id}><ProductCard product={product} priority={index<2}/></div>)}</CarouselRail>
   </div></section>;
+}
+
+function EditorialPromo(){
+  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/contact">تحدث مع المعرض ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/rug-2.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
 }
 
 function Locations(){
@@ -64,6 +69,7 @@ export default async function Home(){
     <HomeHeroHeader/>
     <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={home.heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
     <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection}/></Suspense>
+    <EditorialPromo/>
     <Locations/>
     <TrustStrip/>
   </main>;
