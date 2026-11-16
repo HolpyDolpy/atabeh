@@ -22,7 +22,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
   const [customImage, setCustomImage] = useState('');
   const [drag, setDrag] = useState(null);
   const [rotateDrag, setRotateDrag] = useState(null);
-  const [position, setPosition] = useState({ x: 0, y: 58 });
+  const [position, setPosition] = useState({ x: 0, y: 70 });
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [qrCode, setQrCode] = useState('');
@@ -98,7 +98,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
 
   function openStudio() {
     setMode('choose');
-    setPosition({ x: 0, y: 58 });
+    setPosition({ x: 0, y: 70 });
     setScale(1);
     setRotation(0);
     setNotice('');
@@ -108,7 +108,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
   function chooseRoom(nextRoom) {
     setRoom(nextRoom);
     setCustomImage('');
-    setPosition({ x: 0, y: 58 });
+    setPosition({ x: 0, y: 70 });
     setScale(1);
     setRotation(0);
     setNotice('');
@@ -121,7 +121,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
     if (customImage) URL.revokeObjectURL(customImage);
     setCustomImage(URL.createObjectURL(file));
     setRoom({ id: 'custom', label: 'صورتك الخاصة', english: 'Your room', image: '' });
-    setPosition({ x: 0, y: 58 });
+    setPosition({ x: 0, y: 62 });
     setScale(1);
     setRotation(0);
     setNotice('تم تحميل صورة الغرفة');
@@ -175,9 +175,13 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
     ctx.save();
     ctx.translate(canvas.width / 2 + (position.x / 100) * canvas.width, (position.y / 100) * canvas.height);
     ctx.rotate((rotation * Math.PI) / 180);
+    ctx.transform(1, 0, 0, 0.58, 0, 0);
     const width = 520 * scale;
     const height = width * 0.66;
     ctx.globalAlpha = 0.94;
+    ctx.shadowColor = 'rgba(25, 18, 10, 0.34)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 18;
     ctx.drawImage(rug, -width / 2, -height / 2, width, height);
     ctx.restore();
     const link = document.createElement('a');
@@ -243,8 +247,8 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
             </button>)}</div>
           </div>
         </div> : <div className="room-studio-canvas-wrap">
-          <div ref={stageRef} className="room-studio-canvas" onWheel={zoomWithWheel} style={{ backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ${product?.name || 'السجادة'} في ${room.label}`}>
-            <div className="room-studio-rug" onPointerDown={beginDrag} style={{ '--room-x': `${position.x}%`, '--room-y': `${position.y}%`, '--room-scale': scale, '--room-rotation': `${rotation}deg` }}>
+          <div ref={stageRef} className="room-studio-canvas" onWheel={zoomWithWheel} style={{ backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ثلاثية الأبعاد ${product?.name || 'السجادة'} في ${room.label}`}>
+            <div className="room-studio-rug room-studio-rug-3d" onPointerDown={beginDrag} style={{ '--room-x': `${position.x}%`, '--room-y': `${position.y}%`, '--room-scale': scale, '--room-rotation': `${rotation}deg`, transform: `translate(-50%, -50%) perspective(1200px) rotateX(68deg) rotateZ(${rotation}deg) scale(${scale})`, transformOrigin: 'center 52%' }}>
               <img src="/images/room-rug-preview.webp" alt={`${product?.name || 'السجادة'} في الغرفة`} draggable="false" />
               <span className="room-studio-rotation-ring" aria-label="تدوير السجادة"><i /></span>
             </div>

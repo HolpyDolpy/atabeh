@@ -13,14 +13,14 @@ Final result: passed
 
 - Local preview: `http://localhost:3101`
 - Hosted private preview: `https://atabeh-manasra-preview-20261116.twiggymacaw2.chatgpt.site`
-- Hosted deployment: Sites version 5, commit `82b345f95bd67405a324788d31fea79ebbc5c84f`
+- Hosted deployment: Sites version 6, commit `00f3dd17d60b1c3800758d6abb9d79516d2b3df7`
 - The hosted URL was reached successfully and correctly showed the ChatGPT sign-in gate for this private preview.
 
 ## Visual checks
 
 - Homepage hero preserves Atabeh imagery and video while adding the transparent campaign header, dense navigation, category rail, product rail, and editorial promo block.
 - Catalog uses the reference pattern of a clear title, filters, product grid, sale pricing, wishlist controls, and cart actions, with Atabeh inventory/media.
-- Product detail keeps gallery, size/variant selection, quantity, price, related products, texture zoom, cart, favorites behavior, and the new guided room studio: upload a room photo or select a preset, then move, rotate, zoom, reset, save/share, change room, change size, and order.
+- Product detail keeps gallery, size/variant selection, quantity, price, related products, texture zoom, cart, favorites behavior, and the new guided room studio: upload a room photo or select a preset, then place the transparent rug on a perspective floor plane, move, rotate, zoom, reset, save/share, change room, change size, and order.
 - Mobile-specific screenshot capture was not available through the direct browser surface; responsive rules were checked in code and desktop flows were exercised.
 
 ## Functional checks
@@ -31,6 +31,7 @@ Final result: passed
 - Local image paths avoid broken Cloudflare transforms during local preview; deployed transforms remain available when `APP_URL` is configured.
 - `npm run build` passed.
 - `node --test tests/*.test.mjs` passed: 60 tests, 0 failures.
+- Browser QA passed for the 3D preview: transparent room overlay, drag, toolbar rotation, zoom, reset controls, and saved preview image.
 - No production deployment was performed.
 
 ## Known limitation
