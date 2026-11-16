@@ -241,8 +241,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', size
 
   return <>
     <button type="button" className="room-studio-trigger" onClick={openStudio} aria-haspopup="dialog">
-      <span className="room-studio-trigger-icon" aria-hidden="true">⌂</span>
-      <span><strong>شاهدها في غرفتك</strong><small>جرّب السجادة في الواقع المعزّز</small></span>
+      <span className="room-studio-trigger-mark" aria-hidden="true"><span>3D</span><i /></span>
+      <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">استوديو الغرفة</small><strong>جرّبها في غرفتك</strong><span>شاهد المقاس الحقيقي قبل الشراء</span></span>
+      <span className="room-studio-trigger-meta"><span>افتح المعاينة</span><b aria-hidden="true">←</b></span>
     </button>
 
     {open && <div className="room-studio-backdrop" role="presentation">
