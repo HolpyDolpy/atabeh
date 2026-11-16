@@ -2,13 +2,12 @@
 // Never writes to PostgreSQL and never removes the original images/videos.
 // Progress lives in a private R2 object so batches are resumable.
 import pg from 'pg';
-import { createHash } from 'node:crypto';
 import { legacyVersion, legacyR2Key, isLegacyMedia } from '../lib/legacyMediaKeys.js';
 
 const STATE_KEY='system/atabeh-automatic-media-copy-v1.json';
-const MAX_ITEMS_PER_RUN=8;
-const MAX_STEPS=55;
-const MAX_BYTES=100*1024*1024;
+const MAX_ITEMS_PER_RUN=3;
+const MAX_STEPS=24;
+const MAX_BYTES=40*1024*1024;
 const TABLES=['Product','Category','Variant','Gallery','SiteSetting'];
 const VIDEO_TYPES=new Set(['video/mp4','video/webm','video/quicktime']);
 const IMAGE_TYPES=new Set(['image/jpeg','image/png','image/webp']);
@@ -131,7 +130,6 @@ async function copyOne(bucket,item){
   // length is unknown. Embedded images are already in a bounded Buffer.
   // Blob files with Content-Length use FixedLengthStream so videos stay
   // streamed and do not consume the Worker's 128MB memory budget.
-  const sourceHash=createHash('sha256');
   let written=0;
   const options={
     httpMetadata:{contentType,cacheControl:'public, max-age=31536000, immutable'},
@@ -140,7 +138,6 @@ async function copyOne(bucket,item){
   if(Buffer.isBuffer(responseBody)){
     written=responseBody.byteLength;
     if(written>MAX_BYTES)throw Error('Media above safe size limit');
-    sourceHash.update(responseBody);
     // Workerd R2 can classify Node Buffer as an arbitrary ReadableStream.
     // Provide a real, exact-length ArrayBuffer instead.
     const bytes=responseBody.buffer.slice(
@@ -161,7 +158,6 @@ async function copyOne(bucket,item){
           if(done)break;
           written+=value.byteLength;
           if(written>expectedSize)throw Error('Source exceeded declared length');
-          sourceHash.update(value);
           await writer.write(value);
         }
         if(written!==expectedSize)throw Error('Source shorter than declared length');
@@ -188,7 +184,6 @@ async function copyOne(bucket,item){
         if(written>16*1024*1024)
           throw Error('Unknown-length media over 16MB requires a source size');
         parts.push(value);
-        sourceHash.update(value);
       }
     }finally{reader.releaseLock()}
     if(!written)throw Error('Empty media');
@@ -199,20 +194,12 @@ async function copyOne(bucket,item){
   }
   if(written===0||(expectedSize!==null&&expectedSize!==written))
     throw Error('Source length mismatch');
-  const stored=await bucket.get(key);
-  if(!stored||!('body' in stored)||stored.size!==written)
+  // A full read-back/hash here doubles the CPU and bandwidth cost for large
+  // videos. R2 confirms a successful write; HEAD is enough to verify that the
+  // object exists and has the exact byte count we streamed.
+  const stored=await bucket.head(key);
+  if(!stored||stored.size!==written)
     throw Error('R2 object size verification failed');
-  const checkHash=createHash('sha256');
-  const reader=stored.body.getReader();
-  try{
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      checkHash.update(value);
-    }
-  }finally{reader.releaseLock()}
-  if(checkHash.digest('hex')!==sourceHash.digest('hex'))
-    throw Error('R2 SHA256 verification failed');
   return {bytes:written};
 }
 export async function runAutomaticMediaCopy(env){

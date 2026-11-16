@@ -231,7 +231,7 @@ export async function serveRequestFastPath(request, env, ctx) {
     return new Response(null, {
       status: 307,
       headers: {
-        location: new URL('/login', request.url).toString(),
+        location: new URL('/admin-access', request.url).toString(),
         'cache-control': 'private, no-store',
         'x-atabeh-fast-path': 'anonymous-admin-page'
       }

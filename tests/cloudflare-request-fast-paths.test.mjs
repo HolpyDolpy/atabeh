@@ -49,7 +49,7 @@ test('obviously invalid mutations are rejected before Next and Prisma load',asyn
 test('anonymous admin pages and APIs never boot the application runtime',async()=>{
   const page=await serveRequestFastPath(new Request(root+'/admin/products'),{});
   assert.equal(page.status,307);
-  assert.equal(page.headers.get('location'),root+'/login');
+  assert.equal(page.headers.get('location'),root+'/admin-access');
   assert.equal(page.headers.get('x-atabeh-fast-path'),'anonymous-admin-page');
   const api=await serveRequestFastPath(new Request(root+'/api/admin/products',{
     method:'POST',body:'x'
