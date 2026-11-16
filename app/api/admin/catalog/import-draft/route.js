@@ -3,6 +3,7 @@ import { requireAdmin } from '../../../../../lib/auth';
 import { prisma } from '../../../../../lib/db';
 import { sameOriginOrThrow } from '../../../../../lib/security';
 import { invalidateCatalog } from '../../../../../lib/cacheInvalidation';
+import { generateRoomPreview } from '../../../../../lib/roomPreview';
 
 export const dynamic='force-dynamic';
 
@@ -89,8 +90,10 @@ export async function POST(request){
         where:{id:existing.id},
         data:{gallery:makeGallery(existing.image),description:productDescription,
           variants:{create:buildVariants(existing.image)}},
-        select:{id:true}
+        select:{id:true,gallery:true}
       });
+      const roomPreview=await generateRoomPreview({request,productId:upgraded.id,source:existing.image,gallery:upgraded.gallery});
+      if(roomPreview.image)await prisma.product.update({where:{id:upgraded.id},data:{gallery:roomPreview.gallery}});
       invalidateCatalog();
       return NextResponse.json({ok:true,created:false,upgraded:true,id:upgraded.id,variantCount:sizes.length});
     }
@@ -109,8 +112,10 @@ export async function POST(request){
         featured:false,bestseller:false,isNew:false,active:false,
         variants:{create:buildVariants(image)}
       },
-      select:{id:true}
+      select:{id:true,gallery:true}
     });
+    const roomPreview=await generateRoomPreview({request,productId:created.id,source:image,gallery:created.gallery});
+    if(roomPreview.image)await prisma.product.update({where:{id:created.id},data:{gallery:roomPreview.gallery}});
     invalidateCatalog();
     return NextResponse.json({ok:true,created:true,id:created.id,
       variantCount:sizes.length,price,category:family.name,active:false});

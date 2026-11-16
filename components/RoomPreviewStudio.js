@@ -15,7 +15,7 @@ const ROOMS = [
 const DEFAULT_SIZE = '200×290';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export default function RoomPreviewStudio({ product, sizes = [], activeSize, onSizeChange, onOrder = () => {} }) {
+export default function RoomPreviewStudio({ product, roomPreviewImage = '', sizes = [], activeSize, onSizeChange, onOrder = () => {} }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('choose');
   const [room, setRoom] = useState(ROOMS[0]);
@@ -30,6 +30,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
   const stageRef = useRef(null);
 
   const roomImage = customImage || room.image;
+  const rugImage = roomPreviewImage || '/images/room-rug-preview.webp';
   const previewSizes = useMemo(() => {
     const available = sizes.filter(Boolean);
     return available.length ? available : [DEFAULT_SIZE, '160×230', '240×330', '280×380'];
@@ -129,7 +130,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
   }
 
   function reset() {
-    setPosition({ x: 0, y: 58 });
+    setPosition({ x: 0, y: 70 });
     setScale(1);
     setRotation(0);
   }
@@ -169,7 +170,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
     const background = new Image();
     const rug = new Image();
     background.src = roomImage;
-    rug.src = '/images/room-rug-preview.webp';
+    rug.src = rugImage;
     await Promise.all([new Promise((resolve) => { background.onload = resolve; background.onerror = resolve; }), new Promise((resolve) => { rug.onload = resolve; rug.onerror = resolve; })]);
     ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -249,7 +250,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
         </div> : <div className="room-studio-canvas-wrap">
           <div ref={stageRef} className="room-studio-canvas" onWheel={zoomWithWheel} style={{ backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ثلاثية الأبعاد ${product?.name || 'السجادة'} في ${room.label}`}>
             <div className="room-studio-rug room-studio-rug-3d" onPointerDown={beginDrag} style={{ '--room-x': `${position.x}%`, '--room-y': `${position.y}%`, '--room-scale': scale, '--room-rotation': `${rotation}deg`, transform: `translate(-50%, -50%) perspective(1200px) rotateX(68deg) rotateZ(${rotation}deg) scale(${scale})`, transformOrigin: 'center 52%' }}>
-              <img src="/images/room-rug-preview.webp" alt={`${product?.name || 'السجادة'} في الغرفة`} draggable="false" />
+              <img src={rugImage} alt={`${product?.name || 'السجادة'} في الغرفة`} draggable="false" />
               <span className="room-studio-rotation-ring" aria-label="تدوير السجادة"><i /></span>
             </div>
             <div className="room-studio-instruction">اسحب السجادة لتحريكها · دوّر من الحلقة · استخدم العجلة للتكبير</div>
@@ -260,7 +261,7 @@ export default function RoomPreviewStudio({ product, sizes = [], activeSize, onS
             </div>
           </div>
           <footer className="room-studio-product-bar">
-            <div className="room-studio-product-summary"><img src="/images/room-rug-preview.webp" alt="" /><div><strong>{product?.name || 'سجادة Atabeh'}</strong><span>{selectedSize} سم</span></div></div>
+            <div className="room-studio-product-summary"><img src={rugImage} alt="" /><div><strong>{product?.name || 'سجادة Atabeh'}</strong><span>{selectedSize} سم</span></div></div>
             <div className="room-studio-size-row"><span>المقاس:</span>{previewSizes.slice(0, 8).map((size) => <button type="button" key={size} className={selectedSize === size ? 'selected' : ''} onClick={() => onSizeChange?.(size)}>{size}</button>)}</div>
           </footer>
         </div>}
