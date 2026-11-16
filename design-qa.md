@@ -31,8 +31,9 @@ Final result: passed
 - `/product/preview-inv-001` renders product detail and related products without a database.
 - Local image paths avoid broken Cloudflare transforms during local preview; deployed transforms remain available when `APP_URL` is configured.
 - `npm run build` passed.
-- `node --test tests/*.test.mjs` passed: 62 tests, 0 failures.
+- `node --test tests/*.test.mjs` passed: 63 tests, 0 failures.
 - Browser QA passed for the 3D preview: transparent room overlay, drag, toolbar rotation, zoom, reset controls, and saved preview image.
+- Room preview calibration was tested with a 3 × 3 m floor and size switching; the visible rug scale and measurement labels changed with the selected dimensions.
 - The PhotoRoom endpoint returned a successful transparent WebP in the server-side verification; the hosted private preview deployed with zero recent Worker errors.
 - No `atabeh.ps` production deployment was performed; this version remains private for review.
 

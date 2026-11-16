@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseRoomPreview, setRoomPreview } from '../lib/variantDetails.js';
+import { parseCarpetSizeMeters } from '../lib/pricing.js';
 
 test('room preview metadata round-trips without disturbing product gallery entries', () => {
   const gallery = ['https://example.com/product.webp', '__ATB_DETAIL__{"color":"أحمر","pattern":"أصلية","image":"https://example.com/detail.webp"}'];
@@ -19,4 +20,13 @@ test('room preview generation is server-secret driven and the client keeps a saf
   assert.match(source, /sdk\.photoroom\.com\/v1\/segment/);
   assert.match(studio, /roomPreviewImage \|\| '\/images\/room-rug-preview\.webp'/);
   assert.match(studio, /rotateX\(68deg\)/);
+});
+
+test('room preview calibration uses real carpet dimensions and room measurements', () => {
+  assert.deepEqual(parseCarpetSizeMeters('2*2.80'), { width: 2, length: 2.8, area: 5.6 });
+  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
+  assert.match(studio, /roomWidth/);
+  assert.match(studio, /roomLength/);
+  assert.match(studio, /measurementScale/);
+  assert.match(studio, /السجادة الآن/);
 });
