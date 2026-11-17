@@ -154,7 +154,7 @@ Security internals such as sessions and rate-limit records are intentionally not
 
 ## V7 homepage / navigation update
 
-- Added a local, muted, autoplaying, looping MP4 hero at `public/videos/hero-loop.mp4` with a poster fallback.
+- The hero uses a clean room image fallback and does not ship promotional offer artwork.
 - Removed the header quick-access/discovery rail.
 - Simplified customer-facing header actions; the **الإدارة** control is rendered only when the authenticated session role is `ADMIN`. Admin routes remain protected server-side by `requireAdmin()`.
 - Reduced homepage clutter and shifted visual density into larger category, room, best-seller and size sections.

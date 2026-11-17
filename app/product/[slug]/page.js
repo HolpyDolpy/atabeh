@@ -140,7 +140,7 @@ export async function generateMetadata({ params }) {
     product.description,
     `${product.name} من ${SITE_NAME}. اختر اللون والنقشة والمقاس وشاهد السعر قبل الطلب.`,
   );
-  const image = product.image || "/images/hero.webp";
+  const image = product.image || "/images/room-rug-preview.webp";
   return {
     title: product.name,
     description,
@@ -188,7 +188,7 @@ export default async function ProductPage({ params }) {
       }),
     );
     const safeRelated = JSON.parse(JSON.stringify(related));
-    const productImage = absoluteUrl(product.image || "/images/hero.webp");
+    const productImage = absoluteUrl(product.image || "/images/room-rug-preview.webp");
     const productUrl = absoluteUrl(`/product/${product.slug}`);
     const productSchema = {
       "@context": "https://schema.org",

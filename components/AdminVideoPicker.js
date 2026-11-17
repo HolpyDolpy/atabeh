@@ -66,7 +66,7 @@ export default function AdminVideoPicker({name='heroVideo', label='فيديو ا
     </div>
     <input ref={inputRef} className="admin-file-input" type="file" accept="video/mp4,video/webm,video/quicktime" onChange={e=>onFile(e.target.files?.[0])}/>
     {busy&&<div className="upload-progress" aria-label={`تم رفع ${progress}%`}><span style={{width:`${progress}%`}}/></div>}
-    {showUrl&&<input className="admin-image-url" value={value} onChange={e=>setValue(e.target.value)} placeholder="https://.../video.mp4 أو /videos/hero-loop.mp4"/>}
+    {showUrl&&<input className="admin-image-url" value={value} onChange={e=>setValue(e.target.value)} placeholder="https://.../video.mp4"/>}
     {value&&<div className="admin-video-preview"><video src={value} controls muted playsInline preload="none"/></div>}
     <p className="small">يتم تقليل الدقة والحجم تلقائياً عند الحاجة ثم حفظ الفيديو في Cloudflare R2. إذا كان الهاتف يرسل MOV فسيُحفظ كما هو عندما لا يدعم المتصفح إعادة الترميز.</p>
     {error&&<p className="inline-warning">{error}</p>}

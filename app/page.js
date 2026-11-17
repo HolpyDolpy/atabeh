@@ -165,17 +165,8 @@ export default async function Home() {
     const featuredIds = parseFeaturedProductIds(home.featuredProductIds);
     const hasExplicitFeaturedSelection =
       String(home.featuredProductIds || "").trim().length > 0;
-    const legacyBundledHero =
-      home.heroPoster === "/videos/hero-a.webp" ||
-      home.heroPoster === "/videos/hero-a.jpg";
-    const heroPoster = optimizedHeroPoster(
-      legacyBundledHero ? "/images/room-living.webp" : home.heroPoster,
-    );
-    const heroVideo =
-      legacyBundledHero &&
-      (home.heroVideo === "/videos/hero-loop.mp4" || !home.heroVideo)
-        ? ""
-        : home.heroVideo;
+    const heroPoster = optimizedHeroPoster(home.heroPoster || "/images/room-living.webp");
+    const heroVideo = home.heroVideo || "";
     return (
       <main id="main-content" className="clean-home">
         {heroPoster && (
