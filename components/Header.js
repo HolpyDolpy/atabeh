@@ -3,6 +3,7 @@ import { Icon } from './Icons';
 import StoreImage from './StoreImage';
 import { getNavigationCatalog } from '../lib/catalogCache';
 import WishlistLink from './WishlistLink';
+import CartDrawer from './CartDrawer';
 
 export default async function Header(){
   const {categories}=await getNavigationCatalog();
@@ -12,7 +13,6 @@ export default async function Header(){
       <div className="clean-header-utility">
         <div className="container clean-header-utility-inner">
           <span className="clean-utility-note"><i aria-hidden="true"/> سجاد وموكيت نابلس · اختيارات واضحة قبل الزيارة</span>
-          <Link prefetch={false} className="clean-admin-link" href="/admin-access"><Icon name="lock" size={14}/> دخول الإدارة</Link>
         </div>
       </div>
       <div className="container clean-header-main">
@@ -31,7 +31,7 @@ export default async function Header(){
             <button type="submit" aria-label="بحث"><Icon name="search" size={19}/></button>
           </form>
           <WishlistLink/>
-          <Link prefetch={false} className="clean-cart" href="/cart" aria-label="سلة التسوق"><Icon name="bag"/><span>السلة</span><b aria-hidden="true">←</b></Link>
+          <CartDrawer/>
         </div>
       </div>
       {categories.length>0&&<nav className="clean-category-nav" aria-label="أنواع السجاد"><div className="container">
