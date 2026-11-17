@@ -53,7 +53,7 @@ export default async function BranchPage({ params }) {
         name: BRAND_EN, alternateName: BRAND_AR, url: pageUrl,
         description: copy.intro,
         telephone: item.telephone, parentOrganization: { '@id': `${SITE_URL}/#organization` },
-        image: absoluteUrl('/images/hero.webp'),
+        image: absoluteUrl('/images/room-living.webp'),
         ...(item.mapsUrl ? { hasMap: item.mapsUrl } : {}),
         address: { '@type': 'PostalAddress', streetAddress: item.streetAddress, addressLocality: 'نابلس', addressRegion: 'محافظة نابلس', addressCountry: 'PS' }
       },

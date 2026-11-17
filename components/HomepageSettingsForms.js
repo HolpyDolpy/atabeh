@@ -138,7 +138,7 @@ export default function HomepageSettingsForms({settings,products=[]}){
         <div className="field"><label>ابحث باسم السجادة أو النوع</label><input type="search" value={featuredSearch} onChange={event=>setFeaturedSearch(event.target.value)} placeholder="مثلاً: كلاسيكي، أزرق..." /></div>
         {products?.length?<div className="admin-featured-products-v35">{products.filter(product=>!featuredSearch.trim()||`${product.name} ${product.categoryName}`.toLowerCase().includes(featuredSearch.trim().toLowerCase())).map(product=><label className={`admin-featured-product-v35 ${featuredIds.includes(product.id)?'is-selected':''}`} key={product.id}>
           <input type="checkbox" checked={featuredIds.includes(product.id)} onChange={()=>toggleFeaturedProduct(product.id)} aria-label={`اختيار ${product.name} للسجادات المميزة`}/>
-          <img src={product.image||'/images/rug-1.webp'} alt="" loading="lazy" decoding="async"/>
+          <img src={product.image||'/images/room-rug-preview.webp'} alt="" loading="lazy" decoding="async"/>
           <span className="admin-featured-product-copy-v35"><strong>{product.name}</strong><small>{product.categoryName}</small><bdi dir="rtl">{product.basePrice.toLocaleString('en-US',{maximumFractionDigits:2})} ₪/م²</bdi></span>
           {featuredIds.includes(product.id)&&<span className="admin-featured-selected-v35" aria-hidden="true">✓</span>}
         </label>)}</div>:<div className="admin-empty">لا توجد سجادات منشورة لاختيارها.</div>}

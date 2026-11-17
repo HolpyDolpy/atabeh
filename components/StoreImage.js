@@ -1,16 +1,8 @@
 import Image from 'next/image';
 import ResponsiveStoreImage from './ResponsiveStoreImage';
+import {CLEAN_RUG_FALLBACK,isBlockedPromotionalMedia} from '../lib/disallowedMedia';
 
-const OPTIMIZED_STATIC_IMAGES = new Map([
-  ['/images/hero.png', '/images/hero.webp'],
-  ['/images/rug-1.png', '/images/rug-1.webp'],
-  ['/images/rug-2.png', '/images/rug-2.webp'],
-  ['/images/rug-3.png', '/images/rug-3.webp'],
-  ['/images/rug-beige.png', '/images/rug-beige.webp'],
-  ['/images/rug-blue.png', '/images/rug-blue.webp'],
-  ['/images/rug-burgundy.png', '/images/rug-burgundy.webp'],
-  ['/images/rug-gray.png', '/images/rug-gray.webp']
-]);
+const OPTIMIZED_STATIC_IMAGES = new Map();
 
 const RESPONSIVE_WIDTHS = [160, 240, 320, 400, 480, 640, 960, 1280, 1600];
 
@@ -29,7 +21,7 @@ function canUseOptimizer(src) {
 }
 
 export default function StoreImage({ src, alt, priority = false, fill = false, sizes, width, height, quality = 75, ...props }) {
-  const originalSrc = String(src || '/images/rug-1.webp');
+  const originalSrc = isBlockedPromotionalMedia(src) ? CLEAN_RUG_FALLBACK : String(src || CLEAN_RUG_FALLBACK);
   const safeSrc = OPTIMIZED_STATIC_IMAGES.get(originalSrc) || originalSrc;
   if (!canUseOptimizer(safeSrc) || safeSrc.startsWith('/images/')) {
     // next/image's fill positioning is not inherited by a plain img.

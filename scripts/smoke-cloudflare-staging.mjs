@@ -69,7 +69,7 @@ for (const [path, expectedType] of [
   ['/favicon.png', 'image/png'],
   ['/manar-favicon.png', 'image/png'],
   ['/images/logo.webp', 'image/webp'],
-  ['/videos/hero-a.webp', 'image/webp']
+  ['/images/room-living.webp', 'image/webp']
 ]) {
   const response = await expectStatus(`public search asset ${path}`, path, 200);
   if (!response) continue;

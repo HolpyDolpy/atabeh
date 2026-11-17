@@ -23,7 +23,7 @@ function CategorySection({categories}){
   if(!categories.length)return null;
   return <section id="collections" className="section clean-home-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
-    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/rug-1.webp'} alt={category.name} priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
+    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt={category.name} priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
   </div></section>;
 }
 
@@ -36,7 +36,7 @@ function ProductSection({eyebrow,title,products,href}){
 }
 
 function EditorialPromo(){
-  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/rug-2.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
+  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
 }
 
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
@@ -51,11 +51,12 @@ export default async function Home(){
   const home=await getPublicHomeSettings();
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
-  const heroPoster=optimizedHeroPoster(home.heroPoster);
+  const heroPoster=optimizedHeroPoster(home.heroPoster||'/images/room-living.webp');
+  const heroVideo=home.heroVideo||'';
   return <main id="main-content" className="clean-home">
     {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>
-    <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={home.heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
+    <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
     <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection}/></Suspense>
     <EditorialPromo/>
   </main>;
