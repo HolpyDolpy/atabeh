@@ -2,7 +2,19 @@
 import { servePublicPage } from './workers/publicEdgeCache.mjs';
 import { serveRequestFastPath } from './workers/requestFastPaths.mjs';
 
+// Prisma's workerd client needs its query compiler as a precompiled module.
+let prismaWasmReady;
+async function ensurePrismaWasm() {
+  if (globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__) return;
+  prismaWasmReady ||= import('./generated/client/internal/query_compiler_bg.wasm')
+    .then(({ default: module }) => {
+      globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__ = module;
+    });
+  await prismaWasmReady;
+}
+
 async function renderWithOpenNext(request, env, ctx) {
+  await ensurePrismaWasm();
   const { default: openNext } = await import('./.open-next/worker.js');
   return openNext.fetch(request, env, ctx);
 }
