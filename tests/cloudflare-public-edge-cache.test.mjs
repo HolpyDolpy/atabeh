@@ -112,7 +112,7 @@ test('R2 provides a global second-level cache after the regional cache is empty'
 });
 
 test('expired R2 HTML is served while a safe refresh runs in the background',async()=>{
-  const objects=new Map([['edge-pages/v3/product/rug-stale.html',{
+  const objects=new Map([['edge-pages/v4/product/rug-stale.html',{
     body:new TextEncoder().encode('<html>safe stale product</html>'),
     customMetadata:{expiresAt:String(Date.now()-1000)},
     httpMetadata:{contentType:'text/html; charset=utf-8'}
@@ -133,7 +133,7 @@ test('expired R2 HTML is served while a safe refresh runs in the background',asy
   assert.match(await response.text(),/safe stale product/);
   await Promise.all(tasks);
   assert.equal(renders,1);
-  assert.match(new TextDecoder().decode(objects.get('edge-pages/v3/product/rug-stale.html').body),/fresh 1/);
+  assert.match(new TextDecoder().decode(objects.get('edge-pages/v4/product/rug-stale.html').body),/fresh 1/);
 });
 
 test('Supabase activation never serves old-provider regional or R2 cached HTML',async()=>{
@@ -156,8 +156,8 @@ test('Supabase activation never serves old-provider regional or R2 cached HTML',
   await servePublicPage(page('/product/rug-1'),newEnv,ctx,render);
   await Promise.all(tasks);
   assert.equal(rendered,2);
-  assert.ok(saved.has('edge-pages/v3/product/rug-1.html'));
-  assert.ok(saved.has('edge-pages/v11/product/rug-1.html'));
+  assert.ok(saved.has('edge-pages/v4/product/rug-1.html'));
+  assert.ok(saved.has('edge-pages/v12/product/rug-1.html'));
   const second=await servePublicPage(page('/product/rug-1'),newEnv,ctx,render);
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
   assert.equal(rendered,2);
