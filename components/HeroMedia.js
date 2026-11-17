@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 export default function HeroMedia({video,poster}){
-  const source=String(video||'/videos/hero-loop.mp4');
+  const source=String(video||'').trim();
   const ref=useRef(null);
   const enabledRef=useRef(false);
   const activationQueuedRef=useRef(false);
@@ -82,6 +82,7 @@ export default function HeroMedia({video,poster}){
     else{userPausedRef.current=true;ref.current.pause();}
   }
 
+  if(!source)return null;
   return <>
     <video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
       {enabled&&source==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}

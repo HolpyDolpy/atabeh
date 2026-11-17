@@ -5,7 +5,8 @@ html[data-type="place"] .clean-header {
   background: rgba(255, 253, 248, .98);
   border-bottom: 1px solid var(--atabeh-line);
   box-shadow: 0 8px 26px rgba(56, 35, 23, .06);
-  backdrop-filter: blur(14px);
+  /* Keep fixed cart/dialog layers viewport-relative. */
+  backdrop-filter: none;
 }
 
 html[data-type="place"] body.atabeh-home-context .clean-header,
@@ -147,7 +148,7 @@ html[data-type="place"] .product-card {
 }
 html[data-type="place"] .product-card:hover { transform: translateY(-4px); border-color: var(--atabeh-line-strong); box-shadow: var(--atabeh-shadow); }
 html[data-type="place"] .product-image-wrap { background: #eee7dc; }
-html[data-type="place"] .product-card-image-link img { transition: transform .35s ease; }
+html[data-type="place"] .product-card-image-link img { transition: transform .35s ease; object-position: 68% bottom; }
 html[data-type="place"] .product-card:hover .product-card-image-link img { transform: scale(1.035); }
 html[data-type="place"] .quick-view-v5 { display: none; }
 html[data-type="place"] .product-body { display: block; padding: 17px 17px 18px; }
@@ -160,6 +161,7 @@ html[data-type="place"] .product-card-note { margin-top: 4px; font-size: 11px; }
 html[data-type="place"] .card-cta { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--atabeh-line); color: var(--atabeh-red); font-size: 12px; font-weight: 900; }
 html[data-type="place"] .card-cta span { display: inline-flex; align-items: center; gap: 7px; }
 html[data-type="place"] .wishlist-toggle-compact { top: 12px; right: 12px; }
+html[data-type="place"] .clean-category-card img { object-position: 72% bottom; }
 html[data-type="place"] .cart-drawer-item-image { width: 42px; height: 42px; object-fit: cover; border-radius: 10px; background: #eee7dc; }
 html[data-type="place"] .cart-drawer-whatsapp { display: block; margin-top: 13px; color: var(--atabeh-red); font-size: 12px; font-weight: 900; text-align: center; }
 html[data-type="place"] .cart-drawer-whatsapp:hover { text-decoration: underline; text-underline-offset: 4px; }
