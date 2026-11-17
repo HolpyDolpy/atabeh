@@ -1,10 +1,10 @@
 /* V25: truthful sale and stock signals, clear icons, gentle interaction feedback. */
-body,button,input,select,textarea{font-family:Arial,Tahoma,sans-serif}
+body,button,input,select,textarea{font-family:var(--font-body),sans-serif}
 .primary-nav-v7 .sale-nav-link{display:inline-flex;align-items:center;gap:6px;color:#f4ca81;font-weight:800}
 .primary-nav-v7 .sale-nav-link:hover{color:#fff}
 .product-badges{position:absolute;top:12px;left:12px;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .product-badges .badge{position:static;display:inline-flex;align-items:center;margin:0}
-.sale-badge{display:inline-flex;align-items:center;gap:7px;background:#db3436;color:#fff;border-radius:4px;padding:5px 9px;font:800 12px/1.2 Arial,Tahoma,sans-serif;letter-spacing:.025em;box-shadow:0 2px 8px #35101426}
+.sale-badge{display:inline-flex;align-items:center;gap:7px;background:#db3436;color:#fff;border-radius:4px;padding:5px 9px;font:800 12px/1.2 var(--font-body),sans-serif;letter-spacing:.025em;box-shadow:0 2px 8px #35101426}
 .sale-badge small{font-size:10px;color:#fff;padding-inline-start:6px;border-inline-start:1px solid #ffffff8c}
 .low-stock-badge{display:inline-block;background:#fff9ee;color:#783a11;border:1px solid #e7be84;border-radius:4px;padding:5px 8px;font-size:10px;font-weight:800;box-shadow:0 2px 8px #35101418}
 .product-card-price{display:flex;align-items:baseline;gap:6px 11px;flex-wrap:wrap}

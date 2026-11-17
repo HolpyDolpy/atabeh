@@ -1,4 +1,5 @@
 import './storefront.css';
+import { IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic } from 'next/font/google';
 import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
@@ -6,6 +7,20 @@ import GlobalUX from '../components/GlobalUX';
 import { Suspense } from 'react';
 import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 import { BRAND_AR, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../lib/businessIdentity';
+
+const bodyFont = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '600'],
+  display: 'swap',
+  variable: '--font-body'
+});
+
+const headingFont = Noto_Kufi_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['500', '700'],
+  display: 'swap',
+  variable: '--font-heading'
+});
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -98,7 +113,7 @@ export default function RootLayout({ children }) {
   };
   return (
     <html lang="ar" dir="rtl">
-      <body>
+      <body className={`${bodyFont.variable} ${headingFont.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
         <Suspense fallback={null}><GlobalUX /></Suspense>
         <Header />

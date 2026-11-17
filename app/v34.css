@@ -1,8 +1,8 @@
-/* V34 — airier Arial typography + factual percent-off labels.
+/* V34 — airier typography + factual percent-off labels.
    Arabic is not letter-spaced: more height comes from size and leading,
    rather than stretching glyphs or breaking joined Arabic characters. */
 html, body, button, input, select, textarea, summary {
-  font-family: Arial, Helvetica, sans-serif !important;
+  font-family: var(--font-body), sans-serif !important;
 }
 body { font-size:15px; line-height:1.8; }
 /* Slightly taller lines and full, uncompressed letterforms. */
@@ -70,7 +70,7 @@ body { font-size:15px; line-height:1.8; }
   align-items:center;
   justify-content:center;
   gap:5px;
-  font:800 13px/1.3 Arial,Helvetica,sans-serif !important;
+  font:800 13px/1.3 var(--font-body),sans-serif !important;
   letter-spacing:normal;
   background:#8a3348;
   color:#fff;
