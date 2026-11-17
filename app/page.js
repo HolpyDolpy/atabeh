@@ -23,7 +23,7 @@ function CategorySection({categories}){
   if(!categories.length)return null;
   return <section id="collections" className="section clean-home-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
-    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt={category.name} priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
+    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt="" priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
   </div></section>;
 }
 
