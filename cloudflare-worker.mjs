@@ -2,7 +2,22 @@
 import { servePublicPage } from './workers/publicEdgeCache.mjs';
 import { serveRequestFastPath } from './workers/requestFastPaths.mjs';
 
+// Prisma's workerd client needs its query compiler as a precompiled module.
+// Keep this import behind the Worker request path so Node-based unit tests can
+// import the pure Worker helpers without trying to load a .wasm file. Wrangler
+// still bundles this dynamic import through its CompiledWasm rule.
+let prismaWasmReady;
+async function ensurePrismaWasm() {
+  if (globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__) return;
+  prismaWasmReady ||= import('./generated/client/internal/query_compiler_bg.wasm')
+    .then(({ default: module }) => {
+      globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__ = module;
+    });
+  await prismaWasmReady;
+}
+
 async function renderWithOpenNext(request, env, ctx) {
+  await ensurePrismaWasm();
   const { default: openNext } = await import('./.open-next/worker.js');
   return openNext.fetch(request, env, ctx);
 }

@@ -13,6 +13,13 @@
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
+  "rules": [
+    {
+      "type": "CompiledWasm",
+      "globs": ["**/*.wasm"],
+      "fallthrough": false
+    }
+  ],
   "keep_vars": true,
   "placement": {
     "mode": "smart"

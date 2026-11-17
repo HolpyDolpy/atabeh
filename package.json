@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "preview": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare deploy",
-    "upload": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare upload",
+    "preview": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare upload",
+    "prebuild": "prisma generate && node scripts/prepare-prisma-workerd.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "next lint",
     "prisma:generate": "prisma generate",
@@ -17,6 +18,9 @@
     "catalog:clear": "node prisma/clear-catalog.js",
     "auth:benchmark": "node scripts/benchmark-password-hash.mjs",
     "auth:count-bcrypt": "node scripts/count-bcrypt-hashes.mjs",
+    "predeploy": "prisma generate",
+    "preupload": "prisma generate",
+    "prepreview": "prisma generate",
     "postinstall": "prisma generate"
   },
   "dependencies": {

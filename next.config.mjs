@@ -1,7 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['@prisma/client', '.prisma/client'],
+  webpack(config) {
+    config.experiments = {
+      ...config.experiments,
+      asyncWebAssembly: true
+    };
+    return config;
+  },
   images: {
     // Product media is already compressed on upload and served by Cloudflare.
     // Avoid loading Next's image transformer on the 10 ms Workers Free runtime.
