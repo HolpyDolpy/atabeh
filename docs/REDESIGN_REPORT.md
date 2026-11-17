@@ -33,6 +33,7 @@ This pass focused on the public storefront experience while preserving the exist
 - Cart drawer checked at desktop and mobile sizes, including item thumbnail, quantity changes, totals, checkout, full cart, and WhatsApp actions.
 - Product page and direct `/admin-access` route checked locally.
 - Private hosted preview republished from the OpenNext output and checked for the redesigned public header/hero and direct admin route.
+- The hosted source-build path is retained as the canonical preview fallback for this OpenNext project; the legacy checked-in `dist/` artifact is not used for the storefront preview.
 
 ## Non-blocking follow-up
 
@@ -41,4 +42,3 @@ The build continues to report pre-existing warnings from legacy CSS autoprefixin
 ## Working branch
 
 `codex/cart-drawer-admin-url-only`
-
