@@ -2,29 +2,28 @@
 
 import { useEffect, useState } from 'react';
 
-const DISMISS_KEY = 'atabeh-announcement-dismissed';
-
-export default function AnnouncementBar() {
+export default function AnnouncementBar({offer}) {
   const [visible, setVisible] = useState(true);
+  const dismissKey=`atabeh-announcement-${offer?.id||'none'}`;
 
   useEffect(() => {
     try {
-      setVisible(localStorage.getItem(DISMISS_KEY) !== '1');
+      setVisible(localStorage.getItem(dismissKey) !== '1');
     } catch {
       // A blocked storage context should not prevent the announcement from rendering.
     }
-  }, []);
+  }, [dismissKey]);
 
   function dismiss() {
     setVisible(false);
-    try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* no-op */ }
+    try { localStorage.setItem(dismissKey, '1'); } catch { /* no-op */ }
   }
 
-  if (!visible) return null;
+  if (!visible||!offer) return null;
 
   return <div className="announcement-bar" role="status">
     <div className="container announcement-bar-inner">
-      <span><i aria-hidden="true" /> توصيل داخل فلسطين · الرسوم حسب منطقة التوصيل</span>
+      <a href="/sale"><i aria-hidden="true" /> أفضل عرض الآن: خصم حتى <bdi dir="ltr">-{offer.percent}%</bdi>{offer.countdown?` · ${offer.countdown}`:''}</a>
       <button type="button" onClick={dismiss} aria-label="إخفاء التنبيه">×</button>
     </div>
   </div>;

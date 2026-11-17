@@ -1,20 +1,25 @@
 import Link from 'next/link';
 import { Icon } from './Icons';
 import StoreImage from './StoreImage';
-import { getNavigationCatalog } from '../lib/catalogCache';
+import { getBestSaleCandidates, getNavigationCatalog } from '../lib/catalogCache';
 import WishlistLink from './WishlistLink';
 import CartDrawer from './CartDrawer';
 import AnnouncementBar from './AnnouncementBar';
+import { getSaleSummary, sortByHighestDiscount } from '../lib/sale';
 
 export default async function Header(){
-  const {categories}=await getNavigationCatalog();
+  const [{categories},saleCandidates]=await Promise.all([getNavigationCatalog(),getBestSaleCandidates()]);
+  const saleEndDate=process.env.SALE_ENDS_AT||process.env.NEXT_PUBLIC_SALE_ENDS_AT||null;
+  const bestProduct=sortByHighestDiscount(saleCandidates,saleEndDate)[0];
+  const bestSale=bestProduct?getSaleSummary(bestProduct,{endDate:saleEndDate}):null;
+  const offer=bestSale?{id:`${bestProduct.id}-${bestSale.percent}-${bestSale.endsAt||'open'}`,percent:bestSale.percent,countdown:bestSale.countdown}:null;
   return <>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <header className="clean-header">
-      <AnnouncementBar />
+      <AnnouncementBar offer={offer}/>
       <div className="container clean-header-main">
         <div className="clean-brand-wrap">
-          <Link prefetch={false} href="/" className="clean-brand" aria-label="منار العتبة — الصفحة الرئيسية"><StoreImage src="/images/logo.webp" alt="منار العتبة للسجاد والموكيت" priority width={112} height={62} sizes="112px" quality={75}/></Link>
+          <Link prefetch={false} href="/" className="clean-brand" aria-label="منار العتبة — الصفحة الرئيسية"><StoreImage src="/images/logo.webp" alt="منار العتبة للسجاد والموكيت" width={112} height={62} sizes="112px" quality={75}/></Link>
           <span className="clean-brand-note">من نابلس إلى بيتك</span>
         </div>
         <nav className="clean-primary-nav" aria-label="التنقل الرئيسي">

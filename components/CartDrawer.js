@@ -65,6 +65,10 @@ export default function CartDrawer() {
 
   const itemCount = items.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
   const total = items.reduce((sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0), 0);
+  const totalSavings = items.reduce((sum,item) => {
+    const oldPrice=Number(item.oldUnitPrice),currentPrice=Number(item.unitPrice),quantity=Number(item.quantity)||0;
+    return oldPrice>currentPrice?sum+(oldPrice-currentPrice)*quantity:sum;
+  },0);
 
   function removeItem(target) {
     const next = items.filter(item => itemKey(item) !== itemKey(target));
@@ -108,7 +112,7 @@ export default function CartDrawer() {
             <div className="cart-drawer-item-price">{item.unitPrice != null ? `${Math.round(Number(item.unitPrice) * (Number(item.quantity) || 0))} ₪` : 'حسب المقاس'}</div>
           </article>)}
         </div>
-        {items.length > 0 && <div className="cart-drawer-foot"><div className="cart-drawer-total"><span>المجموع التقريبي</span><strong>{Math.round(total)} ₪</strong></div><p>تضاف رسوم التوصيل حسب المنطقة، ويتأكد السعر والتوفر في الخطوة التالية.</p><div className="cart-drawer-actions"><Link className="btn btn-primary" href="/checkout" onClick={() => setOpen(false)}>إتمام الطلب</Link><Link className="btn btn-outline" href="/cart" onClick={() => setOpen(false)}>عرض السلة كاملة</Link></div><a className="cart-drawer-whatsapp" href={getWhatsAppHref(buildCartWhatsAppText(items))} target="_blank" rel="noopener noreferrer">أرسلها عبر واتساب <span aria-hidden="true">↗</span></a><button type="button" className="cart-drawer-clear" onClick={clearCart}>تفريغ السلة</button></div>}
+        {items.length > 0 && <div className="cart-drawer-foot"><div className="cart-drawer-total"><span>المجموع التقريبي</span><strong>{Math.round(total)} ₪</strong></div>{totalSavings>0&&<div className="cart-drawer-savings"><span>إجمالي التوفير</span><strong>−{Math.round(totalSavings)} ₪</strong></div>}<p>تضاف رسوم التوصيل حسب المنطقة، ويتأكد السعر والتوفر في الخطوة التالية.</p><div className="cart-drawer-actions"><Link className="btn btn-primary" href="/checkout" onClick={() => setOpen(false)}>إتمام الطلب</Link><Link className="btn btn-outline" href="/cart" onClick={() => setOpen(false)}>عرض السلة كاملة</Link></div><a className="cart-drawer-whatsapp" href={getWhatsAppHref(buildCartWhatsAppText(items))} target="_blank" rel="noopener noreferrer">أرسلها عبر واتساب <span aria-hidden="true">↗</span></a><button type="button" className="cart-drawer-clear" onClick={clearCart}>تفريغ السلة</button></div>}
       </aside>
     </>}
   </>;
