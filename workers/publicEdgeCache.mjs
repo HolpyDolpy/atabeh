@@ -6,7 +6,7 @@
 // Use a separate namespace automatically when the TWO cutover flags are set.
 function pageCacheRevision(env) {
   return env?.ATABEH_DB_PROVIDER === 'supabase' &&
-    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v10' : 'v2';
+    env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v11' : 'v3';
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 // Only editorial and informational routes are cacheable as anonymous HTML.

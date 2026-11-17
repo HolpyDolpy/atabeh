@@ -62,6 +62,7 @@
     }
   ],
   "vars": {
+    "APP_URL": "https://atabeh.ps",
     "ATABEH_MIGRATION_FREEZE": "off",
     "ATABEH_DB_PROVIDER": "supabase",
     "ATABEH_SUPABASE_CUTOVER_APPROVED": "2026-11-02"

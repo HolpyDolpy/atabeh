@@ -34,7 +34,9 @@ export default function HeroMedia({video,poster}){
     // The built-in clip is under 1 MB; merchant-uploaded videos can exceed 50 MB.
     // Never auto-download a large R2/legacy hero video just to open the homepage.
     const manualOnly=reducedMotion||slowConnection||mobileViewport||!source;
-    setShowControl(true);
+    // A poster-only homepage must not mount an empty <video>; browsers expose
+    // that element as "Unable to play media" when no hero video is configured.
+    setShowControl(Boolean(source));
 
     let idleId;
     let timerId;
@@ -82,10 +84,10 @@ export default function HeroMedia({video,poster}){
   }
 
   return <>
-    <video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
+    {source&&<video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
       {enabled&&<source src={source}/>}
-    </video>
-    {showControl&&<button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
+    </video>}
+    {source&&showControl&&<button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
       <span aria-hidden="true">{playing?'Ⅱ':'▶'}</span>{playing?'إيقاف مؤقت':'تشغيل الفيديو'}
     </button>}
   </>;
