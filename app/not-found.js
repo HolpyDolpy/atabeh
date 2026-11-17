@@ -1,0 +1,4 @@
+import Link from 'next/link';
+
+const whatsappHref=`https://wa.me/972599085646?text=${encodeURIComponent('مرحباً، أحتاج مساعدة في العثور على منتج في الموقع.')}`;
+export default function NotFound(){return <main id="main-content" className="container"><section className="error-page"><span>404</span><h1>هذه الصفحة غير موجودة</h1><p>ابحث عن السجادة التي تريدها، أو تواصل معنا وسنساعدك.</p><form action="/shop"><label htmlFor="not-found-search">ابحث في المنتجات</label><div><input id="not-found-search" name="q" placeholder="اسم السجادة أو اللون"/><button className="btn btn-primary">بحث</button></div></form><div className="error-page-actions"><Link className="btn btn-outline" href="/">العودة للرئيسية</Link><a className="btn btn-outline" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-analytics-event="whatsapp_click">تواصل عبر واتساب</a></div></section></main>}

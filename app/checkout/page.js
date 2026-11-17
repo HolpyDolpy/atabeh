@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { getWhatsAppHref } from '../../components/WhatsAppOrderButton';
 import { SHIPPING_ZONES } from '../../lib/shipping';
+import { trackEvent } from '../../lib/analytics';
 
 function orderWhatsAppText(order, customer) {
   const lines = (order.items || []).map((x, i) => {
@@ -33,11 +34,11 @@ export default function Checkout(){
     let items=[]; try{items=JSON.parse(localStorage.getItem('atabeh_cart')||'[]')}catch{}
     if(!items.length) next.cart='سلة التسوق فارغة. أضف منتجاً قبل إتمام الطلب.';
     setErrors(next); if(Object.keys(next).length) return;
-    setBusy(true); setStatus('جاري إنشاء الطلب والتحقق من السعر والمخزون...');
+    trackEvent('checkout_start',{items:items.length});setBusy(true); setStatus('جاري إنشاء الطلب والتحقق من السعر والمخزون...');
     try{
       const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...customer,items})});
       const data=await r.json().catch(()=>({}));
-      if(r.ok){localStorage.removeItem('atabeh_cart');window.dispatchEvent(new Event('atabeh-cart-updated'));setCompleted({...data,whatsappHref:getWhatsAppHref(orderWhatsAppText(data,customer))});setStatus('');}
+      if(r.ok){trackEvent('order_placed',{order_number:data.orderNumber||'',value:Number(data.total)||0});localStorage.removeItem('atabeh_cart');window.dispatchEvent(new Event('atabeh-cart-updated'));setCompleted({...data,whatsappHref:getWhatsAppHref(orderWhatsAppText(data,customer))});setStatus('');}
       else setStatus(data.error||'تعذر إنشاء الطلب. راجع البيانات وحاول مرة أخرى.');
     }catch{setStatus('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.');}
     finally{setBusy(false)}

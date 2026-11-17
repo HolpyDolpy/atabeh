@@ -11,6 +11,7 @@ import {
 import { isAlmostSoldOut, discountPercent } from "../lib/sale";
 import StoreImage from "./StoreImage";
 import { parseGalleryImages } from "../lib/productGallery";
+import { trackEvent } from "../lib/analytics";
 
 const RoomPreviewStudio = dynamic(() => import("./RoomPreviewStudio"), {
   ssr: false,
@@ -251,6 +252,7 @@ export default function ProductConfigurator({ product }) {
         ...(discounted ? { oldUnitPrice: previousPricing.total } : {}),
       });
     localStorage.setItem("atabeh_cart", JSON.stringify(cart));
+    trackEvent("add_to_cart",{product_id:product.id,variant_id:selectedVariant.id,quantity:qty,value:selectedPricing.total});
     window.dispatchEvent(new Event("atabeh-cart-updated"));
     setMsg("تمت الإضافة إلى السلة");
   }
@@ -577,7 +579,7 @@ export default function ProductConfigurator({ product }) {
             {selectedVariant ? "أضف إلى السلة" : "أضف مقاساً أولاً"}
           </button>
         </div>
-        <a className="btn btn-outline product-custom-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/972599085646?text=${encodeURIComponent(`مرحباً، أريد سجادة حسب الطلب: ${product.name}، القياس ${customMode?customSize:selectedSize||'غير محدد'}، https://atabeh.ps/product/${product.slug}`)}`}>حسب الطلب عبر واتساب</a>
+        <a data-analytics-event="whatsapp_click" data-analytics-label="custom_size" className="btn btn-outline product-custom-whatsapp" target="_blank" rel="noopener noreferrer" href={`https://wa.me/972599085646?text=${encodeURIComponent(`مرحباً، أريد سجادة حسب الطلب: ${product.name}، القياس ${customMode?customSize:selectedSize||'غير محدد'}، https://atabeh.ps/product/${product.slug}`)}`}>حسب الطلب عبر واتساب</a>
         <RoomPreviewStudio
           product={product}
           roomPreviewImage={roomPreviewImage}

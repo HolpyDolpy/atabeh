@@ -6,6 +6,7 @@ import GlobalUX from '../components/GlobalUX';
 import { Suspense } from 'react';
 import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 import { BRAND_AR, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../lib/businessIdentity';
+import StoreAnalytics from '../components/StoreAnalytics';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -105,6 +106,7 @@ export default function RootLayout({ children }) {
         {children}
         <Footer />
         <WhatsAppOrderButton />
+        <StoreAnalytics token={process.env.NEXT_PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN||''}/>
       </body>
     </html>
   );

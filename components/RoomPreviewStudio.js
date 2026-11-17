@@ -1,4 +1,5 @@
 'use client';
+import { trackEvent } from '../lib/analytics';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
@@ -123,6 +124,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', size
   }, [rotateDrag]);
 
   function openStudio() {
+    trackEvent('room_preview_open',{product_id:product?.id||''});
     setMode('choose');
     setPosition({ x: 0, y: 70 });
     setScale(1);

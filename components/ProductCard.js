@@ -42,6 +42,7 @@ export default function ProductCard({
           prefetch={false}
           href={`/product/${product.slug}`}
           className="product-card-image-link"
+          {...(sale?{'data-analytics-event':'sale_card_click','data-analytics-label':product.slug}:{})}
         >
           <StoreImage
             src={product.image}

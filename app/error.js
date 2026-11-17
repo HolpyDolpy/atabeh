@@ -1,0 +1,4 @@
+'use client';
+import { getWhatsAppHref } from '../components/WhatsAppOrderButton';
+
+export default function ErrorPage({reset}){return <main id="main-content" className="container"><section className="error-page"><span>!</span><h1>حدث خطأ غير متوقع</h1><p>لم نتمكن من تحميل الصفحة الآن. جرّب مرة أخرى أو ابحث في المتجر.</p><form action="/shop"><label htmlFor="error-search">ابحث في المنتجات</label><div><input id="error-search" name="q" placeholder="اسم السجادة أو اللون"/><button className="btn btn-primary">بحث</button></div></form><div className="error-page-actions"><button className="btn btn-outline" type="button" onClick={reset}>إعادة المحاولة</button><a className="btn btn-outline" href={getWhatsAppHref('مرحباً، واجهت مشكلة أثناء استخدام الموقع.')} target="_blank" rel="noopener noreferrer" data-analytics-event="whatsapp_click">تواصل عبر واتساب</a></div></section></main>}

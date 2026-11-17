@@ -107,7 +107,7 @@ body{background:var(--surface);color:var(--ink)}
 .clean-location-grid article:hover{transform:translateY(-3px);background:#402b20!important;border-color:rgba(243,217,147,.55)!important}
 .clean-location-grid article a{color:#f3d993!important}
 .clean-location-intro .btn{background:#f3d993!important;color:var(--ink)!important}
-.clean-footer{background:#201611!important}
+.clean-footer{background:#201611!important}.footer h3{color:#fff!important}.category-label-v5{color:#6a6259!important}
 
 /* Product detail: put the buying decisions into one calm, scannable panel. */
 .product-detail-section{padding-top:64px!important;background:var(--surface)!important}
