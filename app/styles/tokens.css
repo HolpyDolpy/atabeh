@@ -1,0 +1,21 @@
+:root {
+  --atabeh-red-deep: #751710;
+  --atabeh-red: #8e1b14;
+  --atabeh-red-bright: #a8281e;
+  --atabeh-gold: #d4af4f;
+  --atabeh-gold-deep: #a88a2e;
+  --atabeh-gold-soft: #f6ebc8;
+  --atabeh-ink: #2b1b17;
+  --atabeh-ink-soft: #4a3a34;
+  --atabeh-muted: #75645a;
+  --atabeh-line: #e7dfd3;
+  --atabeh-line-strong: #d8c7b4;
+  --atabeh-bg: #fbf8ef;
+  --atabeh-surface: #fffdf8;
+  --atabeh-surface-warm: #f5ede2;
+  --atabeh-shadow: 0 18px 50px rgba(56, 35, 23, .08);
+  --atabeh-radius: 18px;
+  --atabeh-radius-lg: 28px;
+  --atabeh-font-body: "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --atabeh-font-display: "Noto Kufi Arabic", "Reem Kufi", "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+}

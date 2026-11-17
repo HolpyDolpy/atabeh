@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icons';
+import { buildCartWhatsAppText, getWhatsAppHref } from './WhatsAppOrderButton';
 
 function readCart() {
   try {
@@ -102,12 +103,12 @@ export default function CartDrawer() {
         </div>
         <div className="cart-drawer-body">
           {!items.length ? <div className="cart-drawer-empty"><div className="cart-drawer-empty-mark"><Icon name="bag" size={24}/></div><h3>أضف سجادة تحبها</h3><p>ستظهر اختياراتك هنا، وتبقى محفوظة أثناء تصفحك.</p><Link className="btn btn-primary" href="/shop" onClick={() => setOpen(false)}>تصفّح السجاد <span aria-hidden="true">←</span></Link></div> : items.map(item => <article className="cart-drawer-item" key={itemKey(item)}>
-            <div className="cart-drawer-item-mark" aria-hidden="true"><Icon name="bag" size={19}/></div>
+            {item.image ? <img className="cart-drawer-item-image" src={item.image} alt="" /> : <div className="cart-drawer-item-mark" aria-hidden="true"><Icon name="bag" size={19}/></div>}
             <div className="cart-drawer-item-main"><strong>{item.productName || 'سجادة'}</strong><span>{itemDetails(item) || 'اختيار محفوظ'}</span><div className="cart-drawer-item-actions"><div className="cart-drawer-stepper"><button type="button" onClick={() => changeQuantity(item, -1)} aria-label={`تقليل كمية ${item.productName || 'السجادة'}`}>−</button><b>{item.quantity || 1}</b><button type="button" onClick={() => changeQuantity(item, 1)} aria-label={`زيادة كمية ${item.productName || 'السجادة'}`}>+</button></div><button type="button" className="cart-drawer-remove" onClick={() => removeItem(item)}>إزالة</button></div></div>
             <div className="cart-drawer-item-price">{item.unitPrice != null ? `${Math.round(Number(item.unitPrice) * (Number(item.quantity) || 0))} ₪` : 'حسب المقاس'}</div>
           </article>)}
         </div>
-        {items.length > 0 && <div className="cart-drawer-foot"><div className="cart-drawer-total"><span>المجموع التقريبي</span><strong>{Math.round(total)} ₪</strong></div><p>يتأكد السعر والتوفر في الخطوة التالية.</p><div className="cart-drawer-actions"><Link className="btn btn-primary" href="/checkout" onClick={() => setOpen(false)}>إتمام الطلب</Link><Link className="btn btn-outline" href="/cart" onClick={() => setOpen(false)}>عرض السلة كاملة</Link></div><button type="button" className="cart-drawer-clear" onClick={clearCart}>تفريغ السلة</button></div>}
+        {items.length > 0 && <div className="cart-drawer-foot"><div className="cart-drawer-total"><span>المجموع التقريبي</span><strong>{Math.round(total)} ₪</strong></div><p>تضاف رسوم التوصيل حسب المنطقة، ويتأكد السعر والتوفر في الخطوة التالية.</p><div className="cart-drawer-actions"><Link className="btn btn-primary" href="/checkout" onClick={() => setOpen(false)}>إتمام الطلب</Link><Link className="btn btn-outline" href="/cart" onClick={() => setOpen(false)}>عرض السلة كاملة</Link></div><a className="cart-drawer-whatsapp" href={getWhatsAppHref(buildCartWhatsAppText(items))} target="_blank" rel="noopener noreferrer">أرسلها عبر واتساب <span aria-hidden="true">↗</span></a><button type="button" className="cart-drawer-clear" onClick={clearCart}>تفريغ السلة</button></div>}
       </aside>
     </>}
   </>;

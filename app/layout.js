@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
     ]
   };
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" data-type="place" data-site-kind="other" data-radius="soft" data-buttons="solid" data-motion="quiet">
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
         <Suspense fallback={null}><GlobalUX /></Suspense>
