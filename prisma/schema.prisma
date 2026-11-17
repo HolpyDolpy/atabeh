@@ -93,6 +93,8 @@ model Product {
   name        String
   slug        String      @unique
   description String      @db.Text
+  subtitle    String?
+  color       String?
   categoryId  String
   category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   basePrice   Decimal     @db.Decimal(10,2)
@@ -107,12 +109,30 @@ model Product {
   updatedAt   DateTime    @updatedAt
   variants    Variant[]
   orderItems  OrderItem[]
+  reviews     Review[]
 
   @@index([categoryId, active])
   @@index([active, updatedAt])
   @@index([active, categoryId, createdAt])
   @@index([active, bestseller, createdAt])
   @@index([active, isNew, createdAt])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  city      String
+  text      String   @db.Text
+  rating    Int
+  photos    String[]
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([approved, createdAt])
+  @@index([productId, approved, createdAt])
 }
 
 model Variant {

@@ -10,6 +10,7 @@ export default function AdminNav(){
     <Link prefetch={false} href="/admin/products"><Icon name="grid" size={17}/> المنتجات والمنشورات</Link>
     <Link prefetch={false} href="/admin/categories"><Icon name="menu" size={17}/> الأقسام</Link>
     <Link prefetch={false} href="/admin/orders"><Icon name="cart" size={17}/> الطلبات</Link>
+    <Link prefetch={false} href="/admin/reviews"><Icon name="star" size={17}/> التقييمات</Link>
     <Link prefetch={false} href="/admin/users"><Icon name="user" size={17}/> المستخدمون</Link>
     <div className="admin-nav-group">المتجر</div>
     <Link prefetch={false} href="/shop"><Icon name="eye" size={17}/> عرض المتجر</Link>

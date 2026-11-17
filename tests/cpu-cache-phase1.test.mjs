@@ -23,7 +23,7 @@ test('Cloudflare uses Cache API backed regional ISR and one isolate client',asyn
 
 test('heavy room preview code is split out of the initial product bundle',async()=>{
   const source=await read('components/ProductConfigurator.js');
-  assert.match(source,/dynamic\(\(\)=>import\('\.\/RoomPreviewStudio'\)/);
+  assert.match(source,/dynamic\(\(\)\s*=>\s*import\(["']\.\/RoomPreviewStudio["']\)/);
   assert.doesNotMatch(source,/import RoomPreviewStudio from/);
 });
 
