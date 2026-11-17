@@ -29,6 +29,7 @@
 - فعّلت `APP_URL` في إعدادات Cloudflare لتشغيل مسار الصور responsive الموجود مسبقاً عبر Cloudflare Image Transform.
 - رفعت namespace للـedge HTML cache لإخلاء صفحات عامة قديمة بعد التعديلات.
 - التفاصيل الكاملة في [CRAWL_REPORT.md](./CRAWL_REPORT.md).
+- نُشر الإصدار النهائي إلى `atabeh.ps` و`www.atabeh.ps` تحت Cloudflare version `c1c9be99-223a-4ccc-a256-1142d45190d5`.
 
 ## القياسات
 
@@ -36,10 +37,11 @@
 - `node --test tests/*.test.mjs`: ناجح، مع 69 اختباراً بعد إضافة اختبارات guide وhero-media.
 - `npm run build`: ناجح.
 - من build الحالي: الصفحة الرئيسية 115 kB First Load JS، المتجر 116 kB، المنتج 133 kB، والـshared JS نحو 103 kB. Three.js ليس ضمن الـshared initial chunk؛ يبقى lazy.
-- Lighthouse mobile: سيُسجّل بعد نشر الإصدار وإعادة تشغيل Lighthouse على production؛ لا أضع رقماً تخمينياً.
+- Lighthouse mobile على production بعد النشر: Performance **75**، Accessibility **100**، SEO **100**، LCP **5.05s**، CLS **0**، وحجم النقل الكلي نحو **912 KB**. تشغيل warm آخر تراوح بين 75 و85 Performance بسبب اختلاف حالة edge cache؛ الرقم المسجل هنا هو التشغيل النهائي البارد. الأداء أقل من هدف 90 بسبب CSS blocking، صورة hero/صور المحتوى، وحقن Cloudflare Web Analytics؛ هذه تحتاج pass أداء مستقل حتى لا يتحول التعديل إلى إعادة تصميم.
+- لقطات QA النهائية: [390px](../design-qa/crawl/after-390.png) و[1440px](../design-qa/crawl/after-1440.png)، مع baseline قبل التعديل في [before-390.png](../design-qa/crawl/before-390.png) و[before-1440.png](../design-qa/crawl/before-1440.png).
 
 ## الافتراضات والحدود
 
 - حافظت على admin logic وcheckout pricing وauth وDB schema كما طلبت.
 - customer-only routes مثل login/register/cart/checkout لم تُحوّل إلى صفحات SEO ولم تُعدّل سلوكياً.
-- الاختبار الحي قبل النشر وجد أن صفحات الأدلة 404 لأن production كان على إصدار/كاش قديم؛ اختبارات build المحلية تثبت أن slugs تُولّد، لكن التأكيد النهائي يتطلب نشر هذا commit.
+- الاختبار الحي قبل النشر وجد أن صفحات الأدلة 404 لأن production كان على إصدار/كاش قديم؛ بعد النشر النهائي تحققت slugs الثلاثة بحالة 200، وتحققت صفحة 404 العربية عبر المتصفح.
