@@ -8,6 +8,7 @@
     "start": "next start",
     "preview": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare deploy",
+    "deploy:production": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare deploy --config wrangler.production.jsonc",
     "upload": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && node scripts/prepare-open-next-wasm.mjs && opennextjs-cloudflare upload",
     "prebuild": "prisma generate && node scripts/prepare-prisma-workerd.mjs",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
