@@ -4,7 +4,9 @@ import { guides, findGuide } from '../../../lib/carpetGuides';
 import { absoluteUrl, jsonLd } from '../../../lib/seo';
 
 export function generateStaticParams(){return guides.map(guide=>({slug:guide.slug}));}
-export const dynamicParams = false;
+// Let a fresh deployment resolve the canonical in-memory guide list instead
+// of preserving a stale 404 for a previously generated guide slug.
+export const dynamicParams = true;
 
 export async function generateMetadata({params}){
   const {slug}=await params;
