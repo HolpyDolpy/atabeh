@@ -23,6 +23,7 @@ export default function AdminLoginForm(){
   }
 
   return <form onSubmit={submit} className="auth-form" noValidate data-no-global-loading="true">
+    <input type="hidden" name="intent" value="admin"/>
     {error&&<div className="form-error" role="alert">{error}</div>}
     <div className="field"><label htmlFor="admin-email">البريد الإلكتروني</label><input id="admin-email" type="email" name="email" autoComplete="username" required disabled={busy}/></div>
     <div className="field"><label htmlFor="admin-password">كلمة المرور</label><input id="admin-password" type="password" name="password" autoComplete="current-password" minLength={8} required disabled={busy}/></div>
