@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const customerRoutes = ['account','cart','checkout','login','logout','register','verify-email','forgot-password','reset-password'];
 
-test('public crawlers may see noindex for previously indexed customer-only URLs', () => {
+test('robots keeps public media crawlable and blocks private customer flows', () => {
   const source=read('app/robots.js');
-  assert.match(source,/const privatePaths = \['\/admin', '\/api\/'\]/);
+  assert.match(source,/const privatePaths = \['\/admin'/);
   assert.match(source,/\/api\/media\//);
   for(const path of customerRoutes) {
-    assert.doesNotMatch(source,new RegExp("'\\/"+path+"\\/'"));
+    assert.match(source,new RegExp("'\\/"+path+"'"));
   }
 });
 

@@ -68,10 +68,10 @@ test('normalizes Next dynamic no-store HTML only after anonymous route eligibili
   const second=await servePublicPage(page('/shop'),{},ctx,async()=>{renders++;return render()});
   assert.equal(renders,1);
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
-  assert.equal(second.headers.get('cache-control'),'public, max-age=0, s-maxage=30');
+  assert.equal(second.headers.get('cache-control'),'public, max-age=0, s-maxage=300');
 });
 test('public cache rules exclude unknown paths and unsafe product keys',()=>{
-  assert.equal(publicPageTtl(page('/product/afghani')),30);
+  assert.equal(publicPageTtl(page('/product/afghani')),300);
   assert.equal(publicPageTtl(page('/product/a/b')),0);
   assert.equal(publicPageTtl(page('/product/%2fslash')),0);
   assert.equal(publicPageTtl(page('/?token=a')),0);

@@ -10,6 +10,7 @@ import { getHomepageCatalog } from '../lib/catalogCache';
 import { buildHomeFeed } from '../lib/homeFeed';
 import { getSaleSummary, sortByHighestDiscount } from '../lib/sale';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
+import { beginRouteTiming } from '../lib/routeTiming';
 
 export const metadata={alternates:{canonical:'/'}};
 export const revalidate=300;
@@ -49,7 +50,8 @@ function TypeRails({products,saleEndDate}){
 }
 
 async function CatalogStream({featuredIds,hasExplicitFeaturedSelection,roomPhoto}){
-  const catalog=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
+  const endTiming=beginRouteTiming('/home/catalog');
+  const catalog=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection).finally(endTiming);
   const saleEndDate=process.env.SALE_ENDS_AT||process.env.NEXT_PUBLIC_SALE_ENDS_AT||null;
   const feed=buildHomeFeed({products:catalog.products,categories:catalog.categories,roomPhoto,saleEndDate});
   return <>
@@ -68,16 +70,19 @@ async function CatalogStream({featuredIds,hasExplicitFeaturedSelection,roomPhoto
 }
 
 export default async function Home(){
-  const home=await getPublicHomeSettings();
-  const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
-  const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
-  const legacyBundledHero=home.heroPoster==='/videos/hero-a.webp'||home.heroPoster==='/videos/hero-a.jpg';
-  const heroPoster=optimizedHeroPoster(legacyBundledHero?'/images/room-living.webp':home.heroPoster);
-  const heroVideo=legacyBundledHero&&(home.heroVideo==='/videos/hero-loop.mp4'||!home.heroVideo)?'':home.heroVideo;
-  return <main id="main-content" className="clean-home">
-    {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
-    <HomeHeroHeader/>
-    <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
-    <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogStream featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection} roomPhoto={home.roomPhoto}/></Suspense>
-  </main>;
+  const endTiming=beginRouteTiming('/home');
+  try{
+    const home=await getPublicHomeSettings();
+    const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
+    const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
+    const legacyBundledHero=home.heroPoster==='/videos/hero-a.webp'||home.heroPoster==='/videos/hero-a.jpg';
+    const heroPoster=optimizedHeroPoster(legacyBundledHero?'/images/room-living.webp':home.heroPoster);
+    const heroVideo=legacyBundledHero&&(home.heroVideo==='/videos/hero-loop.mp4'||!home.heroVideo)?'':home.heroVideo;
+    return <main id="main-content" className="clean-home">
+      {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
+      <HomeHeroHeader/>
+      <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
+      <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogStream featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection} roomPhoto={home.roomPhoto}/></Suspense>
+    </main>;
+  }finally{endTiming()}
 }

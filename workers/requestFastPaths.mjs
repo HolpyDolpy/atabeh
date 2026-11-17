@@ -58,6 +58,32 @@ function jsonError(message,status=400,fastPath='request-validation'){
   });
 }
 
+const JUNK_PATH_PATTERNS=[
+  /^\/(?:wp-admin|wp-login\.php|wordpress|xmlrpc\.php)(?:\/|$)/i,
+  /^\/(?:phpmyadmin|pma|cgi-bin|vendor\/phpunit)(?:\/|$)/i,
+  /^\/(?:\.env|\.git|\.svn)(?:\/|$)/i,
+  /\.(?:php|asp|aspx|cgi)$/i
+];
+
+function junkPathResponse(request,url){
+  if(request.method!=='GET'&&request.method!=='HEAD')return null;
+  if(!JUNK_PATH_PATTERNS.some(pattern=>pattern.test(url.pathname)))return null;
+  return new Response(request.method==='HEAD'?null:'Not found',{
+    status:404,
+    headers:{'cache-control':'public, max-age=86400','content-type':'text/plain; charset=utf-8','x-atabeh-fast-path':'junk-path'}
+  });
+}
+
+const STATIC_ASSET_PATH=/^(?:\/_next\/static\/|\/images\/|\/videos\/|\/fonts\/)/;
+async function staticAssetResponse(request,url,env){
+  if((request.method!=='GET'&&request.method!=='HEAD')||!STATIC_ASSET_PATH.test(url.pathname)||!env?.ASSETS?.fetch)return null;
+  const response=await env.ASSETS.fetch(request);
+  const headers=new Headers(response.headers);
+  headers.set('cache-control','public, max-age=31536000, immutable');
+  headers.set('x-atabeh-fast-path','static-assets');
+  return new Response(request.method==='HEAD'?null:response.body,{status:response.status,statusText:response.statusText,headers});
+}
+
 async function serveInvalidMutation(request,url){
   if(request.method!=='POST')return null;
   const origin=request.headers.get('origin');
@@ -173,6 +199,10 @@ async function serveR2Object(request, env, key, { fallThroughWhenMissing = false
 
 export async function serveRequestFastPath(request, env, ctx) {
   const url = new URL(request.url);
+  const junk=junkPathResponse(request,url);
+  if(junk)return junk;
+  const asset=await staticAssetResponse(request,url,env);
+  if(asset)return asset;
   // Temporary cutover guard. Explicitly opt in only during the final
   // source-database freeze; ordinary deployments never block orders.
   if (env?.ATABEH_MIGRATION_FREEZE === 'freeze-2026-11-02' &&
@@ -248,6 +278,7 @@ export async function serveRequestFastPath(request, env, ctx) {
   if (legacy.matched) {
     const migrated = await serveR2Object(request, env, legacy.key, { fallThroughWhenMissing: true, ctx });
     if (migrated) return migrated;
+    return new Response('Not found',{status:404,headers:{'cache-control':'public, max-age=300','x-atabeh-fast-path':'legacy-media-not-migrated'}});
   }
 
   if (url.pathname === '/api/auth/session' && !url.search && !request.headers.has('authorization')) {

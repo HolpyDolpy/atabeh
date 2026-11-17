@@ -7,9 +7,12 @@ import { calculateShippingFee } from '../../../lib/shipping';
 import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variantDetails';
 import { invalidateCatalog } from '../../../lib/cacheInvalidation';
 import { aggregateVariantQuantities, reserveOrderInventory } from '../../../lib/orderInventory';
+import { beginRouteTiming } from '../../../lib/routeTiming';
 
 function orderCode(){return `ATB-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`}
 export async function POST(request){
+  const endTiming=beginRouteTiming('/api/checkout');
+  try{
   try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
   let body;try{body=await request.json()}catch{return NextResponse.json({error:'تعذر قراءة بيانات الطلب.'},{status:400})}
   const parsed=checkoutSchema.safeParse(body);if(!parsed.success)return NextResponse.json({error:'يرجى تعبئة جميع بيانات الطلب المطلوبة بشكل صحيح.'},{status:400});
@@ -71,4 +74,5 @@ export async function POST(request){
     if(err.message==='INVALID_ITEM')return NextResponse.json({error:'أحد عناصر السلة لم يعد متاحاً.'},{status:409});
     return NextResponse.json({error:'تعذر إنشاء الطلب. حاول مرة أخرى.'},{status:400})
   }
+  }finally{endTiming()}
 }

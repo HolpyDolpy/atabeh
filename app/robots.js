@@ -1,11 +1,9 @@
 import { SITE_URL } from '../lib/seo';
 
-// Images in the sitemap are delivered through public /api/media/ routes.
-// Keep private APIs and admin blocked. Customer-facing login/account/cart pages
-// are accessible to crawlers ONLY so they can read noindex and disappear
-// from old Google listings; they contain no public indexable content.
+// Public R2 media is served before Next.js by the Worker fast path. Keep
+// private APIs, customer flows and common scanner paths out of crawl queues.
 const publicPaths = ['/', '/api/media/'];
-const privatePaths = ['/admin', '/api/'];
+const privatePaths = ['/admin', '/admin-access', '/api/', '/account', '/cart', '/checkout', '/login', '/logout', '/register', '/forgot-password', '/reset-password', '/verify-email', '/wp-admin', '/wp-login.php', '/xmlrpc.php', '/.env', '/.git/'];
 const aiCrawlers = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended'];
 
 export default function robots() {

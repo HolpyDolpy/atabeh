@@ -4,8 +4,11 @@ import { prisma } from '../../../../lib/db';
 import { createSession } from '../../../../lib/auth';
 import { loginSchema } from '../../../../lib/validators';
 import { clientIp, normalizeEmail, rateLimit, sameOriginOrThrow, sha256 } from '../../../../lib/security';
+import { beginRouteTiming } from '../../../../lib/routeTiming';
 
 export async function POST(request){
+  const endTiming=beginRouteTiming('/api/auth/login');
+  try{
   try{
     try{sameOriginOrThrow(request);}catch{return NextResponse.json({error:'طلب غير مسموح.'},{status:403})}
     let form;
@@ -27,4 +30,5 @@ export async function POST(request){
     console.error('Login database error:',error);
     return NextResponse.json({error:'قاعدة البيانات غير متاحة مؤقتاً. حاول مرة أخرى بعد قليل.'},{status:503});
   }
+  }finally{endTiming()}
 }

@@ -1,10 +1,10 @@
-import { prisma } from '../lib/db';
 import { absoluteUrl } from '../lib/seo';
 import { publicMediaUrl } from '../lib/publicMedia';
 import { guides } from '../lib/carpetGuides';
 import { STORE_BRANCHES } from '../lib/businessIdentity';
+import { getSitemapProducts } from '../lib/catalogCache';
 
-export const dynamic = 'force-dynamic';
+export const revalidate=300;
 
 // Only pages actually refreshed for the November 2026 Manar rebrand get a new lastmod.
 // Do not fabricate a changing timestamp on every sitemap request.
@@ -34,11 +34,7 @@ const staticPages = [
 export default async function sitemap() {
   const base = staticPages.map(({path,...page}) => ({ url: absoluteUrl(path), ...page, ...(localSearchPaths.has(path) ? { lastModified: localSearchUpdatedAt } : rebrandedPaths.has(path) ? { lastModified: rebrandLastModified } : {}) }));
   try {
-    const products = await prisma.product.findMany({
-      where: { active: true },
-      select: { id: true, slug: true, image: true, updatedAt: true },
-      orderBy: { updatedAt: 'desc' }
-    });
+    const products = await getSitemapProducts();
     return [
       ...base,
       ...products.map(product => ({

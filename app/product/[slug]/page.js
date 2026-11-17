@@ -9,6 +9,9 @@ import { parseCustomSizeConfig, parseProductOptions } from '../../../lib/variant
 import { SITE_NAME, SITE_URL, absoluteUrl, cleanDescription, jsonLd } from '../../../lib/seo';
 import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from '../../../lib/publicMedia';
 import { getPreviewProduct, getPreviewRelatedProducts } from '../../../lib/catalogCache';
+import { beginRouteTiming } from '../../../lib/routeTiming';
+
+export const revalidate=300;
 
 const productQuery=unstable_cache(async slug => {
   try{
@@ -81,6 +84,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductPage({ params }) {
+  const endTiming=beginRouteTiming('/product/[slug]');
+  try{
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product || !product.active) notFound();
@@ -157,4 +162,5 @@ export default async function ProductPage({ params }) {
       </section>
     </main>
   );
+  }finally{endTiming()}
 }

@@ -82,7 +82,7 @@ test('R2 media is streamed directly with immutable metadata',async()=>{
   assert.equal(await response.text(),'image-bytes');
 });
 
-test('migrated legacy media bypasses Next but missing media keeps the database fallback',async()=>{
+test('migrated legacy media bypasses Next and missing media never wakes the database route',async()=>{
   let requested;
   const body=new TextEncoder().encode('legacy-image');
   const hit=await serveRequestFastPath(new Request(root+'/api/media/product/product-id?v=abc-123'),{
@@ -97,7 +97,19 @@ test('migrated legacy media bypasses Next but missing media keeps the database f
   const miss=await serveRequestFastPath(new Request(root+'/api/media/product/product-id?v=abc-123'),{
     PRODUCT_MEDIA:{async get(){return null}}
   });
-  assert.equal(miss,null);
+  assert.equal(miss.status,404);
+  assert.equal(miss.headers.get('x-atabeh-fast-path'),'legacy-media-not-migrated');
+});
+
+test('scanner junk and static assets are answered before Next',async()=>{
+  const junk=await serveRequestFastPath(new Request(root+'/wp-login.php'),{});
+  assert.equal(junk.status,404);
+  assert.equal(junk.headers.get('x-atabeh-fast-path'),'junk-path');
+  let assetReads=0;
+  const asset=await serveRequestFastPath(new Request(root+'/images/logo.webp'),{ASSETS:{async fetch(){assetReads++;return new Response('asset',{headers:{'content-type':'image/webp'}})}}});
+  assert.equal(assetReads,1);
+  assert.equal(asset.headers.get('x-atabeh-fast-path'),'static-assets');
+  assert.equal(asset.headers.get('cache-control'),'public, max-age=31536000, immutable');
 });
 
 test('R2 media HEAD and range responses keep expected HTTP semantics',async()=>{

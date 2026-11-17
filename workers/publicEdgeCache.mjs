@@ -8,7 +8,7 @@ function pageCacheRevision(env) {
   return env?.ATABEH_DB_PROVIDER === 'supabase' &&
     env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v10' : 'v2';
 }
-const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
+const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort','page']);
 // Only editorial and informational routes are cacheable as anonymous HTML.
 // Cart, checkout, account, and auth pages stay dynamic even without a cookie:
 // they are customer flows and must never be placed in a shared HTML cache.
@@ -47,13 +47,13 @@ export function publicPageTtl(request) {
   if(u.search.length>280)return 0;
   const pathname=normalizedPath(u.pathname);
   if(pathname==='/'||pathname==='/sale')
-    return u.search?0:45;
+    return u.search?0:300;
   if(pathname==='/shop'){
     for(const key of u.searchParams.keys())if(!SHOP_PARAMS.has(key))return 0;
-    return 30;
+    return 300;
   }
   if(/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname))
-    return u.search?0:30;
+    return u.search?0:300;
   if(STATIC_PUBLIC_PAGES.has(pathname)) return u.search ? 0 : 300;
   return 0;
 }
