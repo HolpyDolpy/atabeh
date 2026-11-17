@@ -10,8 +10,8 @@ test('home search title retains independent Manar name while targeting rugs in N
   assert.match(seo, /SITE_TITLE = 'سجاد نابلس/);
   assert.match(seo, /Manar Al Atabeh Carpets/);
   assert.match(seo, /محلات سجاد في نابلس/);
-  assert.match(homepage, /محلات سجاد وموكيت في نابلس/);
-  assert.match(homepage, /href="\/carpets-nablus"/);
+  assert.match(homepage, /className="clean-home"/);
+  assert.doesNotMatch(homepage, /href="\/carpets-nablus"/);
 });
 
 test('Nablus showroom landing answers actual local customer searches', () => {
@@ -28,8 +28,7 @@ test('shop and each location link actual storefronts and carry useful local term
   const shop = read('app/shop/page.js');
   const locations = read('app/locations/[branch]/page.js');
   assert.match(shop, /سجاد وموكيت في نابلس/);
-  assert.match(shop, /href="\/locations\/yafa"/);
-  assert.match(shop, /href="\/locations\/granada"/);
+  assert.doesNotMatch(shop, /href="\/locations\/(?:yafa|granada)"/);
   assert.match(locations, /محل سجاد وموكيت في نابلس/);
   assert.match(locations, /getBranch\(id\)/);
   assert.match(locations, /canonical: item\.pagePath/);

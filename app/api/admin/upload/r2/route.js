@@ -11,7 +11,7 @@ export async function POST(request){
   try{
     const url=new URL(request.url);
     const kind=url.searchParams.get('kind');
-    const lengthHeader=request.headers.get('content-length');
+    const lengthHeader=request.headers.get('content-length')||request.headers.get('x-upload-size');
     const policy=validateDeclaredUpload(kind,request.headers.get('content-type'),lengthHeader);
     if(!policy.ok)return Response.json({error:policy.error},{status:policy.status});
     const {rule,contentType,extension,declaredSize}=policy;

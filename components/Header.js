@@ -24,7 +24,6 @@ export default async function Header(){
           <Link prefetch={false} className="clean-nav-home" href="/"><b>01</b><span>الرئيسية</span></Link>
           <Link prefetch={false} href="/shop"><b>02</b><span>كل السجاد</span></Link>
           <Link prefetch={false} className="clean-nav-sale" href="/sale"><Icon name="tag" size={15}/><span>العروض</span></Link>
-          <Link prefetch={false} href="/contact"><b>03</b><span>الفروع والتواصل</span></Link>
         </nav>
         <div className="clean-header-actions">
           <form className="clean-search" action="/shop" role="search">

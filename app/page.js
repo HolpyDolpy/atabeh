@@ -8,7 +8,6 @@ import ProductCard from '../components/ProductCard';
 import StoreImage from '../components/StoreImage';
 import CarouselRail from '../components/CarouselRail';
 import { getHomepageCatalog } from '../lib/catalogCache';
-import { STORE_BRANCHES } from '../lib/businessIdentity';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
 
 export const metadata={alternates:{canonical:'/'}};
@@ -37,11 +36,7 @@ function ProductSection({eyebrow,title,products,href}){
 }
 
 function EditorialPromo(){
-  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/contact">تحدث مع المعرض ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/rug-2.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
-}
-
-function Locations(){
-  return <section className="section clean-locations"><div className="container clean-location-grid"><div className="clean-location-intro"><span className="eyebrow">زورونا في نابلس</span><h2>شاهد السجاد عن قرب</h2><p>منار العتبة من محلات سجاد وموكيت في نابلس. تصفّح المنتجات أولاً، ثم تواصل مع الفرع الأقرب للتأكد من التوفر قبل الزيارة.</p><div className="clean-location-links"><Link className="btn btn-primary" href="/contact">العناوين والتواصل</Link><Link href="/carpets-nablus">دليل سجاد نابلس ←</Link></div></div>{STORE_BRANCHES.map(branch=><article key={branch.id}><h3>{branch.name}</h3><p>{branch.address}</p><a href={`tel:${branch.telephone}`} dir="ltr">{branch.phoneDisplay}</a><Link href={branch.pagePath}>تفاصيل الفرع ←</Link></article>)}</div></section>;
+  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/rug-2.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
 }
 
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
@@ -63,6 +58,5 @@ export default async function Home(){
     <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={home.heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
     <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection}/></Suspense>
     <EditorialPromo/>
-    <Locations/>
   </main>;
 }

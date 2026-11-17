@@ -11,11 +11,11 @@ test('admin image policy accepts storefront formats within two megabytes',()=>{
   assert.equal(validateDeclaredUpload('image','image/png',String(2*1024*1024+1)).status,413);
 });
 
-test('hero uploads require a known size and a browser-ready video container',()=>{
+test('hero uploads accept browser-ready and mobile QuickTime containers within the limit',()=>{
   assert.equal(validateDeclaredUpload('video','video/mp4',String(40*1024*1024)).ok,true);
   assert.equal(validateDeclaredUpload('video','video/webm','1024').ok,true);
   assert.equal(validateDeclaredUpload('video','video/mp4',null).status,411);
-  assert.equal(validateDeclaredUpload('video','video/quicktime','1024').status,415);
+  assert.equal(validateDeclaredUpload('video','video/quicktime','1024').ok,true);
   assert.equal(validateDeclaredUpload('video','video/mp4',String(40*1024*1024+1)).status,413);
 });
 

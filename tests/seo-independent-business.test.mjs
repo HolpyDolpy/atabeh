@@ -34,10 +34,10 @@ test('machine-readable entity map defines one parent and exactly two stores', ()
   }
 });
 
-test('Nablus landing is linked internally and included in sitemap', () => {
+test('Nablus landing stays crawlable while remaining out of the storefront navigation', () => {
   assert.match(read('app/sitemap.js'), /path: '\/carpets-nablus'/);
-  assert.match(read('app/page.js'), /href="\/carpets-nablus"/);
-  assert.match(read('components/Footer.js'), /href="\/carpets-nablus"/);
+  assert.doesNotMatch(read('app/page.js'), /href="\/carpets-nablus"/);
+  assert.doesNotMatch(read('components/Footer.js'), /href="\/carpets-nablus"/);
   assert.match(read('app/carpets-nablus/page.js'), /سجاد وموكيت في نابلس/);
 });
 
