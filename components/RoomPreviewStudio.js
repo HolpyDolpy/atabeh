@@ -273,7 +273,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   if (!rugImage) return null;
 
   return <>
-    <button type="button" className="room-studio-trigger" onClick={openStudio} aria-haspopup="dialog">
+    <button id="room-preview" type="button" className="room-studio-trigger" onClick={openStudio} aria-haspopup="dialog">
       <span className="room-studio-trigger-mark" aria-hidden="true"><span className="room-studio-cube"><i /><b /><em /></span></span>
       <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">استوديو الغرفة</small><strong>جرّب في غرفتك 3D</strong><span>شاهد المقاس الحقيقي قبل الشراء</span></span>
       <span className="room-studio-trigger-meta"><span>افتح المعاينة</span><b aria-hidden="true">←</b></span>
