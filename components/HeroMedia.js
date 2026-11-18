@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function HeroMedia({video,poster}){
   const source=String(video||'/videos/hero-loop.mp4');
+  const isPortraitCarpet=source==='/videos/hero-carpet-topdown.mp4';
+  const videoClass=`hero-full-video-v27${isPortraitCarpet?' hero-full-video-v27--portrait-carpet':''}`;
   const ref=useRef(null);
   const enabledRef=useRef(false);
   const activationQueuedRef=useRef(false);
@@ -33,7 +35,7 @@ export default function HeroMedia({video,poster}){
     const mobileViewport=window.matchMedia('(max-width: 640px)').matches;
     // The built-in clip is under 1 MB; merchant-uploaded videos can exceed 50 MB.
     // Never auto-download a large R2/legacy hero video just to open the homepage.
-    const bundledLightweightClip=source==='/videos/hero-loop.mp4';
+    const bundledLightweightClip=source==='/videos/hero-loop.mp4'||source==='/videos/hero-carpet-topdown.mp4';
     const manualOnly=reducedMotion||slowConnection||mobileViewport||!bundledLightweightClip;
     setShowControl(true);
 
@@ -83,7 +85,7 @@ export default function HeroMedia({video,poster}){
   }
 
   return <>
-    <video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
+    <video ref={ref} className={videoClass} muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
       {enabled&&source==='/videos/hero-loop.mp4'&&<source media="(max-width: 640px)" src="/videos/hero-loop-mobile.mp4" type="video/mp4"/>}
       {enabled&&<source src={source}/>}
     </video>
