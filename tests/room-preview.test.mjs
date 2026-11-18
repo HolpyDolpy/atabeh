@@ -36,7 +36,8 @@ test('room preview restores the historical 3D controls and keeps the selected si
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
   assert.match(studio, /room-studio-actions-left/);
   assert.match(studio, /room-studio-quiet/);
-  assert.match(studio, /threeMode/);
+  assert.doesNotMatch(studio, /threeMode|الوضع المسطح|>2D</);
+  assert.match(studio, /room-studio-3d-unavailable/);
   assert.match(studio, /aria-modal="true"/);
   assert.match(studio, /variantImage/);
   assert.match(studio, /rugDimensions/);
@@ -49,7 +50,11 @@ test('the lazy 3D scene uses the selected rug image with physical room controls'
   assert.doesNotMatch(scene, /rug-template\.glb/);
   assert.match(scene, /new THREE\.WebGLRenderer/);
   assert.match(scene, /new THREE\.BoxGeometry/);
+  assert.match(scene, /new THREE\.Plane\(new THREE\.Vector3\(0, 0, 1\), 0\)/);
+  assert.match(scene, /dragRef\.current = \{ x: group\.position\.x, y: group\.position\.y/);
+  assert.doesNotMatch(scene, /dragRef\.current = \{ x: group\.position\.x, z:/);
   assert.match(scene, /sceneRef\.current\.background/);
+  assert.match(scene, /materials\[4\]\.bumpMap/);
   assert.match(scene, /room-studio-3d-controls/);
   assert.match(scene, /زاوية النظر/);
   assert.match(scene, /toDataURL/);
