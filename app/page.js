@@ -66,7 +66,7 @@ export default async function Home(){
   const home=await getPublicHomeSettings();
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
-  const heroPoster=optimizedHeroPoster(home.heroPoster||'/images/room-living.webp');
+  const heroPoster=optimizedHeroPoster(home.heroPoster||'/videos/hero-carpet-topdown.jpg');
   // Keep the merchant setting as the source of truth, while shipping the
   // latest supplied clip as a safe fallback for a blank new installation.
   const heroVideo=home.heroVideo||'/videos/hero-carpet-topdown.mp4';
