@@ -1,81 +1,32 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
-import { createRugBumpTexture, getPileProfile } from '../lib/rug3d';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const MODEL_URL = '/models/rug-template.glb';
 
-function setTextureQuality(texture) {
-  if (!texture) return;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-}
-
-function createShadowTexture() {
+function trimTransparentImage(source) {
+  if (!source?.width || !source?.height) return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const context = canvas.getContext('2d');
-  const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 120);
-  gradient.addColorStop(0, 'rgba(32, 20, 12, .38)');
-  gradient.addColorStop(.6, 'rgba(32, 20, 12, .15)');
-  gradient.addColorStop(1, 'rgba(32, 20, 12, 0)');
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(canvas);
-}
-
-function createPileNormalTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const context = canvas.getContext('2d');
-  const image = context.createImageData(canvas.width, canvas.height);
-  for (let index = 0; index < image.data.length; index += 4) {
-    const pixel = index / 4;
-    const x = pixel % canvas.width;
-    const y = Math.floor(pixel / canvas.width);
-    const wave = Math.sin(x * .83 + y * .31) * 7 + Math.cos(y * .57 - x * .22) * 5;
-    image.data[index] = 128 + wave;
-    image.data[index + 1] = 128 + wave;
-    image.data[index + 2] = 255;
-    image.data[index + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(14, 18);
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function trimTransparentImage(image) {
-  if (!image?.naturalWidth || !image?.naturalHeight) return null;
-  const width = image.naturalWidth;
-  const height = image.naturalHeight;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = source.width;
+  canvas.height = source.height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
-  context.drawImage(image, 0, 0);
-  let pixels;
-  try {
-    pixels = context.getImageData(0, 0, width, height).data;
-  } catch {
-    return null;
-  }
-  let left = width;
-  let top = height;
-  let right = -1;
-  let bottom = -1;
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      if (pixels[(y * width + x) * 4 + 3] > 10) {
+  context.drawImage(source, 0, 0);
+  let data;
+  try { data = context.getImageData(0, 0, canvas.width, canvas.height); } catch { return null; }
+  const corners = [0, (canvas.width - 1) * 4, (canvas.height - 1) * canvas.width * 4, data.data.length - 4].map((offset) => [data.data[offset], data.data[offset + 1], data.data[offset + 2]]);
+  const paleBackground = corners.every(([r, g, b]) => r > 232 && g > 232 && b > 232);
+  let left = canvas.width;
+  let top = canvas.height;
+  let right = 0;
+  let bottom = 0;
+  for (let y = 0; y < canvas.height; y += 1) {
+    for (let x = 0; x < canvas.width; x += 1) {
+      const offset = (y * canvas.width + x) * 4;
+      const alpha = data.data[offset + 3];
+      const pale = paleBackground && data.data[offset] > 238 && data.data[offset + 1] > 238 && data.data[offset + 2] > 238;
+      if (alpha > 18 && !pale) {
         left = Math.min(left, x);
         top = Math.min(top, y);
         right = Math.max(right, x);
@@ -83,158 +34,193 @@ function trimTransparentImage(image) {
       }
     }
   }
-  if (right < 0) return null;
-  const padding = Math.max(2, Math.round(Math.min(width, height) * .012));
+  if (right <= left || bottom <= top) return null;
+  const padding = Math.max(2, Math.round(Math.min(canvas.width, canvas.height) * .012));
   left = Math.max(0, left - padding);
   top = Math.max(0, top - padding);
-  right = Math.min(width - 1, right + padding);
-  bottom = Math.min(height - 1, bottom + padding);
-  if (left === 0 && top === 0 && right === width - 1 && bottom === height - 1) return null;
-  const cropWidth = right - left + 1;
-  const cropHeight = bottom - top + 1;
+  right = Math.min(canvas.width - 1, right + padding);
+  bottom = Math.min(canvas.height - 1, bottom + padding);
   const cropped = document.createElement('canvas');
-  cropped.width = cropWidth;
-  cropped.height = cropHeight;
-  cropped.getContext('2d').drawImage(canvas, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+  cropped.width = right - left + 1;
+  cropped.height = bottom - top + 1;
+  const cropContext = cropped.getContext('2d', { willReadFrequently: true });
+  if (!cropContext) return null;
+  cropContext.drawImage(canvas, left, top, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
+  try {
+    const croppedData = cropContext.getImageData(0, 0, cropped.width, cropped.height);
+    const feather = Math.max(2, Math.round(Math.min(cropped.width, cropped.height) * .006));
+    for (let y = 0; y < cropped.height; y += 1) {
+      for (let x = 0; x < cropped.width; x += 1) {
+        const offset = (y * cropped.width + x) * 4;
+        if (paleBackground && croppedData.data[offset] > 238 && croppedData.data[offset + 1] > 238 && croppedData.data[offset + 2] > 238) croppedData.data[offset + 3] = 0;
+        const distance = Math.min(x, y, cropped.width - x - 1, cropped.height - y - 1);
+        if (distance < feather) croppedData.data[offset + 3] = Math.round(croppedData.data[offset + 3] * clamp(distance / feather, 0, 1));
+      }
+    }
+    cropContext.putImageData(croppedData, 0, 0);
+  } catch {}
   return cropped;
 }
 
-function disposeObject(object) {
-  object?.traverse?.((child) => {
-    child.geometry?.dispose?.();
-    const materials = Array.isArray(child.material) ? child.material : [child.material];
-    materials.filter(Boolean).forEach((material) => {
-      material.map?.dispose?.();
-      material.bumpMap?.dispose?.();
-      material.normalMap?.dispose?.();
-      material.dispose?.();
-    });
-  });
+function createBumpCanvas(source) {
+  if (!source?.width || !source?.height) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.filter = 'grayscale(1) contrast(1.35)';
+  context.drawImage(source, 0, 0);
+  return canvas;
 }
 
-function configureTopMaterial(material, normalMap, bumpMap, profile) {
-  if (!material) return;
-  material.transparent = true;
-  material.alphaTest = .035;
-  material.depthWrite = true;
-  material.side = THREE.DoubleSide;
-  material.roughness = profile?.roughness || .84;
-  material.metalness = 0;
-  if (normalMap) {
-    material.normalMap = normalMap;
-    material.normalScale = new THREE.Vector2(.28, .28);
+function createPileNormalCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 48;
+  canvas.height = 48;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  const image = context.createImageData(48, 48);
+  for (let index = 0; index < image.data.length; index += 4) {
+    const value = 126 + Math.round(Math.random() * 12);
+    image.data[index] = value;
+    image.data[index + 1] = value;
+    image.data[index + 2] = 255;
+    image.data[index + 3] = 255;
   }
-  if (bumpMap) {
-    material.bumpMap = bumpMap;
-    material.bumpScale = profile?.bumpScale || .055;
-  }
-  material.needsUpdate = true;
+  context.putImageData(image, 0, 0);
+  return canvas;
 }
 
-const RoomPreview3D = forwardRef(function RoomPreview3D({
-  roomImage,
-  rugImage,
-  rugDimensions,
-  roomDimensions,
-  pileProfile = '',
-  onUnavailable = () => {}
-}, ref) {
+function createShadowCanvas() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  const gradient = context.createRadialGradient(128, 128, 16, 128, 128, 128);
+  gradient.addColorStop(0, 'rgba(24,14,8,.38)');
+  gradient.addColorStop(.62, 'rgba(24,14,8,.14)');
+  gradient.addColorStop(1, 'rgba(24,14,8,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 256, 256);
+  return canvas;
+}
+
+const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugImage = '', rugDimensions = {}, roomDimensions = {}, onUnavailable = () => {} }, ref) {
   const hostRef = useRef(null);
   const rendererRef = useRef(null);
   const sceneRef = useRef(null);
   const cameraRef = useRef(null);
   const rugGroupRef = useRef(null);
-  const rugModelRef = useRef(null);
-  const fallbackGroupRef = useRef(null);
+  const rugTopRef = useRef(null);
+  const rugEdgeRef = useRef(null);
+  const shadowRef = useRef(null);
   const topMaterialRef = useRef(null);
-  const shadowMeshRef = useRef(null);
-  const floorMeshRef = useRef(null);
-  const backdropRef = useRef(null);
-  const roomTextureRef = useRef(null);
-  const rugTextureRef = useRef(null);
-  const pileNormalRef = useRef(null);
-  const pileBumpRef = useRef(null);
-  const fringeGroupRef = useRef(null);
-  const animationRef = useRef(0);
-  const textureLoaderRef = useRef(null);
-  const dragRef = useRef(null);
+  const textureRef = useRef(null);
+  const bumpRef = useRef(null);
+  const normalRef = useRef(null);
+  const currentRef = useRef({ rugImage, rugDimensions, roomDimensions });
+  const cameraStateRef = useRef({ zoom: 1, tilt: 58 });
+  const rotationRef = useRef(0);
   const pointersRef = useRef(new Map());
   const gestureRef = useRef(null);
-  const [rotation, setRotation] = useState(0);
-  const [zoom, setZoom] = useState(1);
-  const [tilt, setTilt] = useState(58);
-  const [ready, setReady] = useState(false);
-  const zoomRef = useRef(1);
-  const tiltRef = useRef(58);
-  zoomRef.current = zoom;
-  tiltRef.current = tilt;
+  const dragRef = useRef(null);
+  const velocityRef = useRef({ x: 0, z: 0 });
+  const rafRef = useRef(0);
+  const dirtyRef = useRef(true);
+  const lastTapRef = useRef({ time: 0, x: 0, y: 0 });
+  const readyRef = useRef(false);
 
-  const currentRef = useRef({ roomImage, rugImage, rugDimensions, roomDimensions, pileProfile });
   useEffect(() => {
-    currentRef.current = { roomImage, rugImage, rugDimensions, roomDimensions, pileProfile };
-  }, [roomImage, rugImage, rugDimensions, roomDimensions, pileProfile]);
+    currentRef.current = { rugImage, rugDimensions, roomDimensions };
+    if (rugGroupRef.current) updateRugGeometry();
+    if (cameraRef.current) updateCamera();
+    requestRender();
+  });
 
-  const applyCamera = useCallback(() => {
+  function requestRender() {
+    dirtyRef.current = true;
+    if (rafRef.current || !rendererRef.current) return;
+    const frame = () => {
+      rafRef.current = 0;
+      const renderer = rendererRef.current;
+      const scene = sceneRef.current;
+      const camera = cameraRef.current;
+      if (!renderer || !scene || !camera) return;
+      const group = rugGroupRef.current;
+      const velocity = velocityRef.current;
+      if (group && (Math.abs(velocity.x) > .0004 || Math.abs(velocity.z) > .0004)) {
+        const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
+        const rug = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+        const maxX = Math.max(0, Number(dimensions.width) / 2 - Number(rug.width) * .35);
+        const maxZ = Math.max(0, Number(dimensions.length) / 2 - Number(rug.length) * .35);
+        group.position.x = clamp(group.position.x + velocity.x, -maxX, maxX);
+        group.position.z = clamp(group.position.z + velocity.z, -maxZ, maxZ);
+        velocity.x *= .88;
+        velocity.z *= .88;
+        dirtyRef.current = true;
+      }
+      if (dirtyRef.current) {
+        renderer.render(scene, camera);
+        dirtyRef.current = false;
+      }
+      if (Math.abs(velocity.x) > .0004 || Math.abs(velocity.z) > .0004) rafRef.current = window.requestAnimationFrame(frame);
+    };
+    rafRef.current = window.requestAnimationFrame(frame);
+  }
+
+  function updateCamera() {
     const camera = cameraRef.current;
-    const dimensions = currentRef.current.roomDimensions;
-    if (!camera || !dimensions) return;
+    if (!camera) return;
+    const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
     const roomSpan = Math.max(3, Number(dimensions.width) || 4, Number(dimensions.length) || 3);
-    const distance = Math.max(4.8, roomSpan * 1.35) / zoomRef.current;
-    const radians = (tiltRef.current * Math.PI) / 180;
-    camera.position.set(0, Math.sin(radians) * distance, Math.cos(radians) * distance);
+    const distance = Math.max(4.8, roomSpan * 1.35) / cameraStateRef.current.zoom;
+    const tilt = (cameraStateRef.current.tilt * Math.PI) / 180;
+    camera.position.set(0, Math.sin(tilt) * distance, Math.cos(tilt) * distance);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }, []);
+    requestRender();
+  }
 
-  const updateRugGeometry = useCallback(() => {
+  function updateRugGeometry() {
+    const group = rugGroupRef.current;
     const dimensions = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+    if (!group) return;
     const width = Math.max(.35, Number(dimensions.width) || 2);
     const length = Math.max(.35, Number(dimensions.length) || 2.9);
-    const profile = getPileProfile(currentRef.current.pileProfile);
-    if (rugModelRef.current) rugModelRef.current.scale.set(width, profile.thicknessScale, length);
-    if (fallbackGroupRef.current) fallbackGroupRef.current.scale.set(width, profile.thicknessScale, length);
-    if (fringeGroupRef.current) fringeGroupRef.current.scale.set(width, profile.thicknessScale, length);
-    if (shadowMeshRef.current) {
-      shadowMeshRef.current.scale.set(width * 1.12, length * 1.12, 1);
-      shadowMeshRef.current.position.y = -.008;
-    }
-  }, []);
+    group.scale.set(width, 1, length);
+    if (shadowRef.current) shadowRef.current.scale.set(width * 1.14, length * 1.1, 1);
+    requestRender();
+  }
 
-  const updateFloor = useCallback(() => {
-    const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
-    const width = Math.max(2, Number(dimensions.width) || 4);
-    const length = Math.max(2, Number(dimensions.length) || 3);
-    if (floorMeshRef.current) {
-      floorMeshRef.current.geometry.dispose();
-      floorMeshRef.current.geometry = new THREE.PlaneGeometry(width * 1.08, length * 1.08);
+  function reset() {
+    const group = rugGroupRef.current;
+    cameraStateRef.current = { zoom: 1, tilt: 58 };
+    rotationRef.current = 0;
+    velocityRef.current = { x: 0, z: 0 };
+    if (group) {
+      group.position.set(0, .04, 0);
+      group.rotation.y = 0;
     }
-    if (backdropRef.current) {
-      backdropRef.current.position.z = -Math.max(4.2, length * 1.45);
-      backdropRef.current.scale.set(Math.max(8, width * 2.4), Math.max(4.5, length * 1.7), 1);
-    }
-    applyCamera();
-  }, [applyCamera]);
+    updateCamera();
+    requestRender();
+  }
 
-  const applyRugTexture = useCallback((texture) => {
-    if (!texture) return;
-    rugTextureRef.current?.dispose?.();
-    rugTextureRef.current = texture;
-    setTextureQuality(texture);
-    const topMaterial = topMaterialRef.current;
-    if (topMaterial) {
-      topMaterial.map?.dispose?.();
-      topMaterial.map = texture;
-      configureTopMaterial(topMaterial, pileNormalRef.current, pileBumpRef.current, getPileProfile(currentRef.current.pileProfile));
-    }
-  }, []);
-
+  // The imperative API intentionally reads refs so its identity stays stable for the lazy scene.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useImperativeHandle(ref, () => ({
+    reset,
     toDataURL() {
       const renderer = rendererRef.current;
-      if (!renderer || !sceneRef.current || !cameraRef.current) return '';
-      renderer.render(sceneRef.current, cameraRef.current);
+      const scene = sceneRef.current;
+      const camera = cameraRef.current;
+      if (!renderer || !scene || !camera) return '';
+      renderer.render(scene, camera);
       return renderer.domElement.toDataURL('image/png');
     }
+  // reset is a ref-backed imperative action; keeping this handle stable avoids recreating the lazy scene.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);
 
   useEffect(() => {
@@ -242,18 +228,18 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     if (!host) return undefined;
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+      if (!window.WebGLRenderingContext) throw new Error('WebGL unavailable');
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+      renderer.getContext();
     } catch {
       onUnavailable();
       return undefined;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = 1.04;
     renderer.domElement.className = 'room-studio-webgl-canvas';
     renderer.domElement.setAttribute('aria-label', 'المعاينة ثلاثية الأبعاد للسجادة');
     renderer.domElement.style.touchAction = 'none';
@@ -262,247 +248,196 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    const camera = new THREE.PerspectiveCamera(42, host.clientWidth / Math.max(host.clientHeight, 1), .1, 100);
+    const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
     cameraRef.current = camera;
-    textureLoaderRef.current = new THREE.TextureLoader();
-    scene.add(new THREE.HemisphereLight(0xffead0, 0x33251e, 1.6));
-    const keyLight = new THREE.DirectionalLight(0xffd5a4, 2.4);
+    scene.add(new THREE.HemisphereLight(0xffead0, 0x3c281e, 1.8));
+    const keyLight = new THREE.DirectionalLight(0xffd7a5, 2.4);
     keyLight.position.set(-3, 6, 4);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x9cb5d8, .5);
+    const fillLight = new THREE.DirectionalLight(0xb7c9df, .55);
     fillLight.position.set(4, 3, -4);
     scene.add(fillLight);
 
-    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xd5c2ab, roughness: .96, transparent: true, opacity: .24 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), floorMaterial);
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    floorMeshRef.current = floor;
-    scene.add(floor);
-
     const group = new THREE.Group();
-    group.position.set(0, .045, 0);
+    group.position.y = .04;
     rugGroupRef.current = group;
     scene.add(group);
-
-    pileNormalRef.current = createPileNormalTexture();
-    const pileProfile = getPileProfile(currentRef.current.pileProfile);
-    const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .84, metalness: 0, transparent: true, alphaTest: .035, side: THREE.DoubleSide });
-    configureTopMaterial(topMaterial, pileNormalRef.current, pileBumpRef.current, pileProfile);
-    topMaterialRef.current = topMaterial;
-    const edgeMaterial = new THREE.MeshStandardMaterial({ color: 0x6b4831, roughness: .94 });
-    const fallback = new THREE.Group();
-    const fallbackTop = new THREE.Mesh(new THREE.BoxGeometry(1, .05, 1), topMaterial);
-    fallbackTop.name = 'RugTopFallback';
-    fallbackTop.castShadow = true;
-    fallbackTop.receiveShadow = true;
-    const fallbackEdge = new THREE.Mesh(new THREE.BoxGeometry(1.045, .06, 1.045), edgeMaterial);
-    fallbackEdge.name = 'RugEdgeFallback';
-    fallbackEdge.position.y = -.012;
-    fallbackEdge.castShadow = true;
-    fallback.add(fallbackEdge, fallbackTop);
-    fallbackGroupRef.current = fallback;
-    group.add(fallback);
-    const fringe = new THREE.Group();
-    if (pileProfile.fringe) {
-      for (const edge of [-1, 1]) {
-        for (let index = -8; index <= 8; index += 1) {
-          const thread = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .12), new THREE.MeshStandardMaterial({ color: 0xc0a378, roughness: .95 }));
-          thread.position.set(index * .055, -.025, edge * .56);
-          thread.castShadow = true;
-          fringe.add(thread);
-        }
-      }
+    const normalCanvas = createPileNormalCanvas();
+    if (normalCanvas) {
+      normalRef.current = new THREE.CanvasTexture(normalCanvas);
+      normalRef.current.wrapS = THREE.RepeatWrapping;
+      normalRef.current.wrapT = THREE.RepeatWrapping;
+      normalRef.current.repeat.set(18, 18);
     }
-    fringeGroupRef.current = fringe;
-    group.add(fringe);
-
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -.008;
-    shadowMeshRef.current = shadow;
-    scene.add(shadow);
-
-    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x5b4434 }));
-    backdrop.position.set(0, 2.2, -4.2);
-    backdrop.scale.set(8, 4.5, 1);
-    backdropRef.current = backdrop;
-    scene.add(backdrop);
-
-    let active = true;
-    import('three/examples/jsm/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
-      if (!active) return;
-      const loader = new GLTFLoader();
-      loader.load(MODEL_URL, (gltf) => {
-        if (!active || !rugGroupRef.current) {
-          disposeObject(gltf.scene);
-          return;
-        }
-        const model = gltf.scene;
-        let foundTop = false;
-        model.traverse((object) => {
-          if (!object.isMesh) return;
-          object.castShadow = true;
-          object.receiveShadow = true;
-          const material = Array.isArray(object.material) ? object.material[0] : object.material;
-          if (object.name === 'RugTop' || !foundTop) {
-            foundTop = true;
-            topMaterialRef.current = material?.clone?.() || topMaterialRef.current;
-            object.material = topMaterialRef.current;
-            configureTopMaterial(topMaterialRef.current, pileNormalRef.current, pileBumpRef.current, getPileProfile(currentRef.current.pileProfile));
-            if (rugTextureRef.current) {
-              topMaterialRef.current.map = rugTextureRef.current;
-              topMaterialRef.current.needsUpdate = true;
-            }
-          } else if (material?.clone) {
-            object.material = material.clone();
-          }
-        });
-        model.name = 'AtabehRugTemplate';
-        rugGroupRef.current.add(model);
-        rugModelRef.current = model;
-        fallback.visible = false;
-        updateRugGeometry();
-      }, undefined, () => {
-        // The procedural mesh stays visible if the static GLB cannot be fetched.
-      });
-    }).catch(() => {});
+    const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, transparent: true, alphaTest: .035, side: THREE.DoubleSide });
+    topMaterial.normalMap = normalRef.current;
+    topMaterial.normalScale = new THREE.Vector2(.12, .12);
+    topMaterialRef.current = topMaterial;
+    const edgeMaterial = new THREE.MeshStandardMaterial({ color: 0x6d4a35, roughness: .96 });
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(1, .065, 1), edgeMaterial);
+    edge.position.y = 0;
+    edge.castShadow = true;
+    rugEdgeRef.current = edge;
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(.985, .985), topMaterial);
+    top.rotation.x = -Math.PI / 2;
+    top.position.y = .038;
+    top.castShadow = true;
+    rugTopRef.current = top;
+    group.add(edge, top);
+    const shadowCanvas = createShadowCanvas();
+    if (shadowCanvas) {
+      const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = -.045;
+      shadowRef.current = shadow;
+      scene.add(shadow);
+    }
 
     const resize = () => {
-      if (!rendererRef.current || !hostRef.current || !cameraRef.current) return;
+      if (!rendererRef.current || !cameraRef.current || !hostRef.current) return;
       const width = hostRef.current.clientWidth;
-      const height = hostRef.current.clientHeight;
+      const height = Math.max(1, hostRef.current.clientHeight);
       rendererRef.current.setSize(width, height, false);
-      cameraRef.current.aspect = width / Math.max(height, 1);
-      applyCamera();
+      cameraRef.current.aspect = width / height;
+      updateCamera();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     resize();
     updateRugGeometry();
-    updateFloor();
 
-    const render = () => {
-      animationRef.current = window.requestAnimationFrame(render);
-      renderer.render(scene, camera);
+    const loadTexture = (url) => {
+      if (!url || !topMaterialRef.current) return;
+      const loader = new THREE.TextureLoader();
+      loader.load(url, (texture) => {
+        const cropped = trimTransparentImage(texture.image);
+        const image = cropped || texture.image;
+        const map = cropped ? new THREE.CanvasTexture(cropped) : texture;
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.wrapS = THREE.ClampToEdgeWrapping;
+        map.wrapT = THREE.ClampToEdgeWrapping;
+        textureRef.current?.dispose?.();
+        textureRef.current = map;
+        topMaterialRef.current.map = map;
+        topMaterialRef.current.alphaTest = .025;
+        topMaterialRef.current.needsUpdate = true;
+        const bumpCanvas = createBumpCanvas(image);
+        if (bumpCanvas) {
+          bumpRef.current?.dispose?.();
+          bumpRef.current = new THREE.CanvasTexture(bumpCanvas);
+          bumpRef.current.colorSpace = THREE.SRGBColorSpace;
+          bumpRef.current.wrapS = THREE.ClampToEdgeWrapping;
+          bumpRef.current.wrapT = THREE.ClampToEdgeWrapping;
+          topMaterialRef.current.bumpMap = bumpRef.current;
+          topMaterialRef.current.bumpScale = .025;
+          topMaterialRef.current.needsUpdate = true;
+        }
+        requestRender();
+      }, undefined, onUnavailable);
     };
-    render();
-    setReady(true);
+    loadTexture(currentRef.current.rugImage);
+    readyRef.current = true;
+    requestRender();
 
     return () => {
-      active = false;
-      window.cancelAnimationFrame(animationRef.current);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       observer.disconnect();
-      rugTextureRef.current?.dispose?.();
-      pileBumpRef.current?.dispose?.();
-      pileNormalRef.current?.dispose?.();
+      textureRef.current?.dispose?.();
+      bumpRef.current?.dispose?.();
+      normalRef.current?.dispose?.();
+      shadowRef.current?.material?.map?.dispose?.();
       renderer.dispose();
       renderer.domElement.remove();
-      disposeObject(scene);
+      scene.traverse((object) => {
+        object.geometry?.dispose?.();
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => material.dispose?.());
+        }
+      });
       rendererRef.current = null;
       sceneRef.current = null;
       cameraRef.current = null;
       rugGroupRef.current = null;
-      rugModelRef.current = null;
-      fallbackGroupRef.current = null;
+      rugTopRef.current = null;
+      rugEdgeRef.current = null;
+      shadowRef.current = null;
       topMaterialRef.current = null;
-      shadowMeshRef.current = null;
-      floorMeshRef.current = null;
-      backdropRef.current = null;
-      fringeGroupRef.current = null;
+      readyRef.current = false;
     };
-  }, [applyCamera, onUnavailable, updateFloor, updateRugGeometry]);
+  // The scene lifecycle is intentionally mounted once; camera and geometry helpers only read refs.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onUnavailable]);
+
+  useEffect(() => {
+    if (!readyRef.current || !currentRef.current.rugImage || !topMaterialRef.current) return undefined;
+    const loader = new THREE.TextureLoader();
+    let active = true;
+    loader.load(currentRef.current.rugImage, (texture) => {
+      if (!active || !topMaterialRef.current) {
+        texture.dispose();
+        return;
+      }
+      const cropped = trimTransparentImage(texture.image);
+      const map = cropped ? new THREE.CanvasTexture(cropped) : texture;
+      map.colorSpace = THREE.SRGBColorSpace;
+      textureRef.current?.dispose?.();
+      textureRef.current = map;
+      topMaterialRef.current.map = map;
+      topMaterialRef.current.needsUpdate = true;
+      requestRender();
+    }, undefined, () => {});
+    return () => { active = false; };
+  }, [rugImage]);
 
   useEffect(() => {
     updateRugGeometry();
-    updateFloor();
-  }, [roomDimensions, rugDimensions, updateFloor, updateRugGeometry]);
+  // The helper is ref-backed and the dimension primitives are the only rerender triggers needed here.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rugDimensions?.width, rugDimensions?.length, roomDimensions?.width, roomDimensions?.length]);
 
   useEffect(() => {
-    applyCamera();
-  }, [applyCamera, tilt, zoom]);
-
-  useEffect(() => {
+    const renderer = rendererRef.current;
     const group = rugGroupRef.current;
-    if (group) group.rotation.y = (rotation * Math.PI) / 180;
-  }, [rotation, ready]);
-
-  useEffect(() => {
-    const loader = textureLoaderRef.current;
-    if (!loader || !sceneRef.current) return undefined;
-    let active = true;
-    const { roomImage: nextRoom, rugImage: nextRug } = currentRef.current;
-    if (nextRoom) {
-      loader.load(nextRoom, (texture) => {
-        if (!active) return texture.dispose();
-        setTextureQuality(texture);
-        roomTextureRef.current?.dispose?.();
-        roomTextureRef.current = texture;
-        sceneRef.current.background = texture;
-        const backdropMaterial = backdropRef.current?.material;
-        if (backdropMaterial) {
-          backdropMaterial.map = texture;
-          backdropMaterial.color.set(0xffffff);
-          backdropMaterial.needsUpdate = true;
-        }
-      }, undefined, () => {});
-    }
-    if (nextRug) {
-      loader.load(nextRug, (texture) => {
-        if (!active) return texture.dispose();
-        const cropped = trimTransparentImage(texture.image);
-        texture.dispose();
-        const bump = createRugBumpTexture(cropped || texture.image, nextRug);
-        if (bump) {
-          pileBumpRef.current?.dispose?.();
-          pileBumpRef.current = new THREE.CanvasTexture(bump.canvas);
-          pileBumpRef.current.wrapS = THREE.ClampToEdgeWrapping;
-          pileBumpRef.current.wrapT = THREE.ClampToEdgeWrapping;
-          pileBumpRef.current.needsUpdate = true;
-        }
-        if (cropped) {
-          applyRugTexture(new THREE.CanvasTexture(cropped));
-        } else {
-          loader.load(nextRug, (fallbackTexture) => active && applyRugTexture(fallbackTexture), undefined, () => {});
-        }
-      }, undefined, () => {});
-    }
-    return () => { active = false; };
-  }, [applyRugTexture, roomImage, rugImage, ready]);
-
-  function intersectFloor(event) {
-    const renderer = rendererRef.current;
-    const camera = cameraRef.current;
-    if (!renderer || !camera) return null;
-    const rect = renderer.domElement.getBoundingClientRect();
-    const pointer = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(pointer, camera);
-    const target = new THREE.Vector3();
-    return raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), target);
-  }
-
-  useEffect(() => {
-    const renderer = rendererRef.current;
-    if (!renderer) return undefined;
+    if (!renderer || !group) return undefined;
     const canvas = renderer.domElement;
     const pointers = pointersRef.current;
+    const intersectFloor = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      const pointer = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(pointer, cameraRef.current);
+      const point = new THREE.Vector3();
+      return raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), point);
+    };
+    const clampPosition = () => {
+      const room = currentRef.current.roomDimensions || { width: 4, length: 3 };
+      const rug = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+      group.position.x = clamp(group.position.x, -Math.max(0, Number(room.width) / 2 - Number(rug.width) * .35), Math.max(0, Number(room.width) / 2 - Number(rug.width) * .35));
+      group.position.z = clamp(group.position.z, -Math.max(0, Number(room.length) / 2 - Number(rug.length) * .35), Math.max(0, Number(room.length) / 2 - Number(rug.length) * .35));
+    };
     const onDown = (event) => {
+      const now = performance.now();
+      if (now - lastTapRef.current.time < 280 && Math.hypot(event.clientX - lastTapRef.current.x, event.clientY - lastTapRef.current.y) < 24) reset();
+      lastTapRef.current = { time: now, x: event.clientX, y: event.clientY };
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       canvas.setPointerCapture?.(event.pointerId);
       if (pointers.size === 1) {
-        const point = intersectFloor(event);
-        const group = rugGroupRef.current;
-        if (point && group) dragRef.current = { x: group.position.x, z: group.position.z, point };
+        if (event.shiftKey) dragRef.current = { mode: 'tilt', startY: event.clientY, startTilt: cameraStateRef.current.tilt };
+        else {
+          const point = intersectFloor(event);
+          if (point) dragRef.current = { mode: 'move', point, x: group.position.x, z: group.position.z };
+        }
       } else if (pointers.size === 2) {
         const values = [...pointers.values()];
         gestureRef.current = {
           distance: Math.max(1, Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y)),
           angle: Math.atan2(values[1].y - values[0].y, values[1].x - values[0].x),
-          rotation,
-          zoom: zoomRef.current
+          midpointY: (values[0].y + values[1].y) / 2,
+          zoom: cameraStateRef.current.zoom,
+          tilt: cameraStateRef.current.tilt,
+          rotation: rotationRef.current
         };
         dragRef.current = null;
       }
@@ -514,29 +449,40 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
         const values = [...pointers.values()];
         const distance = Math.max(1, Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y));
         const angle = Math.atan2(values[1].y - values[0].y, values[1].x - values[0].x);
-        setZoom(clamp(Number((gestureRef.current.zoom * (distance / gestureRef.current.distance)).toFixed(2)), .72, 1.45));
-        setRotation(Math.round(gestureRef.current.rotation + ((angle - gestureRef.current.angle) * 180) / Math.PI));
+        const midpointY = (values[0].y + values[1].y) / 2;
+        cameraStateRef.current.zoom = clamp(gestureRef.current.zoom * (distance / gestureRef.current.distance), .72, 1.5);
+        cameraStateRef.current.tilt = clamp(gestureRef.current.tilt + (midpointY - gestureRef.current.midpointY) * .12, 35, 78);
+        rotationRef.current = gestureRef.current.rotation + ((angle - gestureRef.current.angle) * 180) / Math.PI;
+        group.rotation.y = (rotationRef.current * Math.PI) / 180;
+        updateCamera();
         return;
       }
       if (!dragRef.current) return;
-      const point = intersectFloor(event);
-      const group = rugGroupRef.current;
-      if (!point || !group) return;
-      group.position.x = dragRef.current.x + point.x - dragRef.current.point.x;
-      group.position.z = dragRef.current.z + point.z - dragRef.current.point.z;
-      if (shadowMeshRef.current) {
-        shadowMeshRef.current.position.x = group.position.x;
-        shadowMeshRef.current.position.z = group.position.z;
+      if (dragRef.current.mode === 'tilt') {
+        cameraStateRef.current.tilt = clamp(dragRef.current.startTilt + (dragRef.current.startY - event.clientY) * .16, 35, 78);
+        updateCamera();
+        return;
       }
+      const point = intersectFloor(event);
+      if (!point) return;
+      const nextX = dragRef.current.x + point.x - dragRef.current.point.x;
+      const nextZ = dragRef.current.z + point.z - dragRef.current.point.z;
+      velocityRef.current = { x: nextX - group.position.x, z: nextZ - group.position.z };
+      group.position.x = nextX;
+      group.position.z = nextZ;
+      clampPosition();
+      requestRender();
     };
     const onUp = (event) => {
       pointers.delete(event.pointerId);
       if (pointers.size < 2) gestureRef.current = null;
-      if (pointers.size === 0) dragRef.current = null;
+      if (!pointers.size) dragRef.current = null;
     };
     const onWheel = (event) => {
       event.preventDefault();
-      setZoom((value) => clamp(Number((value + (event.deltaY < 0 ? .05 : -.05)).toFixed(2)), .72, 1.45));
+      cameraStateRef.current.zoom = clamp(cameraStateRef.current.zoom + (event.deltaY < 0 ? .06 : -.06), .72, 1.5);
+      if (event.shiftKey) cameraStateRef.current.tilt = clamp(cameraStateRef.current.tilt + (event.deltaY < 0 ? 2 : -2), 35, 78);
+      updateCamera();
     };
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
@@ -550,30 +496,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       canvas.removeEventListener('pointercancel', onUp);
       canvas.removeEventListener('wheel', onWheel);
     };
-  }, [ready, rotation]);
+  // Gesture handlers intentionally close over the current canvas and ref-backed scene state.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rugImage]);
 
-  function reset() {
-    setRotation(0);
-    setZoom(1);
-    setTilt(58);
-    if (rugGroupRef.current) {
-      rugGroupRef.current.position.set(0, .045, 0);
-      rugGroupRef.current.rotation.y = 0;
-    }
-    if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, 0);
-  }
-
-  return <div className="room-studio-3d-stage">
-    <div ref={hostRef} className="room-studio-3d-host" aria-busy={!ready}>
-      {!ready && <div className="room-studio-3d-loading">جاري تجهيز المشهد ثلاثي الأبعاد…</div>}
-    </div>
-    <div className="room-studio-3d-controls" aria-label="أدوات المشهد ثلاثي الأبعاد">
-      <label><span>الدوران</span><input type="range" min="-180" max="180" value={rotation} onChange={(event) => setRotation(Number(event.target.value))} aria-label="دوران السجادة" /></label>
-      <label><span>زاوية النظر</span><input type="range" min="38" max="78" value={tilt} onChange={(event) => setTilt(Number(event.target.value))} aria-label="زاوية نظر الكاميرا" /></label>
-      <button type="button" onClick={reset}>إعادة الضبط</button>
-      <span className="room-studio-3d-hint">اسحب السجادة · قرّب بإصبعين أو عجلة الفأرة · دوّر من شريط التحكم</span>
-    </div>
-  </div>;
+  return <div className="room-studio-3d-stage"><div ref={hostRef} className="room-studio-3d-host" aria-busy={!readyRef.current}/><span className="room-studio-3d-help">اسحب للتحريك · إصبعان للتكبير والدوران · Shift مع السحب لتغيير زاوية النظر</span></div>;
 });
 
 export default RoomPreview3D;

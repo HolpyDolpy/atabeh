@@ -31,21 +31,28 @@ test('room preview does not invent a fixed image and prefers PhotoRoom output', 
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '' }), '');
 });
 
-test('room preview calibration uses real carpet dimensions and room measurements', () => {
+test('room preview keeps selected size visible and uses a focused modal shell', () => {
   assert.deepEqual(parseCarpetSizeMeters('2*2.80'), { width: 2, length: 2.8, area: 5.6 });
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  assert.match(studio, /roomWidth/);
-  assert.match(studio, /roomLength/);
-  assert.match(studio, /measurementScale/);
-  assert.match(studio, /السجادة الآن/);
+  assert.match(studio, /createPortal/);
+  assert.match(studio, /room-studio-reset-menu/);
+  assert.match(studio, /aria-modal="true"/);
+  assert.match(studio, /document.body.style.overflow/);
+  assert.match(studio, /element.inert = true/);
+  assert.match(studio, /rugDimensions/);
+  assert.match(studio, /previewSizes/);
 });
 
-test('the lazy 3D scene uses the transparent rug template and live material controls', () => {
+test('the lazy 3D scene uses the selected rug image with transparent pile materials', () => {
   const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
-  assert.ok(fs.statSync('public/models/rug-template.glb').size > 500);
-  assert.match(scene, /GLTFLoader/);
-  assert.match(scene, /rug-template\.glb/);
+  assert.doesNotMatch(scene, /GLTFLoader/);
+  assert.doesNotMatch(scene, /rug-template\.glb/);
+  assert.match(scene, /alpha: true/);
+  assert.match(scene, /premultipliedAlpha: true/);
+  assert.match(scene, /setClearColor\(0x000000, 0\)/);
   assert.match(scene, /alphaTest/);
   assert.match(scene, /group\.rotation\.y/);
   assert.match(scene, /trimTransparentImage/);
+  assert.match(scene, /bumpMap/);
+  assert.match(scene, /requestAnimationFrame/);
 });
