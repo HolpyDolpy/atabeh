@@ -69,7 +69,7 @@ export default async function Home(){
   const heroPoster=optimizedHeroPoster(home.heroPoster||'/images/room-living.webp');
   // Keep the merchant setting as the source of truth, while shipping the
   // latest supplied clip as a safe fallback for a blank new installation.
-  const heroVideo=home.heroVideo||'/media/hero-latest.mp4';
+  const heroVideo=home.heroVideo||'/videos/hero-carpet-topdown.mp4';
   return <main id="main-content" className="clean-home">
     {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>
