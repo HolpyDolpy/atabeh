@@ -157,7 +157,7 @@ test('Supabase activation never serves old-provider regional or R2 cached HTML',
   await Promise.all(tasks);
   assert.equal(rendered,2);
   assert.ok(saved.has('edge-pages/v4/product/rug-1.html'));
-  assert.ok(saved.has('edge-pages/v14/product/rug-1.html'));
+  assert.ok(saved.has('edge-pages/v15/product/rug-1.html'));
   const second=await servePublicPage(page('/product/rug-1'),newEnv,ctx,render);
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
   assert.equal(rendered,2);
