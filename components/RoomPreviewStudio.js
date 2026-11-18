@@ -1,15 +1,9 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { parseCarpetSizeMeters } from '../lib/pricing';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared';
-
-const RoomPreview3D = dynamic(() => import('./RoomPreview3D'), {
-  ssr: false,
-  loading: () => <div className="room-studio-3d-loading">جاري تحميل المشهد ثلاثي الأبعاد…</div>
-});
 
 const ROOMS = [
   { id: 'living', label: 'غرفة المعيشة', english: 'Living room', image: '/images/room-living.webp' },
@@ -50,12 +44,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const [rotation, setRotation] = useState(0);
   const [qrCode, setQrCode] = useState('');
   const [notice, setNotice] = useState('');
-  const [threeMode, setThreeMode] = useState(true);
-  const [threeFailed, setThreeFailed] = useState(false);
   const [roomWidth, setRoomWidth] = useState(String(DEFAULT_ROOM_SIZE.width));
   const [roomLength, setRoomLength] = useState(String(DEFAULT_ROOM_SIZE.length));
   const stageRef = useRef(null);
-  const room3dRef = useRef(null);
 
   const roomImage = customImage || room.image;
   const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage, variantImage });
@@ -71,13 +62,6 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const lengthScale = (rugDimensions.length / calibratedRoomLength) / (DEFAULT_RUG_SIZE.length / DEFAULT_ROOM_SIZE.length);
   const measurementScale = clamp(Math.min(widthScale, lengthScale), 0.35, 2.2);
   const visualScale = Number((scale * measurementScale).toFixed(3));
-  const roomDimensions = { width: calibratedRoomWidth, length: calibratedRoomLength };
-  const on3dUnavailable = useCallback(() => {
-    setThreeFailed(true);
-    setThreeMode(false);
-    setNotice('تعذر تشغيل WebGL؛ تم فتح المعاينة ثنائية الأبعاد بدلاً منها.');
-  }, []);
-
   useEffect(() => {
     if (!open) return undefined;
     const closeOnEscape = (event) => event.key === 'Escape' && setOpen(false);
@@ -143,8 +127,6 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setPosition({ x: 0, y: 70 });
     setScale(1);
     setRotation(0);
-    setThreeMode(true);
-    setThreeFailed(false);
     setNotice('');
     setOpen(true);
   }
@@ -155,7 +137,6 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setPosition({ x: 0, y: 70 });
     setScale(1);
     setRotation(0);
-    setThreeMode(!threeFailed);
     setNotice('');
     setMode('studio');
   }
@@ -199,23 +180,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     });
   }
 
-  function zoomWithWheel(event) {
-    event.preventDefault();
-    setScale((value) => clamp(Number((value + (event.deltaY < 0 ? 0.06 : -0.06)).toFixed(2)), 0.6, 1.6));
-  }
-
   async function saveImage() {
-    if (threeMode && !threeFailed) {
-      const dataUrl = room3dRef.current?.toDataURL?.();
-      if (dataUrl) {
-        const link = document.createElement('a');
-        link.download = `${product?.name || 'atabeh-room-preview'}.png`;
-        link.href = dataUrl;
-        link.click();
-        setNotice('تم حفظ صورة المعاينة ثلاثية الأبعاد');
-        return;
-      }
-    }
     const stage = stageRef.current;
     if (!stage) return;
     const canvas = document.createElement('canvas');
@@ -273,8 +238,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   return <>
     <button type="button" className="room-studio-trigger" onClick={openStudio} aria-haspopup="dialog">
-      <span className="room-studio-trigger-mark" aria-hidden="true"><span className="room-studio-cube"><i /><b /><em /></span></span>
-      <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">استوديو الغرفة</small><strong>جرّب في غرفتك 3D</strong><span>شاهد المقاس الحقيقي قبل الشراء</span></span>
+      <span className="room-studio-trigger-mark" aria-hidden="true">▧</span>
+      <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">استوديو الغرفة</small><strong>جرّبها في غرفتك</strong><span>شاهد المقاس الحقيقي قبل الشراء</span></span>
       <span className="room-studio-trigger-meta"><span>افتح المعاينة</span><b aria-hidden="true">←</b></span>
     </button>
 
@@ -286,7 +251,6 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             {mode === 'studio' && <>
               <button type="button" className="room-studio-quiet" onClick={() => setMode('choose')}>⌂ <span>تغيير الغرفة</span></button>
               <button type="button" className="room-studio-quiet" onClick={() => setRotation((value) => value + 15)}>↻ <span>تدوير</span></button>
-              <button type="button" className="room-studio-quiet" onClick={() => { setThreeMode((value) => !value); setNotice(''); }}>{threeMode && !threeFailed ? '2D' : '3D'} <span>{threeMode && !threeFailed ? 'الوضع المسطح' : 'الوضع ثلاثي الأبعاد'}</span></button>
               <button type="button" className="room-studio-quiet" onClick={reset}>↶ <span>إعادة الضبط</span></button>
               <button type="button" className="room-studio-quiet" onClick={saveImage}>↓ <span>حفظ الصورة</span></button>
               <button type="button" className="room-studio-quiet" onClick={share}>⌯ <span>مشاركة</span></button>
@@ -318,8 +282,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             </button>)}</div>
           </div>
         </div> : <div className="room-studio-canvas-wrap">
-          <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={zoomWithWheel} style={threeMode && !threeFailed ? undefined : { backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
-            {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} onUnavailable={on3dUnavailable} /> : <>
+          <div ref={stageRef} className="room-studio-canvas is-flat" style={{ backgroundImage: `url(${roomImage})` }} aria-label={`معاينة السجادة ${product?.name || 'السجادة'} في ${room.label}`}>
             <div className="room-studio-scale-panel" onPointerDown={(event) => event.stopPropagation()}>
               <div><strong>قياس الصورة</strong><small>أدخل قياس الأرضية الحقيقي ليظهر حجم السجادة بدقة أكبر</small></div>
               <label>العرض<input type="number" inputMode="decimal" min="1" max="30" step="0.1" value={roomWidth} onChange={(event) => setRoomWidth(event.target.value)} aria-label="عرض الأرضية بالمتر" /></label>
@@ -329,17 +292,20 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
               <small className="room-studio-scale-result">السجادة الآن {formatMeasurement(rugDimensions.width)} × {formatMeasurement(rugDimensions.length)} م</small>
             </div>
             <div className="room-studio-measurement-badge" aria-live="polite"><span>الأرضية {formatMeasurement(calibratedRoomWidth)} × {formatMeasurement(calibratedRoomLength)} م</span><strong>السجادة {formatMeasurement(rugDimensions.width)} × {formatMeasurement(rugDimensions.length)} م</strong></div>
-            <div className="room-studio-rug room-studio-rug-3d" onPointerDown={beginDrag} style={{ '--room-x': `${position.x}%`, '--room-y': `${position.y}%`, '--room-scale': visualScale, '--room-rotation': `${rotation}deg`, '--room-rug-aspect': `${rugDimensions.width / rugDimensions.length}`, transform: `translate(-50%, -50%) perspective(1200px) rotateX(68deg) rotateZ(${rotation}deg) scale(${visualScale})`, transformOrigin: 'center 52%' }}>
+            <div className="room-studio-rug" onPointerDown={beginDrag} style={{ '--room-x': `${position.x}%`, '--room-y': `${position.y}%`, '--room-scale': visualScale, '--room-rotation': `${rotation}deg`, '--room-rug-aspect': `${rugDimensions.width / rugDimensions.length}`, transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${visualScale})`, transformOrigin: 'center center' }}>
               <img src={rugImage} alt={`${product?.name || 'السجادة'} في الغرفة`} draggable="false" />
-              <span className="room-studio-rotation-ring" aria-label="تدوير السجادة"><i /></span>
+              <span className="room-studio-rotation-ring" aria-label="تدوير السجادة">
+                <button type="button" className="room-studio-rotation-arrow room-studio-rotation-arrow--left" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setRotation((value) => value - 15); }} aria-label="تدوير السجادة لليسار">↺</button>
+                <button type="button" className="room-studio-rotation-arrow room-studio-rotation-arrow--right" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.stopPropagation(); setRotation((value) => value + 15); }} aria-label="تدوير السجادة لليمين">↻</button>
+              </span>
             </div>
-            <div className="room-studio-instruction">اسحب السجادة لتحريكها · دوّر من الحلقة · استخدم العجلة للتكبير</div>
+            <button type="button" className="room-studio-slide-left" onClick={() => setPosition((value) => ({ ...value, x: clamp(value.x - 8, -34, 34) }))} aria-label="تحريك السجادة إلى اليسار">←</button>
+            <div className="room-studio-instruction">اسحب السجادة على الأرضية · استخدم الأسهم للدوران · كبّر من الأزرار</div>
             <div className="room-studio-zoom-controls" aria-label="أدوات التكبير">
               <button type="button" onClick={() => setScale((value) => clamp(Number((value + 0.1).toFixed(2)), 0.6, 1.6))} aria-label="تكبير">＋</button>
               <button type="button" onClick={() => setScale((value) => clamp(Number((value - 0.1).toFixed(2)), 0.6, 1.6))} aria-label="تصغير">−</button>
               <button type="button" onClick={reset} aria-label="ملاءمة">↗</button>
             </div>
-            </>}
           </div>
           <footer className="room-studio-product-bar">
             <div className="room-studio-product-summary"><img src={rugImage} alt="" /><div><strong>{product?.name || 'سجادة Atabeh'}</strong><span>{formatMeasurement(rugDimensions.width)} × {formatMeasurement(rugDimensions.length)} م</span></div></div>
