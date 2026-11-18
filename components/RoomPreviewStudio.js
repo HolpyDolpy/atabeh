@@ -64,10 +64,26 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   useEffect(() => {
     if (!open) return undefined;
     const closeOnEscape = (event) => event.key === 'Escape' && setOpen(false);
+    const scrollY = window.scrollY;
+    const bodyStyle = document.body.style;
+    const documentStyle = document.documentElement.style;
+    const previousBodyStyle = { position: bodyStyle.position, top: bodyStyle.top, width: bodyStyle.width, overflow: bodyStyle.overflow };
+    const previousDocumentOverflow = documentStyle.overflow;
     document.body.classList.add('room-studio-open');
+    bodyStyle.position = 'fixed';
+    bodyStyle.top = `-${scrollY}px`;
+    bodyStyle.width = '100%';
+    bodyStyle.overflow = 'hidden';
+    documentStyle.overflow = 'hidden';
     document.addEventListener('keydown', closeOnEscape);
     return () => {
       document.body.classList.remove('room-studio-open');
+      bodyStyle.position = previousBodyStyle.position;
+      bodyStyle.top = previousBodyStyle.top;
+      bodyStyle.width = previousBodyStyle.width;
+      bodyStyle.overflow = previousBodyStyle.overflow;
+      documentStyle.overflow = previousDocumentOverflow;
+      window.scrollTo(0, scrollY);
       document.removeEventListener('keydown', closeOnEscape);
     };
   }, [open]);

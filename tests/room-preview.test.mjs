@@ -42,6 +42,8 @@ test('room preview restores the historical 3D controls and keeps the selected si
   assert.match(studio, /variantImage/);
   assert.match(studio, /rugDimensions/);
   assert.match(studio, /previewSizes/);
+  assert.match(studio, /bodyStyle\.position = 'fixed'/);
+  assert.match(studio, /documentStyle\.overflow = 'hidden'/);
 });
 
 test('the lazy 3D scene uses the selected rug image with physical room controls', () => {
@@ -60,4 +62,8 @@ test('the lazy 3D scene uses the selected rug image with physical room controls'
   assert.match(scene, /toDataURL/);
   assert.match(scene, /bumpMap/);
   assert.match(scene, /requestAnimationFrame/);
+  assert.match(scene, /GROUND_Z/);
+  assert.match(scene, /constrainToFloor/);
+  assert.match(scene, /room-studio-rotation-guide/);
+  assert.doesNotMatch(scene, /onWheel|addEventListener\('wheel'/);
 });

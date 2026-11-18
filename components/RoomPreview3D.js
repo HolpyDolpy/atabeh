@@ -4,6 +4,21 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import * as THREE from 'three';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const GROUND_Z = .035;
+const SHADOW_Z = -.008;
+
+function getFloorBounds(roomDimensions, rugDimensions) {
+  const roomWidth = Math.max(2, Number(roomDimensions?.width) || 4) * 1.08;
+  const roomLength = Math.max(2, Number(roomDimensions?.length) || 3) * 1.08;
+  const rugWidth = Math.max(.35, Number(rugDimensions?.width) || 2) + .08;
+  const rugLength = Math.max(.35, Number(rugDimensions?.length) || 2.9) + .08;
+  return {
+    minX: -Math.max(0, (roomWidth - rugWidth) / 2),
+    maxX: Math.max(0, (roomWidth - rugWidth) / 2),
+    minY: -Math.max(0, (roomLength - rugLength) / 2),
+    maxY: Math.max(0, (roomLength - rugLength) / 2)
+  };
+}
 
 function createShadowTexture() {
   const canvas = document.createElement('canvas');
@@ -81,6 +96,16 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     camera.updateProjectionMatrix();
   }, []);
 
+  const constrainToFloor = useCallback(() => {
+    const group = rugGroupRef.current;
+    if (!group) return;
+    const bounds = getFloorBounds(currentRef.current.roomDimensions, currentRef.current.rugDimensions);
+    group.position.x = clamp(group.position.x, bounds.minX, bounds.maxX);
+    group.position.y = clamp(group.position.y, bounds.minY, bounds.maxY);
+    group.position.z = GROUND_Z;
+    if (shadowMeshRef.current) shadowMeshRef.current.position.set(group.position.x, group.position.y, SHADOW_Z);
+  }, []);
+
   const updateRugGeometry = useCallback(() => {
     const dimensions = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
     const width = Math.max(.35, Number(dimensions.width) || 2);
@@ -100,7 +125,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       shadow.geometry.dispose();
       shadow.geometry = new THREE.PlaneGeometry(width * 1.12, length * 1.12);
     }
-  }, []);
+    constrainToFloor();
+  }, [constrainToFloor]);
 
   const updateFloor = useCallback(() => {
     const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
@@ -112,16 +138,18 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       floor.geometry = new THREE.PlaneGeometry(width * 1.08, length * 1.08);
     }
     applyCamera();
-  }, [applyCamera]);
+    constrainToFloor();
+  }, [applyCamera, constrainToFloor]);
 
   const resetScene = useCallback(() => {
     setRotation(0);
     setZoom(1);
     setTilt(58);
-    rugGroupRef.current?.position.set(0, 0, .035);
+    rugGroupRef.current?.position.set(0, 0, GROUND_Z);
     rugGroupRef.current?.rotation.set(0, 0, 0);
-    shadowMeshRef.current?.position.set(0, 0, -.008);
-  }, []);
+    shadowMeshRef.current?.position.set(0, 0, SHADOW_Z);
+    constrainToFloor();
+  }, [constrainToFloor]);
 
   const rotateBy = useCallback((degrees = 15) => {
     setRotation((value) => clamp(value + degrees, -180, 180));
@@ -182,7 +210,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     scene.add(floor);
 
     const group = new THREE.Group();
-    group.position.set(0, 0, .035);
+    group.position.set(0, 0, GROUND_Z);
     group.castShadow = true;
     rugGroupRef.current = group;
     scene.add(group);
@@ -202,7 +230,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     group.add(edge);
 
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 3.25), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
-    shadow.position.z = -.008;
+    shadow.position.z = SHADOW_Z;
     shadowMeshRef.current = shadow;
     scene.add(shadow);
 
@@ -346,42 +374,34 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       if (!point || !group) return;
       group.position.x = dragRef.current.x + point.x - dragRef.current.point.x;
       group.position.y = dragRef.current.y + point.y - dragRef.current.point.y;
-      if (shadowMeshRef.current) {
-        shadowMeshRef.current.position.x = group.position.x;
-        shadowMeshRef.current.position.y = group.position.y;
-      }
+      constrainToFloor();
     };
     const onUp = (event) => {
       pointers.delete(event.pointerId);
       if (pointers.size === 0) dragRef.current = null;
     };
-    const onWheel = (event) => {
-      event.preventDefault();
-      setZoom((value) => clamp(Number((value + (event.deltaY < 0 ? .05 : -.05)).toFixed(2)), .72, 1.45));
-    };
     canvas.addEventListener('pointerdown', onDown);
     canvas.addEventListener('pointermove', onMove);
     canvas.addEventListener('pointerup', onUp);
     canvas.addEventListener('pointercancel', onUp);
-    canvas.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
-      canvas.removeEventListener('wheel', onWheel);
     };
-  }, [ready]);
+  }, [constrainToFloor, ready]);
 
   return <div className="room-studio-3d-stage">
     <div ref={hostRef} className="room-studio-3d-host" aria-busy={!ready}>
       {!ready && <div className="room-studio-3d-loading">جاري تجهيز المشهد ثلاثي الأبعاد…</div>}
     </div>
+    {ready && <div className="room-studio-rotation-guide" aria-hidden="true"><span className="room-studio-rotation-arrow room-studio-rotation-arrow--left">↺</span><span className="room-studio-rotation-arrow room-studio-rotation-arrow--right">↻</span></div>}
     <div className="room-studio-3d-controls" aria-label="أدوات المشهد ثلاثي الأبعاد">
       <label><span>الدوران</span><input type="range" min="-180" max="180" value={rotation} onChange={(event) => setRotation(Number(event.target.value))} aria-label="دوران السجادة" /></label>
       <label><span>زاوية النظر</span><input type="range" min="38" max="78" value={tilt} onChange={(event) => setTilt(Number(event.target.value))} aria-label="زاوية نظر الكاميرا" /></label>
       <button type="button" onClick={resetScene}>إعادة الضبط</button>
-      <span className="room-studio-3d-hint">اسحب السجادة · قرّب بإصبعين أو عجلة الفأرة</span>
+      <span className="room-studio-3d-hint">اسحب السجادة على الأرضية فقط · قرّب بإصبعين</span>
     </div>
   </div>;
 });
