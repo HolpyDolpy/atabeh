@@ -327,4 +327,3 @@ body:has(#main-content>.hero-full-v27) .quick-shop-section{position:relative;z-i
 body:has(#main-content>.hero-full-v27) .language-switcher>summary{border-color:rgba(255,255,255,.58);background:rgba(0,0,0,.16);color:#fff!important}.atabeh-home-scrolled:has(#main-content>.hero-full-v27) .language-switcher>summary{border-color:#e0d2c3;background:#fffdf9;color:var(--ink)!important}
 @media(max-width:680px){.language-switcher{min-width:44px}.language-switcher>summary{padding-inline:7px}.language-switcher-menu{position:fixed;top:68px;inset-inline-end:14px}}
 @media(prefers-reduced-motion:reduce){.language-switcher>summary,.language-switcher>summary svg{transition:none}}
-.product-3d-card-button::after{content:"جرّبها في غرفتك"}

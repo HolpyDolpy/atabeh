@@ -20,7 +20,7 @@ test('room preview generation is server-secret driven and the client uses the se
   assert.match(source, /PHOTOROOM_API_KEY/);
   assert.match(source, /sdk\.photoroom\.com\/v1\/segment/);
   assert.match(studio, /getRoomPreviewImage/);
-  assert.doesNotMatch(studio, /RoomPreview3D|next\/dynamic|threeMode|room-studio-3d/);
+  assert.match(studio, /dynamic\(\(\) => import\('\.\/RoomPreview3D'\)/);
   assert.doesNotMatch(studio, /room-rug-preview\.webp/);
 });
 
@@ -31,17 +31,28 @@ test('room preview does not invent a fixed image and prefers PhotoRoom output', 
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '' }), '');
 });
 
-test('room preview keeps the rug flat and exposes floor placement controls', () => {
+test('room preview restores the historical 3D controls and keeps the selected size visible', () => {
   assert.deepEqual(parseCarpetSizeMeters('2*2.80'), { width: 2, length: 2.8, area: 5.6 });
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
   assert.match(studio, /room-studio-actions-left/);
   assert.match(studio, /room-studio-quiet/);
-  assert.match(studio, /room-studio-rotation-arrow/);
-  assert.match(studio, /room-studio-slide-left/);
-  assert.match(studio, /room-studio-order/);
-  assert.doesNotMatch(studio, /perspective\(|rotateX\(|onWheel|zoomWithWheel/);
+  assert.match(studio, /threeMode/);
   assert.match(studio, /aria-modal="true"/);
   assert.match(studio, /variantImage/);
   assert.match(studio, /rugDimensions/);
   assert.match(studio, /previewSizes/);
+});
+
+test('the lazy 3D scene uses the selected rug image with physical room controls', () => {
+  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
+  assert.doesNotMatch(scene, /GLTFLoader/);
+  assert.doesNotMatch(scene, /rug-template\.glb/);
+  assert.match(scene, /new THREE\.WebGLRenderer/);
+  assert.match(scene, /new THREE\.BoxGeometry/);
+  assert.match(scene, /sceneRef\.current\.background/);
+  assert.match(scene, /room-studio-3d-controls/);
+  assert.match(scene, /زاوية النظر/);
+  assert.match(scene, /toDataURL/);
+  assert.match(scene, /bumpMap/);
+  assert.match(scene, /requestAnimationFrame/);
 });
