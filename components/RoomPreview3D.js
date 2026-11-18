@@ -121,7 +121,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
   const bumpRef = useRef(null);
   const normalRef = useRef(null);
   const currentRef = useRef({ rugImage, rugDimensions, roomDimensions });
-  const cameraStateRef = useRef({ zoom: 1 });
+  const cameraStateRef = useRef({ zoom: 1, tilt: 58 });
   const rotationRef = useRef(0);
   const pointersRef = useRef(new Map());
   const gestureRef = useRef(null);
@@ -176,7 +176,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
     const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
     const roomSpan = Math.max(3, Number(dimensions.width) || 4, Number(dimensions.length) || 3);
     const distance = Math.max(4.8, roomSpan * 1.35) / cameraStateRef.current.zoom;
-    const tilt = (64 * Math.PI) / 180;
+    const tilt = (cameraStateRef.current.tilt * Math.PI) / 180;
     camera.position.set(0, Math.sin(tilt) * distance, Math.cos(tilt) * distance);
     // Aim beyond the carpet so it sits on the visible floor instead of the sofa.
     camera.lookAt(0, 0, -0.35);
@@ -197,7 +197,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
 
   function reset() {
     const group = rugGroupRef.current;
-    cameraStateRef.current = { zoom: 1 };
+    cameraStateRef.current = { zoom: 1, tilt: 58 };
     rotationRef.current = 0;
     velocityRef.current = { x: 0, z: 0 };
     if (group) {
@@ -275,13 +275,13 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
     topMaterial.normalScale = new THREE.Vector2(.12, .12);
     topMaterialRef.current = topMaterial;
     const edgeMaterial = new THREE.MeshStandardMaterial({ color: 0x6d4a35, roughness: .96 });
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(1, .065, 1), edgeMaterial);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(1, .09, 1), edgeMaterial);
     edge.position.y = 0;
     edge.castShadow = true;
     rugEdgeRef.current = edge;
     const top = new THREE.Mesh(new THREE.PlaneGeometry(.985, .985), topMaterial);
     top.rotation.x = -Math.PI / 2;
-    top.position.y = .038;
+    top.position.y = .054;
     top.castShadow = true;
     rugTopRef.current = top;
     group.add(edge, top);
@@ -290,7 +290,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
       const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2;
-      shadow.position.y = -.045;
+      shadow.position.y = -.055;
       shadowRef.current = shadow;
       scene.add(shadow);
     }
@@ -425,14 +425,19 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       canvas.setPointerCapture?.(event.pointerId);
       if (pointers.size === 1) {
-        const point = intersectFloor(event);
-        if (point) dragRef.current = { mode: 'move', point, x: group.position.x, z: group.position.z };
+        if (event.shiftKey) dragRef.current = { mode: 'tilt', startY: event.clientY, startTilt: cameraStateRef.current.tilt };
+        else {
+          const point = intersectFloor(event);
+          if (point) dragRef.current = { mode: 'move', point, x: group.position.x, z: group.position.z };
+        }
       } else if (pointers.size === 2) {
         const values = [...pointers.values()];
         gestureRef.current = {
           distance: Math.max(1, Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y)),
           angle: Math.atan2(values[1].y - values[0].y, values[1].x - values[0].x),
+          midpointY: (values[0].y + values[1].y) / 2,
           zoom: cameraStateRef.current.zoom,
+          tilt: cameraStateRef.current.tilt,
           rotation: rotationRef.current
         };
         dragRef.current = null;
@@ -445,13 +450,20 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
         const values = [...pointers.values()];
         const distance = Math.max(1, Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y));
         const angle = Math.atan2(values[1].y - values[0].y, values[1].x - values[0].x);
+        const midpointY = (values[0].y + values[1].y) / 2;
         cameraStateRef.current.zoom = clamp(gestureRef.current.zoom * (distance / gestureRef.current.distance), .72, 1.5);
+        cameraStateRef.current.tilt = clamp(gestureRef.current.tilt + (midpointY - gestureRef.current.midpointY) * .12, 35, 78);
         rotationRef.current = gestureRef.current.rotation + ((angle - gestureRef.current.angle) * 180) / Math.PI;
         group.rotation.y = (rotationRef.current * Math.PI) / 180;
         updateCamera();
         return;
       }
       if (!dragRef.current) return;
+      if (dragRef.current.mode === 'tilt') {
+        cameraStateRef.current.tilt = clamp(dragRef.current.startTilt + (dragRef.current.startY - event.clientY) * .16, 35, 78);
+        updateCamera();
+        return;
+      }
       const point = intersectFloor(event);
       if (!point) return;
       const nextX = dragRef.current.x + point.x - dragRef.current.point.x;
@@ -470,6 +482,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
     const onWheel = (event) => {
       event.preventDefault();
       cameraStateRef.current.zoom = clamp(cameraStateRef.current.zoom + (event.deltaY < 0 ? .06 : -.06), .72, 1.5);
+      if (event.shiftKey) cameraStateRef.current.tilt = clamp(cameraStateRef.current.tilt + (event.deltaY < 0 ? 2 : -2), 35, 78);
       updateCamera();
     };
     canvas.addEventListener('pointerdown', onDown);
@@ -488,7 +501,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rugImage]);
 
-  return <div className="room-studio-3d-stage"><div ref={hostRef} className="room-studio-3d-host" aria-busy={!readyRef.current}/><span className="room-studio-3d-help">اسحب السجادة لوضعها · إصبعان للتكبير والدوران</span></div>;
+  return <div className="room-studio-3d-stage"><div ref={hostRef} className="room-studio-3d-host" aria-busy={!readyRef.current}/><span className="room-studio-3d-help">اسحب للتحريك · إصبعان للتكبير والدوران · Shift مع السحب لتغيير زاوية النظر</span></div>;
 });
 
 export default RoomPreview3D;
