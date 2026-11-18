@@ -55,4 +55,6 @@ test('the lazy 3D scene uses the selected rug image with transparent pile materi
   assert.match(scene, /trimTransparentImage/);
   assert.match(scene, /bumpMap/);
   assert.match(scene, /requestAnimationFrame/);
+  assert.match(scene, /اسحب السجادة لوضعها/);
+  assert.doesNotMatch(scene, /Shift مع السحب لتغيير زاوية النظر/);
 });

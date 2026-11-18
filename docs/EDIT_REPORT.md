@@ -32,6 +32,7 @@ Root cause: the previous control relied on client-side state and did not have a 
 - Added drag movement with floor clamps and inertia, pinch/wheel zoom, two-finger twist rotation, Shift-drag/wheel camera tilt, double-tap reset, and a reduced-motion-safe render loop.
 - Added a clean full-screen modal with only close/reset in the toolbar. Room choices, upload, save, share, and QR are inside reset; size chips and “اطلب الآن” stay at the bottom.
 - Added fallback to a clean 2D image when WebGL cannot start.
+- Simplified the placement flow: the carpet starts on the visible floor, the primary hint is “اسحب السجادة لوضعها”, and camera-tilt/Shift gestures were removed so customers only place, size, rotate, or reset the carpet.
 - The trigger remains the glassy gold/red animated CTA and respects reduced motion.
 
 ## What was not changed

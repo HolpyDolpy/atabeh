@@ -235,13 +235,13 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
           <button type="button" className="room-studio-close" onClick={closeStudio} aria-label="إغلاق المعاينة">×</button>
           <h2 id="room-studio-title">جرّب {product?.name || 'السجادة'} في غرفتك</h2>
           <details className="room-studio-reset-menu" open={resetOpen} onToggle={(event) => setResetOpen(event.currentTarget.open)}>
-            <summary aria-label="تغيير الغرفة وإعادة الضبط">إعادة الضبط <Icon name="chevron" size={14}/></summary>
+            <summary aria-label="تغيير صورة الغرفة">الغرفة <Icon name="chevron" size={14}/></summary>
             <div className="room-studio-reset-popover">
-              <strong>اختر الخلفية</strong>
+              <strong>اختر صورة الغرفة</strong>
               <div className="room-studio-room-grid">{ROOMS.map((item) => <button type="button" key={item.id} className={room.id === item.id ? 'selected' : ''} onClick={() => chooseRoom(item)}><img src={item.image} alt="" loading="lazy"/><span>{item.label}</span></button>)}</div>
               <label className="room-studio-upload-link"><input type="file" accept="image/*" onChange={chooseFile}/><span>رفع صورة غرفتك</span></label>
               <div className="room-studio-reset-actions">
-                <button type="button" onClick={resetPreview}>إعادة وضع السجادة</button>
+                <button type="button" onClick={resetPreview}>ضع السجادة في الوسط</button>
                 <button type="button" onClick={saveImage}>حفظ الصورة</button>
                 <button type="button" onClick={share}>مشاركة</button>
               </div>
@@ -267,7 +267,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   return <>
     <button id="room-preview" type="button" className="room-studio-trigger" onClick={openStudio} aria-haspopup="dialog">
       <span className="room-studio-trigger-mark" aria-hidden="true"><span className="room-studio-cube"><i/><b/><em/></span></span>
-      <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">استوديو الغرفة</small><strong>جرّب في غرفتك 3D</strong><span>شاهد المقاس الحقيقي قبل الشراء</span></span>
+      <span className="room-studio-trigger-copy"><small className="room-studio-trigger-kicker">ضعها في غرفتك</small><strong>جرّب في غرفتك 3D</strong><span>اسحب السجادة إلى مكانها</span></span>
       <span className="room-studio-trigger-meta"><span>افتح المعاينة</span><b aria-hidden="true">←</b></span>
     </button>
     {open && typeof document !== 'undefined' ? createPortal(modal, document.body) : null}
