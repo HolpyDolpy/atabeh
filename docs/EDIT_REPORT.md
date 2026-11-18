@@ -1,79 +1,66 @@
-# تقرير التعديل
+# Edit report
 
-تاريخ التقرير: 2026-11-18
+Date: 2026-11-18  
+Branch: `codex/edit-mode-3d-guide-crawl-20261118`
 
-## ما تغيّر
+## What changed
 
-### 1. معاينة الغرفة ثلاثية الأبعاد
+### Language switching
 
-- أضيفت حزمة Three.js إلى chunk عميل lazy لا يُحمّل إلا عند فتح الاستوديو.
-- المعاينة تستخدم صورة الـvariant المحدد أولاً، ثم cutout الناتج من PhotoRoom، ثم صورة المنتج الأساسية، ولا تستخدم fallback ثابتاً لكل المنتجات.
-- استبدل الصندوق المسطح بقالب GLB شفاف صغير (`public/models/rug-template.glb`) فيه سطح مزود بخامة المنتج وحافة مرفوعة، مع fallback إجرائي عند فشل تحميل الملف.
-- أضيف قص تلقائي للحواف الشفافة، وخامة alpha صحيحة، وخريطة normal خفيفة تعطي إحساس الوبر، وتطبيق فعلي للدوران على كائن Three.js.
-- أضيفت أبعاد حقيقية للمقاس، وتحريك، وتدوير، وتكبير، وإمالة كاميرا، وإعادة ضبط، وإضاءة دافئة وظل تماس، مع fallback ثنائي الأبعاد عند غياب WebGL.
-- بقيت وظائف الحفظ والمشاركة وQR، وأصبح زر التشغيل glassy بعلامة cube وبعنوان `جرّب في غرفتك 3D`.
-- لم أضف AR لأن تحويل كل صورة منتج إلى GLB كامل وقت التشغيل يحتاج pipeline 3D/خدمة توليد منفصلة. القالب الحالي يعالج شكل السجادة والخامة في المتصفح، ويستقبل صورة كل منتج دون تحميل 3D ثقيل أولي.
+- Replaced the old language control with a compact “other language” trigger: `EN` on Arabic pages and `ع` on English pages.
+- Added deterministic `/` ↔ `/en/...` mapping in `lib/localeRouting.js`.
+- Query strings are preserved, including search, category filters, and product selections.
+- The switcher uses plain links, stores the preference in a cookie, restores scroll position, and sets `lang`/`dir` before hydration.
+- Added localized route coverage for English home, shop, product, cart, checkout, guides, and guide details.
 
-### 5. الفيديو المرفق
+Root cause: the previous control relied on client-side state and did not have a single route-mapping helper. It also used `useSearchParams` in a shared header without a Suspense boundary, which caused the production build to fail while prerendering `/shipping`. The new switcher avoids that CSR bailout and keeps routing path-based rather than redirecting crawlers from a cookie.
 
-- أضيف فيديو Downloads الأخير بحجم 13,061,423 بايت (نحو 12.4 MiB) إلى `public/media/hero-latest.mp4` مع poster صغير.
-- يُستخدم فيديو الإعداد من لوحة الإدارة إذا كان موجوداً؛ وإلا تستخدم الصفحة هذا الملف المحلي كـfallback. التحميل يبقى lazy/يدوياً على الهاتف لتجنب سحب 12.4 MB من أول زيارة.
+### Mobile structure
 
-### 2. الأدلة و404
+- Added a mobile-only header with logo, search, wishlist, cart, and 44px menu controls.
+- Added a full-height slide-in menu with expandable categories, language switching, guides, contact, and both Nablus branches.
+- Kept the existing desktop header DOM and layout unchanged above 680px.
+- Added `docs/MOBILE_REFERENCE.md` documenting the structural reference and the Atabeh-specific implementation.
+- Product selections are persisted per product in local storage so a language change or return visit does not discard the selected size/color/pattern.
 
-- أصلحت حدّ route الديناميكي للأدلة وأضفت اختباراً يمر على كل slug منشور.
-- أضفت صفحة 404 عربية فيها بحث وروابط شائعة وواتساب.
+### Room preview
 
-### 3. الخط والصفحة الرئيسية
+- Removed the fixed rug-template/GLB dependency and the fixed room-rug image fallback.
+- The viewer uses the selected variant/PhotoRoom image first, then the product room-preview image, then the selected product image. If there is no usable image, the trigger is hidden.
+- Three.js is imported through `next/dynamic` and is only loaded after the user opens the viewer.
+- The scene is transparent over the room photo. It creates a thin, raised rug with a mapped top texture, matching edge material, soft contact shadow, warm lighting, pile normal/bump detail, and real selected dimensions in meters.
+- Added drag movement with floor clamps and inertia, pinch/wheel zoom, two-finger twist rotation, Shift-drag/wheel camera tilt, double-tap reset, and a reduced-motion-safe render loop.
+- Added a clean full-screen modal with only close/reset in the toolbar. Room choices, upload, save, share, and QR are inside reset; size chips and “اطلب الآن” stay at the bottom.
+- Added fallback to a clean 2D image when WebGL cannot start.
+- The trigger remains the glassy gold/red animated CTA and respects reduced motion.
 
-- أضيف `IBM Plex Sans Arabic` للواجهة و`Noto Kufi Arabic` للعناوين عبر `next/font`، بوزنين لكل عائلة وبـ subsets عربية ولاتينية.
-- أزيلت overrides القديمة لـ Arial/Tahoma/Helvetica من CSS storefront، وأضيف line-height عربي 1.7 وtabular numerals للأسعار.
-- وُسّط نص الـhero وعناوين أقسام الصفحة الرئيسية وشريط الثقة ضمن homepage scope فقط.
+## What was not changed
 
-### 4. نتائج الزحف
+- No admin logic, checkout pricing, authentication, database schema, or product data was changed.
+- No AR/model-viewer button was added: this edit does not generate a runtime GLB, and showing an inaccurate AR model would be misleading.
 
-- منع عنصر فيديو فارغ من إنتاج خطأ `Unable to play media` عند عدم إعداد فيديو.
-- فعّلت `APP_URL` في إعدادات Cloudflare لتشغيل مسار الصور responsive الموجود مسبقاً عبر Cloudflare Image Transform.
-- رفعت namespace للـedge HTML cache لإخلاء صفحات عامة قديمة بعد التعديلات.
-- التفاصيل الكاملة في [CRAWL_REPORT.md](./CRAWL_REPORT.md).
-- نُشر الإصدار النهائي إلى `atabeh.ps` و`www.atabeh.ps` تحت Cloudflare version `8e6e5989-dfb1-4373-a7e2-2a8278f5614c`.
+## Measurements
 
-## القياسات
+The successful local production build reported:
 
-- `npm run lint`: ناجح؛ بقيت تحذيرات `<img>` قديمة في صفحات الإدارة/المكونات الموجودة مسبقاً، دون أخطاء lint جديدة.
-- `node --test tests/*.test.mjs`: ناجح، مع 70 اختباراً بعد إضافة اختبار أولوية variant، وجود قالب GLB، وخامة alpha.
-- `npm run build`: ناجح.
-- تم تحليل GLB محلياً وحياً عبر `GLTFLoader`؛ ظهر meshان باسم `RugTop` و`RugEdge`، وأعيد نشر binary المصحح بعد اكتشاف خطأ accessor أثناء الفحص.
-- من build الحالي: الصفحة الرئيسية 115 kB First Load JS، المتجر 116 kB، المنتج 133 kB، والـshared JS نحو 103 kB. Three.js ليس ضمن الـshared initial chunk؛ يبقى lazy.
-- Lighthouse mobile على production بعد النشر: Performance **75**، Accessibility **100**، SEO **100**، LCP **5.05s**، CLS **0**، وحجم النقل الكلي نحو **912 KB**. تشغيل warm آخر تراوح بين 75 و85 Performance بسبب اختلاف حالة edge cache؛ الرقم المسجل هنا هو التشغيل النهائي البارد. الأداء أقل من هدف 90 بسبب CSS blocking، صورة hero/صور المحتوى، وحقن Cloudflare Web Analytics؛ هذه تحتاج pass أداء مستقل حتى لا يتحول التعديل إلى إعادة تصميم.
-- لقطات QA النهائية: [390px](../design-qa/crawl/after-390.png) و[1440px](../design-qa/crawl/after-1440.png)، مع baseline قبل التعديل في [before-390.png](../design-qa/crawl/before-390.png) و[before-1440.png](../design-qa/crawl/before-1440.png).
+- Home first-load JS: 158 kB.
+- Product first-load JS: 173 kB.
+- Shared first-load JS: 103 kB.
+- The 3D scene remains in the lazy client path; it is not imported by the server-rendered page or mounted until the CTA is opened.
+- The build generated 43 pages and completed without prerender errors.
 
-## الافتراضات والحدود
+The prior storefront performance baseline available in this workspace was 99 Lighthouse mobile performance, 1.57 s LCP, and 0 CLS on staging. The subsequent local hero QA measured 100 performance, about 0.48 s LCP, and 0.0009 CLS. I did not claim a fresh Lighthouse run for this edit because the available repository checks do not include Lighthouse; the 3D viewer is lazy and should not affect the initial homepage measurement.
 
-- حافظت على admin logic وcheckout pricing وauth وDB schema كما طلبت.
-- customer-only routes مثل login/register/cart/checkout لم تُحوّل إلى صفحات SEO ولم تُعدّل سلوكياً.
-- الاختبار الحي قبل النشر وجد أن صفحات الأدلة 404 لأن production كان على إصدار/كاش قديم؛ بعد النشر النهائي تحققت slugs الثلاثة بحالة 200، وتحققت صفحة 404 العربية عبر المتصفح.
+## Verification
 
-## متابعة Edit Mode — 2026-11-18
+- `npm run lint` — passed. Existing warnings remain for legacy `<img>` usage and multiple lockfiles.
+- `npm run build` — passed.
+- `node --test tests/*.test.mjs` — 74 passed.
+- Route contract tests cover language mapping, query preservation, and English route types.
+- Room-preview tests cover PhotoRoom precedence, no fixed fallback, lazy import, transparent renderer settings, alpha trimming, bump material, modal locking, and gesture/render contracts.
 
-### 5. الحركة والبطاقات
+## Commits
 
-- أضيفت `motion` عبر `LazyMotion` و`domAnimation` فقط: reveal مرة واحدة أثناء التمرير، count-up للأسعار، وtilt خفيف لبطاقات المنتجات.
-- أضيف زر 3D موحّد 44px على البطاقات مع SVG cube، يعمل باللمس ولوحة المفاتيح، ويوقف الحركة عند `prefers-reduced-motion`.
-- لم أضف Lenis أو حركات drawer إضافية حتى لا تزيد JavaScript أو تضر Lighthouse.
-- حجم Motion المقاس: 115,898 بايت raw / 38,914 بايت gzip. Three.js يبقى lazy ولا يدخل shared initial chunk.
-
-### 6. اللغة
-
-- أضيفت dictionaries متطابقة في `messages/ar.json` و`messages/en.json` واختبار parity لها.
-- العربية هي الافتراضية؛ الإنجليزية عبر `/en` و`/en/shop` و`/en/product/[slug]`. لا يوجد auto-redirect للزواحف، والمفتاح يحفظ الاختيار في cookie.
-- أضيفت hreflang/canonical للصفحة الرئيسية، sitemap للصفحات الإنجليزية، وواجهة اختيار اللغة.
-- بقيت أسماء المنتجات والتصنيفات كما هي من بيانات المتجر الحالية؛ لم أضف حقولاً أو تغييرات admin لأن هذا الـpass منع تعديل schema وadmin data.
-
-### القياسات النهائية لهذا الـpass
-
-- `npm run lint`: ناجح مع تحذيرات `<img>` قديمة موجودة في admin/مكونات سابقة.
-- `npm run build`: ناجح. `/` = 157 kB، `/shop` = 157 kB، `/product/[slug]` = 174 kB، `/en/[[...slug]]` = 175 kB، والـshared = 103 kB First Load JS.
-- `node --test tests/*.test.mjs`: ناجح، 71 اختباراً.
-- آخر Lighthouse موثّق من production قبل إضافة طبقة اللغة: Performance 75 (بارد، warm 75–85)، Accessibility 100، SEO 100، LCP 5.05s، CLS 0. لم أعدّل هذه الأرقام أو أزعم إعادة قياس بعد هذا الـpass.
-- AR غير مضاف: لا يوجد pipeline موثوق لتوليد GLB خاص بكل صورة وقت التشغيل؛ المعاينة الحالية تستخدم Three.js lazy مع bump/normal من صورة المنتج وfallback 2D.
+- `d44c05c` — Fix deterministic language switching
+- `54d9bf1` — Add mobile storefront structure
+- `910af06` — Replace room preview with a lightweight 3D scene
