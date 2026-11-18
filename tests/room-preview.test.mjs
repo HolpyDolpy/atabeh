@@ -26,6 +26,7 @@ test('room preview generation is server-secret driven and the client uses the se
 
 test('room preview does not invent a fixed image and prefers PhotoRoom output', () => {
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '/api/media/r2/images/room-previews/a.webp', productImage: '/images/product.webp' }), '/api/media/r2/images/room-previews/a.webp');
+  assert.equal(getRoomPreviewImage({ variantImage: '/api/media/r2/images/variants/red.webp', roomPreviewImage: '/api/media/r2/images/room-previews/a.webp', productImage: '/images/product.webp' }), '/api/media/r2/images/variants/red.webp');
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '/images/product.webp' }), '/images/product.webp');
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '' }), '');
 });
@@ -37,4 +38,14 @@ test('room preview calibration uses real carpet dimensions and room measurements
   assert.match(studio, /roomLength/);
   assert.match(studio, /measurementScale/);
   assert.match(studio, /السجادة الآن/);
+});
+
+test('the lazy 3D scene uses the transparent rug template and live material controls', () => {
+  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
+  assert.ok(fs.statSync('public/models/rug-template.glb').size > 500);
+  assert.match(scene, /GLTFLoader/);
+  assert.match(scene, /rug-template\.glb/);
+  assert.match(scene, /alphaTest/);
+  assert.match(scene, /group\.rotation\.y/);
+  assert.match(scene, /trimTransparentImage/);
 });

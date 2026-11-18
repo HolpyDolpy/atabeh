@@ -52,7 +52,9 @@ export default async function Home(){
   const featuredIds=parseFeaturedProductIds(home.featuredProductIds);
   const hasExplicitFeaturedSelection=String(home.featuredProductIds||'').trim().length>0;
   const heroPoster=optimizedHeroPoster(home.heroPoster||'/images/room-living.webp');
-  const heroVideo=home.heroVideo||'';
+  // Keep the merchant setting as the source of truth, while shipping the
+  // latest supplied clip as a safe fallback for a blank new installation.
+  const heroVideo=home.heroVideo||'/media/hero-latest.mp4';
   return <main id="main-content" className="clean-home">
     {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>

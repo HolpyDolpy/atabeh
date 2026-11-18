@@ -38,7 +38,7 @@ function formatMeasurement(value) {
   return Number.isFinite(number) ? number.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : '—';
 }
 
-export default function RoomPreviewStudio({ product, roomPreviewImage = '', productImage = '', sizes = [], activeSize, onSizeChange, onOrder = () => {} }) {
+export default function RoomPreviewStudio({ product, roomPreviewImage = '', productImage = '', variantImage = '', sizes = [], activeSize, onSizeChange, onOrder = () => {} }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('choose');
   const [room, setRoom] = useState(ROOMS[0]);
@@ -58,7 +58,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const room3dRef = useRef(null);
 
   const roomImage = customImage || room.image;
-  const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage });
+  const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage, variantImage });
   const previewSizes = useMemo(() => {
     const available = sizes.filter(Boolean);
     return available.length ? available : [DEFAULT_SIZE, '160×230', '240×330', '280×380'];
