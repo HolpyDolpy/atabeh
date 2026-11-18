@@ -7,6 +7,7 @@ import PageSkeleton from '../components/PageSkeleton';
 import ProductCard from '../components/ProductCard';
 import StoreImage from '../components/StoreImage';
 import CarouselRail from '../components/CarouselRail';
+import MotionReveal from '../components/MotionReveal';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
 
@@ -29,14 +30,14 @@ function CategorySection({categories}){
 
 function ProductSection({eyebrow,title,products,href}){
   if(!products.length)return null;
-  return <section className="section clean-home-section clean-product-section"><div className="container">
+  return <MotionReveal className="home-motion-section"><section className="section clean-home-section clean-product-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link href={href}>عرض الكل ←</Link></div>
     <CarouselRail label={title}>{products.slice(0,8).map((product,index)=><div className="clean-product-slide" key={product.id}><ProductCard product={product} priority={index<2}/></div>)}</CarouselRail>
-  </div></section>;
+  </div></section></MotionReveal>;
 }
 
 function EditorialPromo(){
-  return <section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section>;
+  return <MotionReveal className="home-motion-section"><section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section></MotionReveal>;
 }
 
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
