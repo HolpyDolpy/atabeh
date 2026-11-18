@@ -114,7 +114,7 @@ export default function RootLayout({ children }) {
     ]
   };
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className={`${bodyFont.variable} ${headingFont.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
         <LocaleDocument />
