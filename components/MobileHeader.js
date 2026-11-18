@@ -6,6 +6,7 @@ import { Icon } from './Icons';
 import StoreImage from './StoreImage';
 import WishlistLink from './WishlistLink';
 import LanguageSwitcher from './LanguageSwitcher';
+import CartButton from './CartButton';
 
 export default function MobileHeader({ categories = [], branches = [] }) {
   const [open, setOpen] = useState(false);
@@ -39,7 +40,7 @@ export default function MobileHeader({ categories = [], branches = [] }) {
       <div className="mobile-header-actions">
         <Link href="/shop" className="mobile-header-action" aria-label="بحث"><Icon name="search" size={20}/></Link>
         <WishlistLink/>
-        <Link href="/cart" className="mobile-header-action" aria-label="السلة"><Icon name="bag" size={20}/></Link>
+        <CartButton mobile/>
         <button ref={menuButtonRef} type="button" className="mobile-header-action mobile-menu-trigger" onClick={() => setOpen(true)} aria-label="فتح القائمة" aria-expanded={open}>
           <Icon name="menu" size={22}/>
         </button>

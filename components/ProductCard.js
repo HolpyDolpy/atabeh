@@ -6,6 +6,7 @@ import WishlistToggle from './WishlistToggle';
 import MotionReveal from './MotionReveal';
 import AnimatedNumber from './AnimatedNumber';
 import ProductCardTilt from './ProductCardTilt';
+import BagSizeTrigger from './BagSizeTrigger';
 export default function ProductCard({product,priority=false,locale='ar'}){
   const english=locale==='en';
   const productHref=english?`/en/product/${product.slug}`:`/product/${product.slug}`;
@@ -18,6 +19,7 @@ export default function ProductCard({product,priority=false,locale='ar'}){
       <WishlistToggle product={product} compact/>
       <Link prefetch={false} href={`${productHref}#room-preview`} className="product-3d-card-button" aria-label={english ? 'View in 3D' : 'شاهدها بالأبعاد الثلاثية'} title={english ? 'View in 3D' : 'شاهدها بالأبعاد الثلاثية'}><svg className="product-3d-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.7 8-4.7M12 12.2V21"/></svg></Link>
     </div>
-    <Link prefetch={false} href={productHref} className="product-body product-body-v5"><div className="small category-label-v5">{product.category?.name}</div><h3>{product.name}</h3><div className="price product-card-price">{sale&&<del>{Number(product.compareAt)} {english ? '₪ / m²' : '₪/م²'}</del>}<span><AnimatedNumber value={Number(product.basePrice)}/> <small>{english ? '₪ / m²' : '₪ / م²'}</small></span></div><div className="small">{english ? 'Choose a size to see the final price.' : 'اختر المقاس لمعرفة السعر النهائي.'}</div><div className="card-cta card-cta-v5"><span><Icon name="bag" size={17}/> {english ? 'Choose a size' : 'اختر المقاس'}</span><Icon name="arrow" size={17}/></div></Link>
+    <Link prefetch={false} href={productHref} className="product-body product-body-v5"><div className="small category-label-v5">{product.category?.name}</div><h3>{product.name}</h3><div className="price product-card-price">{sale&&<del>{Number(product.compareAt)} {english ? '₪ / m²' : '₪/م²'}</del>}<span><AnimatedNumber value={Number(product.basePrice)}/> <small>{english ? '₪ / m²' : '₪ / م²'}</small></span></div><div className="small">{english ? 'Choose a size to see the final price.' : 'اختر المقاس لمعرفة السعر النهائي.'}</div></Link>
+    <BagSizeTrigger product={product} locale={locale} className="card-cta card-cta-v5"><span><Icon name="bag" size={17}/> {english ? 'Choose a size' : 'اختر المقاس'}</span><Icon name="arrow" size={17}/></BagSizeTrigger>
   </article></MotionReveal></ProductCardTilt>;
 }

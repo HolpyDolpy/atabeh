@@ -66,3 +66,26 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - `d44c05c` — Fix deterministic language switching
 - `54d9bf1` — Add mobile storefront structure
 - `910af06` — Replace room preview with a lightweight 3D scene
+
+## 2026-11-19 — Bag size window
+
+### What changed
+
+- Product-card, sale-card, rail, hero-rail, and quick-shop bag actions now use one size picker. It shows the real active variants already present in the catalog payload, including stock, genuine calculated size totals, sale comparison prices, colour swatches, quantity, custom-size WhatsApp, and product details.
+- The picker is a desktop dialog and mobile bottom sheet. It locks scrolling, marks the storefront/cart background inert, traps focus, restores focus, closes on Escape/backdrop/close, uses a reduced-motion-safe spring, and gives the cart badge a small bump on add.
+- The header bag button opens a cart drawer with thumbnails, selected size, quantity controls, remove/change-size actions, savings, a shipping-progress bar, and checkout. Existing checkout pricing and order validation remain unchanged.
+- Added matching Arabic/English dictionary keys and browser coverage for 360px, 390px, and 1440px.
+
+### Bundle and performance impact
+
+- The successful local build reports 103 kB shared first-load JavaScript, 167 kB for home, 167 kB for shop, 164 kB for sale, and 183 kB for product.
+- No new runtime dependency was added. `motion` was already installed; the picker uses `LazyMotion`/`domAnimation` and only mounts its dialog after a customer clicks a bag action. Variant data is read from the existing card payload; no full-catalog endpoint was added.
+- The Playwright package is dev-only. It does not ship to the storefront.
+- The free-shipping progress UI uses a 1,000 ₪ display threshold because the current repository has delivery fees but no configured free-shipping threshold. This is presentation-only and should be changed in `lib/cart.js` when the business policy is confirmed.
+
+### Verification
+
+- `npm run lint` — passed; only existing `<img>`, autoprefixer, deprecated `next lint`, and multiple-lockfile warnings remain.
+- `npm run build` — passed.
+- `node --test tests/*.test.mjs` — 76 passed.
+- `npx playwright test tests/bag-size.e2e.spec.mjs` — 3 passed at 360/390/1440px; 3 out-of-stock assertions skipped because the local preview inventory contains no out-of-stock variants.

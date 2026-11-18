@@ -8,6 +8,7 @@ import LocaleDocument from '../components/LocaleDocument';
 import { Suspense } from 'react';
 import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 import { BRAND_AR, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../lib/businessIdentity';
+import CartDrawer from '../components/CartDrawer';
 
 const bodyFont = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
@@ -117,12 +118,15 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className={`${bodyFont.variable} ${headingFont.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
-        <LocaleDocument />
-        <Suspense fallback={null}><GlobalUX /></Suspense>
-        <Header />
-        {children}
-        <Footer />
-        <WhatsAppOrderButton />
+        <div id="site-shell">
+          <LocaleDocument />
+          <Suspense fallback={null}><GlobalUX /></Suspense>
+          <Header />
+          {children}
+          <Footer />
+          <WhatsAppOrderButton />
+        </div>
+        <CartDrawer />
       </body>
     </html>
   );

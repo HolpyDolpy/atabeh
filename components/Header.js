@@ -5,6 +5,7 @@ import { getNavigationCatalog } from '../lib/catalogCache';
 import WishlistLink from './WishlistLink';
 import LanguageSwitcher from './LanguageSwitcher';
 import MobileHeader from './MobileHeader';
+import CartButton from './CartButton';
 import { STORE_BRANCHES } from '../lib/businessIdentity';
 
 export default async function Header(){
@@ -36,7 +37,7 @@ export default async function Header(){
             </form>
             <WishlistLink/>
             <LanguageSwitcher/>
-            <Link prefetch={false} className="clean-cart" href="/cart" aria-label="سلة التسوق"><Icon name="bag"/><span>السلة</span><b aria-hidden="true">←</b></Link>
+            <CartButton/>
           </div>
         </div>
         {categories.length>0&&<nav className="clean-category-nav" aria-label="أنواع السجاد"><div className="container">
