@@ -7,6 +7,10 @@ import { getHomepageCatalog, getShopProducts } from '../../../lib/catalogCache';
 import { getPublicHomeSettings } from '../../../lib/siteSettings';
 import { getDictionary } from '../../../lib/i18n';
 import ProductPage from '../../product/[slug]/page';
+import CartPage from '../../cart/page';
+import CheckoutPage from '../../checkout/page';
+import GuidesPage from '../../guides/page';
+import GuidePage from '../../guides/[slug]/page';
 
 export const revalidate = 300;
 export const metadata = {
@@ -43,5 +47,9 @@ export default async function EnglishEntry({ params, searchParams }) {
   if (!segments.length) return <EnglishHome/>;
   if (segments[0] === 'shop') return <EnglishShop searchParams={searchParams}/>;
   if (segments[0] === 'product' && segments[1]) return <div className="locale-en locale-en-product"><ProductPage params={Promise.resolve({ slug: segments[1] })}/></div>;
+  if (segments[0] === 'cart') return <div className="locale-en"><CartPage/></div>;
+  if (segments[0] === 'checkout') return <div className="locale-en"><CheckoutPage/></div>;
+  if (segments[0] === 'guides' && segments[1]) return <div className="locale-en"><GuidePage params={Promise.resolve({ slug: segments[1] })}/></div>;
+  if (segments[0] === 'guides') return <div className="locale-en"><GuidesPage/></div>;
   notFound();
 }

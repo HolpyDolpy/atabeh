@@ -177,6 +177,44 @@ body{background:var(--surface);color:var(--ink)}
   .clean-category-card:hover,.product-card-v5:hover,.clean-location-grid article:hover{transform:none!important}
 }
 
+/* Mobile storefront structure: compact chrome, one full-height menu, and no desktop squeeze. */
+.mobile-header-shell{display:none}
+@media(max-width:680px){
+  .desktop-header-content{display:none!important}
+  .mobile-header-shell{display:block;position:relative;z-index:1}
+  .mobile-header-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:8px 12px}
+  .mobile-header-logo{display:inline-flex;align-items:center;min-width:82px;min-height:44px}
+  .mobile-header-logo img{display:block;width:82px;height:46px;object-fit:contain;border-radius:10px}
+  .mobile-header-actions{display:flex;align-items:center;gap:4px;direction:ltr}
+  .mobile-header-action,.mobile-header-actions .clean-icon-link{position:relative;display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:1px solid #e3d5c5;border-radius:12px;background:#fffdf9;color:var(--ink);text-decoration:none}
+  .mobile-header-actions .clean-icon-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mobile-header-actions .clean-icon-link>b{position:absolute;top:-2px;inset-inline-end:-2px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:999px;background:var(--brand);color:#fff;font-size:9px;line-height:1}
+  .mobile-menu-trigger{font:inherit;cursor:pointer}
+  .mobile-menu-backdrop{position:fixed;inset:0;z-index:1290;background:rgba(30,17,11,.52);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}
+  .mobile-menu-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+  .mobile-menu-panel{position:fixed;inset-block:0;inset-inline-end:0;z-index:1300;display:flex;flex-direction:column;width:min(88vw,390px);padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;background:#fffaf3;color:var(--ink);box-shadow:-18px 0 50px rgba(30,17,11,.25);transform:translateX(108%);visibility:hidden;pointer-events:none;transition:transform .18s ease,visibility .18s ease}
+  .mobile-menu-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+  .mobile-menu-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .mobile-menu-close{display:grid;place-items:center;width:44px;height:44px;border:1px solid #ddcdbc;border-radius:12px;background:#fff;color:var(--brand);font:700 27px/1 Arial,sans-serif;cursor:pointer}
+  .mobile-menu-links{display:grid;gap:4px;padding:18px 0}
+  .mobile-menu-links>a,.mobile-menu-links summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 4px;color:var(--ink);font-size:17px;font-weight:800;text-decoration:none}
+  .mobile-menu-links>a:active,.mobile-menu-links summary:active{color:var(--brand)}
+  .mobile-menu-links details{border-block:1px solid #eadfd2}
+  .mobile-menu-links summary{cursor:pointer;list-style:none}
+  .mobile-menu-links summary::-webkit-details-marker{display:none}
+  .mobile-menu-links summary svg{transition:transform .18s ease}
+  .mobile-menu-links details[open] summary svg{transform:rotate(90deg)}
+  .mobile-menu-category-list{display:grid;gap:2px;padding:0 4px 12px 22px;border-inline-start:2px solid #e4c985}
+  .mobile-menu-category-list a{padding:7px 0;color:var(--ink-soft);font-size:14px;text-decoration:none}
+  .mobile-menu-footer{display:grid;gap:8px;margin-top:auto;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:13px}
+  .mobile-menu-footer strong{color:var(--brand);font-size:15px}
+  .mobile-menu-footer a{color:var(--ink);text-decoration:none}
+  body:has(#main-content>.hero-full-v27) .mobile-header-row{background:transparent}
+  body:has(#main-content>.hero-full-v27) .mobile-header-action,body:has(#main-content>.hero-full-v27) .mobile-header-actions .clean-icon-link{border-color:rgba(255,255,255,.5);background:rgba(0,0,0,.16);color:#fff}
+  body.atabeh-home-scrolled:has(#main-content>.hero-full-v27) .mobile-header-action,body.atabeh-home-scrolled:has(#main-content>.hero-full-v27) .mobile-header-actions .clean-icon-link{border-color:#e0d2c3;background:#fffdf9;color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){.mobile-menu-backdrop,.mobile-menu-panel,.mobile-menu-links summary svg{transition:none!important}}
+
 /* Glass hero copy: the video remains the visual, the copy stays readable without a card frame. */
 .clean-home-hero::after{background:linear-gradient(90deg,rgba(18,10,6,.72),rgba(18,10,6,.3) 58%,rgba(18,10,6,.16))!important}
 .clean-home{width:100%;max-width:none;margin:0;padding:0}

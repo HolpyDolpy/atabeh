@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from './Icons';
 import { calculateCarpetPrice } from '../lib/pricing';
 import { detailKey, parseDetailEntries, parseRoomPreview } from '../lib/variantDetails';
@@ -11,6 +11,27 @@ export default function ProductConfigurator({ product }) {
  const rawVariants=product.variants||[],options=product.productOptions||{patternEnabled:true,thicknessEnabled:false,thicknesses:[],simpleProductEnabled:false,simpleVariantSku:''},activeVariants=options.simpleProductEnabled?rawVariants.filter(v=>v.sku===options.simpleVariantSku):rawVariants,initial=activeVariants[0]||null,thicknesses=options.thicknessEnabled?options.thicknesses||[]:[];
  const initialWidth=product.customSizeWidthMode==='fixed'?Number(product.customSizeFixedWidth):Number(product.customSizeMinWidth||0.5),initialLength=product.customSizeLengthMode==='fixed'?Number(product.customSizeFixedLength):Number(product.customSizeMinLength||0.5);
  const [selectedColor,setSelectedColor]=useState(initial?.color||'افتراضي'),[selectedPattern,setSelectedPattern]=useState(initial?.pattern||'النقشة الأصلية'),[selectedSize,setSelectedSize]=useState(initial?.size||''),[selectedThickness,setSelectedThickness]=useState(thicknesses[0]?.label||''),[customMode,setCustomMode]=useState(options.simpleProductEnabled),[customWidth,setCustomWidth]=useState(initialWidth),[customLength,setCustomLength]=useState(initialLength),[qty,setQty]=useState(1),[msg,setMsg]=useState(''),[zoomOpen,setZoomOpen]=useState(true),[zoomPos,setZoomPos]=useState({x:50,y:50});
+ const [selectionReady,setSelectionReady]=useState(false);
+ const selectionStorageKey=`atabeh_selection_${product.slug}`;
+ useEffect(()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem(selectionStorageKey)||'null');
+   if(saved&&typeof saved==='object'){
+    if(typeof saved.color==='string')setSelectedColor(saved.color);
+    if(typeof saved.pattern==='string')setSelectedPattern(saved.pattern);
+    if(typeof saved.size==='string')setSelectedSize(saved.size);
+    if(typeof saved.thickness==='string')setSelectedThickness(saved.thickness);
+    if(typeof saved.customMode==='boolean')setCustomMode(saved.customMode);
+    if(Number.isFinite(Number(saved.width)))setCustomWidth(Number(saved.width));
+    if(Number.isFinite(Number(saved.length)))setCustomLength(Number(saved.length));
+   }
+  }catch{}
+  setSelectionReady(true);
+ },[selectionStorageKey]);
+ useEffect(()=>{
+  if(!selectionReady)return;
+  try{localStorage.setItem(selectionStorageKey,JSON.stringify({color:selectedColor,pattern:selectedPattern,size:selectedSize,thickness:selectedThickness,customMode,width:customWidth,length:customLength}))}catch{}
+ },[selectionReady,selectionStorageKey,selectedColor,selectedPattern,selectedSize,selectedThickness,customMode,customWidth,customLength]);
  const colors=useMemo(()=>{const map=new Map();for(const v of activeVariants){const key=v.color||'افتراضي';if(!map.has(key))map.set(key,{name:key,hex:v.colorHex||'#c9b99b'});}return [...map.values()]},[activeVariants]);
  const patterns=useMemo(()=>[...new Set(activeVariants.filter(v=>!selectedColor||(v.color||'افتراضي')===selectedColor).map(v=>v.pattern||'النقشة الأصلية'))],[activeVariants,selectedColor]);
  const sizes=useMemo(()=>[...new Set(activeVariants.filter(v=>(!selectedColor||(v.color||'افتراضي')===selectedColor)&&(!selectedPattern||(v.pattern||'النقشة الأصلية')===selectedPattern)).map(v=>v.size))],[activeVariants,selectedColor,selectedPattern]);
