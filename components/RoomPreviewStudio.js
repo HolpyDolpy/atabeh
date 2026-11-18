@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import { Icon } from './Icons';
 import { parseCarpetSizeMeters } from '../lib/pricing';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared';
 
@@ -292,7 +293,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
               <button type="button" className="room-studio-quiet" onClick={share}>⌯ <span>مشاركة</span></button>
             </>}
           </div>
-          <button type="button" className="room-studio-order" onClick={onOrder}>🛒 اطلب الآن</button>
+          <button type="button" className="room-studio-order" onClick={onOrder}><Icon name="bag" size={17}/> اطلب الآن</button>
         </header>
 
         {mode === 'choose' ? <div className="room-studio-picker">
