@@ -4,8 +4,8 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import * as THREE from 'three';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const GROUND_Z = .035;
-const SHADOW_Z = -.008;
+const GROUND_Y = .035;
+const SHADOW_Y = -.008;
 
 function getFloorBounds(roomDimensions, rugDimensions) {
   const roomWidth = Math.max(2, Number(roomDimensions?.width) || 4) * 1.08;
@@ -15,8 +15,8 @@ function getFloorBounds(roomDimensions, rugDimensions) {
   return {
     minX: -Math.max(0, (roomWidth - rugWidth) / 2),
     maxX: Math.max(0, (roomWidth - rugWidth) / 2),
-    minY: -Math.max(0, (roomLength - rugLength) / 2),
-    maxY: Math.max(0, (roomLength - rugLength) / 2)
+    minZ: -Math.max(0, (roomLength - rugLength) / 2),
+    maxZ: Math.max(0, (roomLength - rugLength) / 2)
   };
 }
 
@@ -91,7 +91,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const roomDepth = Math.max(3, Number(dimensions.length) || 3, Number(currentRef.current.rugDimensions?.length) || 2.9);
     const distance = Math.max(5.6, roomDepth * 1.9) / zoomRef.current;
     const radians = (tiltRef.current * Math.PI) / 180;
-    camera.position.set(0, Math.cos(radians) * distance, Math.sin(radians) * distance);
+    camera.position.set(0, Math.sin(radians) * distance, Math.cos(radians) * distance);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, []);
@@ -101,9 +101,9 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     if (!group) return;
     const bounds = getFloorBounds(currentRef.current.roomDimensions, currentRef.current.rugDimensions);
     group.position.x = clamp(group.position.x, bounds.minX, bounds.maxX);
-    group.position.y = clamp(group.position.y, bounds.minY, bounds.maxY);
-    group.position.z = GROUND_Z;
-    if (shadowMeshRef.current) shadowMeshRef.current.position.set(group.position.x, group.position.y, SHADOW_Z);
+    group.position.y = GROUND_Y;
+    group.position.z = clamp(group.position.z, bounds.minZ, bounds.maxZ);
+    if (shadowMeshRef.current) shadowMeshRef.current.position.set(group.position.x, SHADOW_Y, group.position.z);
   }, []);
 
   const updateRugGeometry = useCallback(() => {
@@ -115,11 +115,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const shadow = shadowMeshRef.current;
     if (rug) {
       rug.geometry.dispose();
-      rug.geometry = new THREE.BoxGeometry(width, length, .045);
+      rug.geometry = new THREE.BoxGeometry(width, .045, length);
     }
     if (edge) {
       edge.geometry.dispose();
-      edge.geometry = new THREE.BoxGeometry(width + .035, length + .035, .026);
+      edge.geometry = new THREE.BoxGeometry(width + .035, .026, length + .035);
     }
     if (shadow) {
       shadow.geometry.dispose();
@@ -145,9 +145,9 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     setRotation(0);
     setZoom(1);
     setTilt(58);
-    rugGroupRef.current?.position.set(0, 0, GROUND_Z);
+    rugGroupRef.current?.position.set(0, GROUND_Y, 0);
     rugGroupRef.current?.rotation.set(0, 0, 0);
-    shadowMeshRef.current?.position.set(0, 0, SHADOW_Z);
+    shadowMeshRef.current?.position.set(0, SHADOW_Y, 0);
     constrainToFloor();
   }, [constrainToFloor]);
 
@@ -205,38 +205,39 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
 
     const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xd5c2ab, roughness: .96, transparent: true, opacity: .24 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), floorMaterial);
+    floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     floorMeshRef.current = floor;
     scene.add(floor);
 
     const group = new THREE.Group();
-    group.position.set(0, 0, GROUND_Z);
+    group.position.set(0, GROUND_Y, 0);
     group.castShadow = true;
     rugGroupRef.current = group;
     scene.add(group);
 
     const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x6b4831, roughness: .9 });
     const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, bumpScale: .028 });
-    const rug = new THREE.Mesh(new THREE.BoxGeometry(2, 2.9, .045), [sideMaterial, sideMaterial, sideMaterial, sideMaterial, topMaterial, sideMaterial]);
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(2, .045, 2.9), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
     rug.castShadow = true;
     rug.receiveShadow = true;
     rugMeshRef.current = rug;
     group.add(rug);
 
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.035, 2.935, .026), new THREE.MeshStandardMaterial({ color: 0x3e271b, roughness: .95 }));
-    edge.position.z = -.012;
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.035, .026, 2.935), new THREE.MeshStandardMaterial({ color: 0x3e271b, roughness: .95 }));
+    edge.position.y = -.012;
     edge.castShadow = true;
     edgeMeshRef.current = edge;
     group.add(edge);
 
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 3.25), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
-    shadow.position.z = SHADOW_Z;
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = SHADOW_Y;
     shadowMeshRef.current = shadow;
     scene.add(shadow);
 
     const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x5b4434 }));
-    backdrop.rotation.x = Math.PI / 2;
-    backdrop.position.set(0, -4.2, 2.2);
+    backdrop.position.set(0, 2.2, -4.2);
     backdrop.scale.set(8, 4.5, 1);
     backdropRef.current = backdrop;
     scene.add(backdrop);
@@ -318,12 +319,12 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     safeImage(loader, nextRug, (texture) => {
       if (!active) return texture.dispose();
       const materials = rugMeshRef.current?.material;
-      if (!Array.isArray(materials) || !materials[4]) return texture.dispose();
-      materials[4].map?.dispose();
-      materials[4].bumpMap?.dispose();
-      materials[4].map = texture;
-      materials[4].bumpMap = texture;
-      materials[4].needsUpdate = true;
+      if (!Array.isArray(materials) || !materials[2]) return texture.dispose();
+      materials[2].map?.dispose();
+      materials[2].bumpMap?.dispose();
+      materials[2].map = texture;
+      materials[2].bumpMap = texture;
+      materials[2].needsUpdate = true;
     }, () => {});
     return () => { active = false; };
   }, [roomImage, rugImage, ready]);
@@ -336,7 +337,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const pointer = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(pointer, camera);
-    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const target = new THREE.Vector3();
     return raycaster.ray.intersectPlane(plane, target);
   }
@@ -352,7 +353,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       if (pointers.size === 1) {
         const point = intersectFloor(event);
         const group = rugGroupRef.current;
-        if (point && group) dragRef.current = { x: group.position.x, y: group.position.y, point };
+        if (point && group) dragRef.current = { x: group.position.x, z: group.position.z, point };
       }
     };
     const onMove = (event) => {
@@ -373,7 +374,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       const group = rugGroupRef.current;
       if (!point || !group) return;
       group.position.x = dragRef.current.x + point.x - dragRef.current.point.x;
-      group.position.y = dragRef.current.y + point.y - dragRef.current.point.y;
+      group.position.z = dragRef.current.z + point.z - dragRef.current.point.z;
       constrainToFloor();
     };
     const onUp = (event) => {
