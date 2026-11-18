@@ -320,7 +320,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
           </div>
         </div> : <div className="room-studio-canvas-wrap">
           <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={zoomWithWheel} style={threeMode && !threeFailed ? undefined : { backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
-            {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} onUnavailable={on3dUnavailable} /> : <>
+            {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} pileProfile={product?.category?.name || product?.name} onUnavailable={on3dUnavailable} /> : <>
             <div className="room-studio-scale-panel" onPointerDown={(event) => event.stopPropagation()}>
               <div><strong>قياس الصورة</strong><small>أدخل قياس الأرضية الحقيقي ليظهر حجم السجادة بدقة أكبر</small></div>
               <label>العرض<input type="number" inputMode="decimal" min="1" max="30" step="0.1" value={roomWidth} onChange={(event) => setRoomWidth(event.target.value)} aria-label="عرض الأرضية بالمتر" /></label>

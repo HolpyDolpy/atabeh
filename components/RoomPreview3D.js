@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { createRugBumpTexture, getPileProfile } from '../lib/rug3d';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const MODEL_URL = '/models/rug-template.glb';
@@ -111,17 +112,21 @@ function disposeObject(object) {
   });
 }
 
-function configureTopMaterial(material, normalMap) {
+function configureTopMaterial(material, normalMap, bumpMap, profile) {
   if (!material) return;
   material.transparent = true;
   material.alphaTest = .035;
   material.depthWrite = true;
   material.side = THREE.DoubleSide;
-  material.roughness = .84;
+  material.roughness = profile?.roughness || .84;
   material.metalness = 0;
   if (normalMap) {
     material.normalMap = normalMap;
     material.normalScale = new THREE.Vector2(.28, .28);
+  }
+  if (bumpMap) {
+    material.bumpMap = bumpMap;
+    material.bumpScale = profile?.bumpScale || .055;
   }
   material.needsUpdate = true;
 }
@@ -131,6 +136,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   rugImage,
   rugDimensions,
   roomDimensions,
+  pileProfile = '',
   onUnavailable = () => {}
 }, ref) {
   const hostRef = useRef(null);
@@ -147,6 +153,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   const roomTextureRef = useRef(null);
   const rugTextureRef = useRef(null);
   const pileNormalRef = useRef(null);
+  const pileBumpRef = useRef(null);
+  const fringeGroupRef = useRef(null);
   const animationRef = useRef(0);
   const textureLoaderRef = useRef(null);
   const dragRef = useRef(null);
@@ -161,10 +169,10 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   zoomRef.current = zoom;
   tiltRef.current = tilt;
 
-  const currentRef = useRef({ roomImage, rugImage, rugDimensions, roomDimensions });
+  const currentRef = useRef({ roomImage, rugImage, rugDimensions, roomDimensions, pileProfile });
   useEffect(() => {
-    currentRef.current = { roomImage, rugImage, rugDimensions, roomDimensions };
-  }, [roomImage, rugImage, rugDimensions, roomDimensions]);
+    currentRef.current = { roomImage, rugImage, rugDimensions, roomDimensions, pileProfile };
+  }, [roomImage, rugImage, rugDimensions, roomDimensions, pileProfile]);
 
   const applyCamera = useCallback(() => {
     const camera = cameraRef.current;
@@ -182,8 +190,10 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const dimensions = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
     const width = Math.max(.35, Number(dimensions.width) || 2);
     const length = Math.max(.35, Number(dimensions.length) || 2.9);
-    if (rugModelRef.current) rugModelRef.current.scale.set(width, 1, length);
-    if (fallbackGroupRef.current) fallbackGroupRef.current.scale.set(width, 1, length);
+    const profile = getPileProfile(currentRef.current.pileProfile);
+    if (rugModelRef.current) rugModelRef.current.scale.set(width, profile.thicknessScale, length);
+    if (fallbackGroupRef.current) fallbackGroupRef.current.scale.set(width, profile.thicknessScale, length);
+    if (fringeGroupRef.current) fringeGroupRef.current.scale.set(width, profile.thicknessScale, length);
     if (shadowMeshRef.current) {
       shadowMeshRef.current.scale.set(width * 1.12, length * 1.12, 1);
       shadowMeshRef.current.position.y = -.008;
@@ -214,7 +224,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     if (topMaterial) {
       topMaterial.map?.dispose?.();
       topMaterial.map = texture;
-      configureTopMaterial(topMaterial, pileNormalRef.current);
+      configureTopMaterial(topMaterial, pileNormalRef.current, pileBumpRef.current, getPileProfile(currentRef.current.pileProfile));
     }
   }, []);
 
@@ -278,8 +288,9 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     scene.add(group);
 
     pileNormalRef.current = createPileNormalTexture();
+    const pileProfile = getPileProfile(currentRef.current.pileProfile);
     const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .84, metalness: 0, transparent: true, alphaTest: .035, side: THREE.DoubleSide });
-    configureTopMaterial(topMaterial, pileNormalRef.current);
+    configureTopMaterial(topMaterial, pileNormalRef.current, pileBumpRef.current, pileProfile);
     topMaterialRef.current = topMaterial;
     const edgeMaterial = new THREE.MeshStandardMaterial({ color: 0x6b4831, roughness: .94 });
     const fallback = new THREE.Group();
@@ -294,6 +305,19 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     fallback.add(fallbackEdge, fallbackTop);
     fallbackGroupRef.current = fallback;
     group.add(fallback);
+    const fringe = new THREE.Group();
+    if (pileProfile.fringe) {
+      for (const edge of [-1, 1]) {
+        for (let index = -8; index <= 8; index += 1) {
+          const thread = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .12), new THREE.MeshStandardMaterial({ color: 0xc0a378, roughness: .95 }));
+          thread.position.set(index * .055, -.025, edge * .56);
+          thread.castShadow = true;
+          fringe.add(thread);
+        }
+      }
+    }
+    fringeGroupRef.current = fringe;
+    group.add(fringe);
 
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2;
@@ -327,7 +351,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
             foundTop = true;
             topMaterialRef.current = material?.clone?.() || topMaterialRef.current;
             object.material = topMaterialRef.current;
-            configureTopMaterial(topMaterialRef.current, pileNormalRef.current);
+            configureTopMaterial(topMaterialRef.current, pileNormalRef.current, pileBumpRef.current, getPileProfile(currentRef.current.pileProfile));
             if (rugTextureRef.current) {
               topMaterialRef.current.map = rugTextureRef.current;
               topMaterialRef.current.needsUpdate = true;
@@ -372,6 +396,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       window.cancelAnimationFrame(animationRef.current);
       observer.disconnect();
       rugTextureRef.current?.dispose?.();
+      pileBumpRef.current?.dispose?.();
       pileNormalRef.current?.dispose?.();
       renderer.dispose();
       renderer.domElement.remove();
@@ -386,6 +411,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       shadowMeshRef.current = null;
       floorMeshRef.current = null;
       backdropRef.current = null;
+      fringeGroupRef.current = null;
     };
   }, [applyCamera, onUnavailable, updateFloor, updateRugGeometry]);
 
@@ -428,6 +454,14 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
         if (!active) return texture.dispose();
         const cropped = trimTransparentImage(texture.image);
         texture.dispose();
+        const bump = createRugBumpTexture(cropped || texture.image, nextRug);
+        if (bump) {
+          pileBumpRef.current?.dispose?.();
+          pileBumpRef.current = new THREE.CanvasTexture(bump.canvas);
+          pileBumpRef.current.wrapS = THREE.ClampToEdgeWrapping;
+          pileBumpRef.current.wrapT = THREE.ClampToEdgeWrapping;
+          pileBumpRef.current.needsUpdate = true;
+        }
         if (cropped) {
           applyRugTexture(new THREE.CanvasTexture(cropped));
         } else {
