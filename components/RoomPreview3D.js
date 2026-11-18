@@ -73,8 +73,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const camera = cameraRef.current;
     const { roomDimensions: dimensions } = currentRef.current;
     if (!camera || !dimensions) return;
-    const roomDepth = Math.max(3, Number(dimensions.length) || 3);
-    const distance = Math.max(4.6, roomDepth * 1.62) / zoomRef.current;
+    const roomDepth = Math.max(3, Number(dimensions.length) || 3, Number(currentRef.current.rugDimensions?.length) || 2.9);
+    const distance = Math.max(5.6, roomDepth * 1.9) / zoomRef.current;
     const radians = (tiltRef.current * Math.PI) / 180;
     camera.position.set(0, Math.cos(radians) * distance, Math.sin(radians) * distance);
     camera.lookAt(0, 0, 0);
