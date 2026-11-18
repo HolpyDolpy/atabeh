@@ -179,6 +179,11 @@ body{background:var(--surface);color:var(--ink)}
 
 /* Glass hero copy: the video remains the visual, the copy stays readable without a card frame. */
 .clean-home-hero::after{background:linear-gradient(90deg,rgba(18,10,6,.72),rgba(18,10,6,.3) 58%,rgba(18,10,6,.16))!important}
+.clean-home{width:100%;max-width:none;margin:0;padding:0}
+.clean-home>.clean-home-hero{width:100%;max-width:none;margin-inline:0;border-radius:0}
+.clean-home>.clean-home-hero>.hero-full-video-v27{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+#main-content>.hero-full-v27{width:100%;max-width:none;margin-inline:0}
+#main-content>.hero-full-v27>.hero-full-video-v27{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
 .clean-home-hero .hero-copy-v27{max-width:720px!important;padding:30px 34px!important;border:0!important;border-inline-start:0!important;border-radius:28px!important;background:rgba(255,255,255,.12)!important;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 60px rgba(18,9,4,.24)!important;text-align:center!important}
 .clean-home-hero .hero-copy-v27 h1,.clean-home-hero .hero-copy-v27 p{margin-inline:auto!important}.clean-home-hero .hero-copy-v27 h1{line-height:1.2!important}.clean-home-hero .hero-actions-v24{justify-content:center!important}.clean-home-hero .hero-kicker-v24{justify-content:center}
 .quick-shop-section{padding:34px 0 42px;background:#fffaf3;border-bottom:1px solid #eadfd1}
