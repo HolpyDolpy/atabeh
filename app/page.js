@@ -8,6 +8,7 @@ import ProductCard from '../components/ProductCard';
 import StoreImage from '../components/StoreImage';
 import CarouselRail from '../components/CarouselRail';
 import MotionReveal from '../components/MotionReveal';
+import QuickShopRail from '../components/QuickShopRail';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
 
@@ -41,8 +42,9 @@ function EditorialPromo(){
 }
 
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
-  const {categories,featured}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
+  const {categories,featured,saleCandidates}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
   return <>
+    <QuickShopRail products={saleCandidates}/>
     <CategorySection categories={categories}/>
     <ProductSection eyebrow="مختاراتنا" title="سجاد اخترناه لك" products={featured} href="/shop"/>
   </>;
