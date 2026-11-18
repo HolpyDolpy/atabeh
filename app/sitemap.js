@@ -16,6 +16,8 @@ const localSearchPaths = new Set(['/', '/shop', '/carpets-nablus', ...STORE_BRAN
 
 const staticPages = [
   { path: '/', priority: 1, changeFrequency: 'daily' },
+  { path: '/en', priority: 0.8, changeFrequency: 'daily' },
+  { path: '/en/shop', priority: 0.75, changeFrequency: 'daily' },
   { path: '/shop', priority: 0.9, changeFrequency: 'daily' },
   { path: '/sale', priority: 0.8, changeFrequency: 'daily' },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' },

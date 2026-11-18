@@ -12,7 +12,7 @@ import QuickShopRail from '../components/QuickShopRail';
 import { getHomepageCatalog } from '../lib/catalogCache';
 import { getPublicHomeSettings, parseFeaturedProductIds } from '../lib/siteSettings';
 
-export const metadata={alternates:{canonical:'/'}};
+export const metadata={alternates:{canonical:'/',languages:{ar:'/',en:'/en'}}};
 export const revalidate=300;
 
 function optimizedHeroPoster(source){

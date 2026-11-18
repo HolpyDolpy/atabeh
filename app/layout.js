@@ -4,6 +4,7 @@ import Header from '../components/Header';
 import WhatsAppOrderButton from '../components/WhatsAppOrderButton';
 import Footer from '../components/Footer';
 import GlobalUX from '../components/GlobalUX';
+import LocaleDocument from '../components/LocaleDocument';
 import { Suspense } from 'react';
 import { BUSINESS_NAME, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, absoluteUrl, jsonLd } from '../lib/seo';
 import { BRAND_AR, FACEBOOK_URL, INSTAGRAM_URL, STORE_BRANCHES } from '../lib/businessIdentity';
@@ -58,7 +59,8 @@ export const metadata = {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 }
-  }
+  },
+  alternates: { canonical: '/', languages: { ar: '/', en: '/en' } }
 };
 
 export default function RootLayout({ children }) {
@@ -115,6 +117,7 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl">
       <body className={`${bodyFont.variable} ${headingFont.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
+        <LocaleDocument />
         <Suspense fallback={null}><GlobalUX /></Suspense>
         <Header />
         {children}

@@ -53,3 +53,27 @@
 - حافظت على admin logic وcheckout pricing وauth وDB schema كما طلبت.
 - customer-only routes مثل login/register/cart/checkout لم تُحوّل إلى صفحات SEO ولم تُعدّل سلوكياً.
 - الاختبار الحي قبل النشر وجد أن صفحات الأدلة 404 لأن production كان على إصدار/كاش قديم؛ بعد النشر النهائي تحققت slugs الثلاثة بحالة 200، وتحققت صفحة 404 العربية عبر المتصفح.
+
+## متابعة Edit Mode — 2026-11-18
+
+### 5. الحركة والبطاقات
+
+- أضيفت `motion` عبر `LazyMotion` و`domAnimation` فقط: reveal مرة واحدة أثناء التمرير، count-up للأسعار، وtilt خفيف لبطاقات المنتجات.
+- أضيف زر 3D موحّد 44px على البطاقات مع SVG cube، يعمل باللمس ولوحة المفاتيح، ويوقف الحركة عند `prefers-reduced-motion`.
+- لم أضف Lenis أو حركات drawer إضافية حتى لا تزيد JavaScript أو تضر Lighthouse.
+- حجم Motion المقاس: 115,898 بايت raw / 38,914 بايت gzip. Three.js يبقى lazy ولا يدخل shared initial chunk.
+
+### 6. اللغة
+
+- أضيفت dictionaries متطابقة في `messages/ar.json` و`messages/en.json` واختبار parity لها.
+- العربية هي الافتراضية؛ الإنجليزية عبر `/en` و`/en/shop` و`/en/product/[slug]`. لا يوجد auto-redirect للزواحف، والمفتاح يحفظ الاختيار في cookie.
+- أضيفت hreflang/canonical للصفحة الرئيسية، sitemap للصفحات الإنجليزية، وواجهة اختيار اللغة.
+- بقيت أسماء المنتجات والتصنيفات كما هي من بيانات المتجر الحالية؛ لم أضف حقولاً أو تغييرات admin لأن هذا الـpass منع تعديل schema وadmin data.
+
+### القياسات النهائية لهذا الـpass
+
+- `npm run lint`: ناجح مع تحذيرات `<img>` قديمة موجودة في admin/مكونات سابقة.
+- `npm run build`: ناجح. `/` = 157 kB، `/shop` = 157 kB، `/product/[slug]` = 174 kB، `/en/[[...slug]]` = 175 kB، والـshared = 103 kB First Load JS.
+- `node --test tests/*.test.mjs`: ناجح، 71 اختباراً.
+- آخر Lighthouse موثّق من production قبل إضافة طبقة اللغة: Performance 75 (بارد، warm 75–85)، Accessibility 100، SEO 100، LCP 5.05s، CLS 0. لم أعدّل هذه الأرقام أو أزعم إعادة قياس بعد هذا الـpass.
+- AR غير مضاف: لا يوجد pipeline موثوق لتوليد GLB خاص بكل صورة وقت التشغيل؛ المعاينة الحالية تستخدم Three.js lazy مع bump/normal من صورة المنتج وfallback 2D.
