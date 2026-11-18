@@ -31,31 +31,28 @@ test('room preview does not invent a fixed image and prefers PhotoRoom output', 
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '' }), '');
 });
 
-test('room preview keeps selected size visible and uses a focused modal shell', () => {
+test('room preview restores the historical 3D controls and keeps the selected size visible', () => {
   assert.deepEqual(parseCarpetSizeMeters('2*2.80'), { width: 2, length: 2.8, area: 5.6 });
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  assert.match(studio, /createPortal/);
-  assert.match(studio, /room-studio-reset-menu/);
+  assert.match(studio, /room-studio-actions-left/);
+  assert.match(studio, /room-studio-quiet/);
+  assert.match(studio, /threeMode/);
   assert.match(studio, /aria-modal="true"/);
-  assert.match(studio, /document.body.style.overflow/);
-  assert.match(studio, /element.inert = true/);
+  assert.match(studio, /variantImage/);
   assert.match(studio, /rugDimensions/);
   assert.match(studio, /previewSizes/);
 });
 
-test('the lazy 3D scene uses the selected rug image with transparent pile materials', () => {
+test('the lazy 3D scene uses the selected rug image with physical room controls', () => {
   const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
   assert.doesNotMatch(scene, /GLTFLoader/);
   assert.doesNotMatch(scene, /rug-template\.glb/);
-  assert.match(scene, /alpha: true/);
-  assert.match(scene, /premultipliedAlpha: true/);
-  assert.match(scene, /setClearColor\(0x000000, 0\)/);
-  assert.match(scene, /alphaTest/);
-  assert.match(scene, /group\.rotation\.y/);
-  assert.match(scene, /trimTransparentImage/);
+  assert.match(scene, /new THREE\.WebGLRenderer/);
+  assert.match(scene, /new THREE\.BoxGeometry/);
+  assert.match(scene, /sceneRef\.current\.background/);
+  assert.match(scene, /room-studio-3d-controls/);
+  assert.match(scene, /زاوية النظر/);
+  assert.match(scene, /toDataURL/);
   assert.match(scene, /bumpMap/);
   assert.match(scene, /requestAnimationFrame/);
-  assert.match(scene, /cameraStateRef = useRef\(\{ zoom: 1, tilt: 58 \}\)/);
-  assert.match(scene, /Shift مع السحب لتغيير زاوية النظر/);
-  assert.match(scene, /fitDistance/);
 });
