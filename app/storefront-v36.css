@@ -180,7 +180,8 @@ body{background:var(--surface);color:var(--ink)}
 /* Glass hero copy: the video remains the visual, the copy stays readable without a card frame. */
 .clean-home-hero::after{background:linear-gradient(90deg,rgba(18,10,6,.72),rgba(18,10,6,.3) 58%,rgba(18,10,6,.16))!important}
 .clean-home{width:100%;max-width:none;margin:0;padding:0}
-.clean-home>.clean-home-hero{width:100%;max-width:none;margin-inline:0;border-radius:0}
+.clean-home>.clean-home-hero,
+#main-content>.hero-full-v27{width:100vw!important;max-width:100vw!important;margin-inline-start:calc(50% - 50vw)!important;margin-inline-end:calc(50% - 50vw)!important;border-radius:0}
 .clean-home>.clean-home-hero>.hero-full-video-v27{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
 #main-content>.hero-full-v27{width:100%;max-width:none;margin-inline:0}
 #main-content>.hero-full-v27>.hero-full-video-v27{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
