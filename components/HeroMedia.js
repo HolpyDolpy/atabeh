@@ -1,9 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import ResponsiveStoreImage from './ResponsiveStoreImage';
+
+function getHeroSources(source){
+  const clean=String(source||'').split('?')[0];
+  const isBuiltIn=clean==='/media/hero-latest.mp4';
+  return {
+    mp4:String(source||''),
+    webm:isBuiltIn?'/media/hero-latest.webm':'',
+    mobile:isBuiltIn?'/media/hero-latest-720.mp4':'',
+  };
+}
 
 export default function HeroMedia({video,poster}){
   const source=String(video||'');
+  const sources=getHeroSources(source);
   const ref=useRef(null);
   const enabledRef=useRef(false);
   const activationQueuedRef=useRef(false);
@@ -28,12 +40,9 @@ export default function HeroMedia({video,poster}){
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     const slowConnection=connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType);
-    // Full hero video can exceed 50 MB on phones. Show the existing poster first;
-    // mobile visitors can still play the video explicitly using its control.
-    const mobileViewport=window.matchMedia('(max-width: 640px)').matches;
-    // The built-in clip is under 1 MB; merchant-uploaded videos can exceed 50 MB.
-    // Never auto-download a large R2/legacy hero video just to open the homepage.
-    const manualOnly=reducedMotion||slowConnection||mobileViewport||!source;
+    // Reduced motion and save-data visitors get the poster without a video fetch.
+    // Everyone else starts the small, built-in clip only once the hero is visible.
+    const manualOnly=reducedMotion||slowConnection||!source;
     // A poster-only homepage must not mount an empty <video>; browsers expose
     // that element as "Unable to play media" when no hero video is configured.
     setShowControl(Boolean(source));
@@ -84,11 +93,16 @@ export default function HeroMedia({video,poster}){
   }
 
   return <>
-    {source&&<video ref={ref} className="hero-full-video-v27" muted loop playsInline preload="none" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-label="فيديو الواجهة الرئيسية">
-      {enabled&&<source src={source}/>}
+    {poster&&<ResponsiveStoreImage className="hero-poster-v27" src={poster} alt="" loading="eager" decoding="async" fetchPriority="high"/>}
+    {source&&<video ref={ref} className={`hero-full-video-v27${playing?' is-playing':''}`} muted autoPlay loop playsInline preload="metadata" poster={poster} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} aria-hidden="true">
+      {enabled&&<>
+        {sources.mobile&&<source media="(max-width: 640px)" src={sources.mobile} type="video/mp4"/>}
+        {sources.webm&&<source src={sources.webm} type="video/webm"/>}
+        <source src={sources.mp4} type="video/mp4"/>
+      </>}
     </video>}
     {source&&showControl&&<button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
-      <span aria-hidden="true">{playing?'Ⅱ':'▶'}</span>{playing?'إيقاف مؤقت':'تشغيل الفيديو'}
+      <span aria-hidden="true">{playing?'Ⅱ':'▶'}</span>
     </button>}
   </>;
 }

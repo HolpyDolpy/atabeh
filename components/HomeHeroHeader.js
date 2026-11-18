@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 export default function HomeHeroHeader(){
   useEffect(()=>{
     document.body.classList.add('atabeh-home-context');
-    const update=()=>document.body.classList.toggle('atabeh-home-scrolled',window.scrollY>90);
+    const update=()=>document.body.classList.toggle('atabeh-home-scrolled',window.scrollY>80);
     update();
     window.addEventListener('scroll',update,{passive:true});
     return ()=>{

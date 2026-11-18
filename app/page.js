@@ -37,6 +37,17 @@ function ProductSection({eyebrow,title,products,href}){
   </div></section></MotionReveal>;
 }
 
+function HomeCategoryStrip({categories}){
+  if(!categories.length)return null;
+  return <nav id="home-category-strip" className="home-category-strip" aria-label="أنواع السجاد">
+    <div className="container home-category-strip-inner">
+      <span className="home-category-strip-lead">تسوّق حسب النوع</span>
+      <Link prefetch={false} className="home-category-chip is-active" href="/shop">جميع الأنواع</Link>
+      {categories.slice(0,8).map(category=><Link prefetch={false} className="home-category-chip" key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}
+    </div>
+  </nav>;
+}
+
 function EditorialPromo(){
   return <MotionReveal className="home-motion-section"><section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section></MotionReveal>;
 }
@@ -44,6 +55,7 @@ function EditorialPromo(){
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
   const {categories,featured,saleCandidates}=await getHomepageCatalog(featuredIds,hasExplicitFeaturedSelection);
   return <>
+    <HomeCategoryStrip categories={categories}/>
     <QuickShopRail products={saleCandidates}/>
     <CategorySection categories={categories}/>
     <ProductSection eyebrow="مختاراتنا" title="سجاد اخترناه لك" products={featured} href="/shop"/>
@@ -61,7 +73,7 @@ export default async function Home(){
   return <main id="main-content" className="clean-home">
     {heroPoster&&<link rel="preload" as="image" href={heroPoster} fetchPriority="high"/>}
     <HomeHeroHeader/>
-    <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت" style={{backgroundImage:`url("${heroPoster}")`}}><HeroMedia video={heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
+    <section className="hero-full-v27 clean-home-hero" aria-label="منار العتبة للسجاد والموكيت"><HeroMedia video={heroVideo} poster={heroPoster}/><HomeHeroContent/></section>
     <Suspense fallback={<section className="section"><PageSkeleton compact/></section>}><CatalogSections featuredIds={featuredIds} hasExplicitFeaturedSelection={hasExplicitFeaturedSelection}/></Suspense>
     <EditorialPromo/>
   </main>;
