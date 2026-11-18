@@ -51,6 +51,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const previousBodyStateRef = useRef(null);
   const focusedBeforeOpenRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const openRef = useRef(false);
+  const closingRef = useRef(false);
 
   const roomImage = customImage || room.image;
   const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage, variantImage });
@@ -81,19 +83,26 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }, []);
 
   const closeStudio = useCallback(() => {
-    if (!open || closing) return;
+    if (!openRef.current || closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
+      openRef.current = false;
+      closingRef.current = false;
       setOpen(false);
       setClosing(false);
     }, 150);
-  }, [closing, open]);
+  }, []);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     if (customImage) URL.revokeObjectURL(customImage);
-    restorePage();
-  }, [customImage, restorePage]);
+  }, [customImage]);
+
+  useEffect(() => {
+    openRef.current = open;
+    closingRef.current = closing;
+  }, [closing, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -162,6 +171,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   function openStudio() {
     focusedBeforeOpenRef.current = document.activeElement;
+    openRef.current = true;
+    closingRef.current = false;
     setClosing(false);
     setThreeFailed(false);
     setNotice('');
