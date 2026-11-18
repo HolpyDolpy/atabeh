@@ -33,6 +33,7 @@ Root cause: the previous control relied on client-side state and did not have a 
 - Added a clean full-screen modal with only close/reset in the toolbar. Room choices, upload, save, share, and QR are inside reset; size chips and “اطلب الآن” stay at the bottom.
 - Added fallback to a clean 2D image when WebGL cannot start.
 - Restored the full placement controls: drag to move, pinch/wheel zoom, two-finger rotation, Shift-drag/wheel camera tilt, double-tap reset, room/background selection, upload, save, share, and QR. The carpet still starts on the visible floor, with a thicker raised edge and contact shadow so the Three.js scene reads as 3D.
+- Added responsive camera fitting from the selected rug dimensions so tall phone viewports show the full rug with floor context instead of cropping it into a flat-looking close-up.
 - The trigger remains the glassy gold/red animated CTA and respects reduced motion.
 
 ## What was not changed

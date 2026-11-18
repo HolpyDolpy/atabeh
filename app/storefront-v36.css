@@ -264,7 +264,7 @@ body{background:var(--surface);color:var(--ink)}
 @media(max-width:680px){
   .room-studio-header{grid-template-columns:44px minmax(0,1fr) auto;padding:calc(8px + env(safe-area-inset-top)) 10px 8px!important}
   .room-studio-header h2{font-size:13px}
-  .room-studio-reset-menu summary{padding:0;width:44px;font-size:0}
+  .room-studio-reset-menu summary{padding:0 10px;width:auto;font-size:12px}
   .room-studio-reset-menu summary svg{width:18px;height:18px}
   .room-studio-reset-popover{position:fixed;top:calc(66px + env(safe-area-inset-top));inset-inline:10px;width:auto;max-height:calc(100svh - 86px);overflow:auto}
   .room-studio-size-dock{display:grid;grid-template-columns:1fr;gap:10px;padding:28px 10px calc(10px + env(safe-area-inset-bottom))}

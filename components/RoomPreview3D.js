@@ -175,7 +175,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({ roomImage = '', rugIma
     if (!camera) return;
     const dimensions = currentRef.current.roomDimensions || { width: 4, length: 3 };
     const roomSpan = Math.max(3, Number(dimensions.width) || 4, Number(dimensions.length) || 3);
-    const distance = Math.max(4.8, roomSpan * 1.35) / cameraStateRef.current.zoom;
+    const rug = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+    const rugSpan = Math.max(Number(rug.width) || 2, Number(rug.length) || 2.9);
+    const aspect = hostRef.current ? hostRef.current.clientWidth / Math.max(1, hostRef.current.clientHeight) : 1;
+    const fitDistance = rugSpan * (aspect < .65 ? 2.85 : 2.1);
+    const distance = Math.max(4.8, roomSpan * 1.35, fitDistance) / cameraStateRef.current.zoom;
     const tilt = (cameraStateRef.current.tilt * Math.PI) / 180;
     camera.position.set(0, Math.sin(tilt) * distance, Math.cos(tilt) * distance);
     // Aim beyond the carpet so it sits on the visible floor instead of the sofa.

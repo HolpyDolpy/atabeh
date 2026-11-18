@@ -57,4 +57,5 @@ test('the lazy 3D scene uses the selected rug image with transparent pile materi
   assert.match(scene, /requestAnimationFrame/);
   assert.match(scene, /cameraStateRef = useRef\(\{ zoom: 1, tilt: 58 \}\)/);
   assert.match(scene, /Shift مع السحب لتغيير زاوية النظر/);
+  assert.match(scene, /fitDistance/);
 });
