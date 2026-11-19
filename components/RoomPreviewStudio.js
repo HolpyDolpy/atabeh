@@ -13,12 +13,12 @@ const RoomPreview3D = dynamic(() => import('./RoomPreview3D'), {
 });
 
 const ROOMS = [
-  { id: 'living', label: 'غرفة المعيشة', english: 'Living room', image: '/images/room-living.webp', floorAnchor: 72 },
-  { id: 'majlis', label: 'المجلس العربي', english: 'Arabic majlis', image: '/images/room-majlis.webp', floorAnchor: 70 },
-  { id: 'bedroom', label: 'غرفة النوم', english: 'Bedroom', image: '/images/room-bedroom.webp', floorAnchor: 73 },
-  { id: 'guest', label: 'الصالة الهادئة', english: 'Guest lounge', image: '/images/room-living.webp', position: 'center 58%', floorAnchor: 70 },
-  { id: 'hall', label: 'مدخل البيت', english: 'Hallway / entrance', image: '/images/room-majlis.webp', position: 'center 62%', floorAnchor: 68 },
-  { id: 'office', label: 'المكتب المنزلي', english: 'Home office', image: '/images/room-bedroom.webp', position: 'center 60%', floorAnchor: 71 }
+  { id: 'living', label: 'غرفة المعيشة', english: 'Living room', image: '/images/room-living.webp', floorAnchor: 72, floorTop: 0.61 },
+  { id: 'majlis', label: 'المجلس العربي', english: 'Arabic majlis', image: '/images/room-majlis.webp', floorAnchor: 70, floorTop: 0.61 },
+  { id: 'bedroom', label: 'غرفة النوم', english: 'Bedroom', image: '/images/room-bedroom.webp', floorAnchor: 73, floorTop: 0.66 },
+  { id: 'guest', label: 'الصالة الهادئة', english: 'Guest lounge', image: '/images/room-living.webp', position: 'center 58%', floorAnchor: 70, floorTop: 0.61 },
+  { id: 'hall', label: 'مدخل البيت', english: 'Hallway / entrance', image: '/images/room-majlis.webp', position: 'center 62%', floorAnchor: 68, floorTop: 0.61 },
+  { id: 'office', label: 'المكتب المنزلي', english: 'Home office', image: '/images/room-bedroom.webp', position: 'center 60%', floorAnchor: 71, floorTop: 0.66 }
 ];
 
 const DEFAULT_SIZE = '2×2.90';
@@ -188,7 +188,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     if (!file || !file.type.startsWith('image/')) return;
     if (customImage) URL.revokeObjectURL(customImage);
     setCustomImage(URL.createObjectURL(file));
-    setRoom({ id: 'custom', label: 'صورتك الخاصة', english: 'Your room', image: '' });
+    setRoom({ id: 'custom', label: 'صورتك الخاصة', english: 'Your room', image: '', floorTop: 0.62 });
     setPosition({ x: 0, y: 64 });
     setScale(1);
     setRotation(0);
@@ -340,8 +340,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             </button>)}</div>
           </div>
         </div> : <div className="room-studio-canvas-wrap">
-          <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={zoomWithWheel} style={threeMode && !threeFailed ? undefined : { backgroundImage: `url(${roomImage})` }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
-            {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} rotation={rotation} onRotationChange={setRotation} onUnavailable={on3dUnavailable} /> : <>
+          <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={zoomWithWheel} style={{ backgroundImage: `url(${roomImage})`, backgroundPosition: room.position || 'center', backgroundSize: 'cover' }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
+            {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} floorTop={room.floorTop} rotation={rotation} onRotationChange={setRotation} onUnavailable={on3dUnavailable} /> : <>
             <div className="room-studio-scale-panel" onPointerDown={(event) => event.stopPropagation()}>
               <div><strong>قياس الصورة</strong><small>أدخل قياس الأرضية الحقيقي ليظهر حجم السجادة بدقة أكبر</small></div>
               <label>العرض<input type="number" inputMode="decimal" min="1" max="30" step="0.1" value={roomWidth} onChange={(event) => setRoomWidth(event.target.value)} aria-label="عرض الأرضية بالمتر" /></label>

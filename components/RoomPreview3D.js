@@ -40,6 +40,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   rugImage,
   rugDimensions,
   roomDimensions,
+  floorTop = 0.62,
   rotation: rotationValue = 0,
   onRotationChange = () => {},
   onUnavailable = () => {}
@@ -59,11 +60,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   const dragRef = useRef(null);
   const pointersRef = useRef(new Map());
   const [zoom, setZoom] = useState(1);
-  const [tilt, setTilt] = useState(58);
+  const [tilt, setTilt] = useState(66);
   const [ready, setReady] = useState(false);
   const rotation = Number(rotationValue) || 0;
   const zoomRef = useRef(1);
-  const tiltRef = useRef(58);
+  const tiltRef = useRef(66);
   zoomRef.current = zoom;
   tiltRef.current = tilt;
 
@@ -80,7 +81,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const distance = Math.max(4.6, roomDepth * 1.62) / zoomRef.current;
     const radians = (tiltRef.current * Math.PI) / 180;
     camera.position.set(0, Math.sin(radians) * distance, Math.cos(radians) * distance);
-    camera.lookAt(0, 0, 0);
+    // Shift the floor's visual center down into the photographed floor, below the furniture line.
+    camera.lookAt(0, 0, -roomDepth * .22);
     camera.updateProjectionMatrix();
   }, []);
 
@@ -400,12 +402,12 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   function reset() {
     onRotationChange(0);
     setZoom(1);
-    setTilt(58);
+    setTilt(66);
     if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, 0);
     if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, 0);
   }
 
-  return <div className="room-studio-3d-stage">
+  return <div className="room-studio-3d-stage" style={{ '--room-floor-top': `${Math.round(Number(floorTop) * 100)}%` }}>
     <div ref={hostRef} className="room-studio-3d-host" aria-busy={!ready}>
       {!ready && <div className="room-studio-3d-loading">جاري تجهيز المشهد ثلاثي الأبعاد…</div>}
     </div>

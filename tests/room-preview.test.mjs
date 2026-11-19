@@ -78,3 +78,11 @@ test('room preview uses a real floor rotation instead of a skewing CSS perspecti
   assert.match(scene, /clampFloorPosition/);
   assert.match(scene, /group\.rotation\.set\(0, \(rotation \* Math\.PI\) \/ 180, 0\)/);
 });
+
+test('room preview clips the 3D overlay to the calibrated floor edge', () => {
+  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
+  const css = fs.readFileSync('app/clean-storefront.css', 'utf8');
+  assert.match(studio, /floorTop/);
+  assert.match(studio, /backgroundSize: 'cover'/);
+  assert.match(css, /clip-path:polygon\(0 var\(--room-floor-top/);
+});
