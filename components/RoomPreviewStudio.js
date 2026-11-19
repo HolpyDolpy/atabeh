@@ -78,8 +78,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const getFlatBounds = useCallback(() => {
     const stage = stageRef.current;
     const rug = rugRef.current;
-    if (!stage || !rug) return { minX: -34, maxX: 34, minY: 24, maxY: 82 };
-    return getFlatPositionBounds({
+    const floorY = getFloorPosition().y;
+    if (!stage || !rug) return { minX: -34, maxX: 34, minY: floorY, maxY: floorY };
+    const bounds = getFlatPositionBounds({
       stageWidth: stage.clientWidth,
       stageHeight: stage.clientHeight,
       rugWidth: rug.offsetWidth,
@@ -87,7 +88,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       scale: visualScale,
       rotation
     });
-  }, [rotation, visualScale]);
+    return { ...bounds, minY: floorY, maxY: floorY };
+  }, [getFloorPosition, rotation, visualScale]);
   const on3dUnavailable = useCallback(() => {
     setThreeFailed(true);
     setThreeMode(false);
@@ -126,9 +128,10 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       const rect = stageRef.current?.getBoundingClientRect();
       if (!rect) return;
       const bounds = getFlatBounds();
+      const floorY = getFloorPosition().y;
       setPosition(clampFlatPosition({
         x: drag.x + (dx / rect.width) * 100,
-        y: drag.y + (dy / rect.height) * 100
+        y: floorY
       }, bounds));
     };
     const stop = () => setDrag(null);
@@ -138,7 +141,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', stop);
     };
-  }, [drag, getFlatBounds]);
+  }, [drag, getFlatBounds, getFloorPosition]);
 
   useEffect(() => {
     if (!open || (threeMode && !threeFailed)) return;
@@ -188,7 +191,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     if (!file || !file.type.startsWith('image/')) return;
     if (customImage) URL.revokeObjectURL(customImage);
     setCustomImage(URL.createObjectURL(file));
-    setRoom({ id: 'custom', label: 'صورتك الخاصة', english: 'Your room', image: '', floorTop: 0.62 });
+    setRoom({ id: 'custom', label: 'صورتك الخاصة', english: 'Your room', image: '', floorAnchor: 64, floorTop: 0.62 });
     setPosition({ x: 0, y: 64 });
     setScale(1);
     setRotation(0);
