@@ -122,11 +122,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const shadow = shadowMeshRef.current;
     if (rug) {
       rug.geometry.dispose();
-      rug.geometry = createGroundedBox(width, .028, length, .006);
+      rug.geometry = new THREE.PlaneGeometry(width, length);
     }
     if (edge) {
       edge.geometry.dispose();
-      edge.geometry = createGroundedBox(width + .014, .006, length + .014);
+      edge.geometry = createGroundedBox(width + .014, .028, length + .014);
     }
     if (shadow) {
       shadow.geometry.dispose();
@@ -243,16 +243,17 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     rugGroupRef.current = group;
     scene.add(group);
 
-    const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x967657, roughness: .9 });
     const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, bumpScale: .028 });
-    const rug = new THREE.Mesh(createGroundedBox(2, .028, 2.9, .006), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.9), topMaterial);
+    // PlaneGeometry faces +Z by default; rotate it onto the floor so the carpet face is +Y.
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.y = .029;
     rug.castShadow = true;
     rug.receiveShadow = true;
     rugMeshRef.current = rug;
     group.add(rug);
 
-    const edge = new THREE.Mesh(createGroundedBox(2.014, .006, 2.914), new THREE.MeshStandardMaterial({ color: 0x76583f, roughness: .95 }));
-    edge.position.y = -.006;
+    const edge = new THREE.Mesh(createGroundedBox(2.014, .028, 2.914), new THREE.MeshStandardMaterial({ color: 0x76583f, roughness: .95 }));
     edge.castShadow = true;
     edgeMeshRef.current = edge;
     group.add(edge);
@@ -329,12 +330,13 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     safeImage(loader, nextRug, (texture) => {
       if (!active) return texture.dispose();
       const materials = rugMeshRef.current?.material;
-      if (!Array.isArray(materials) || !materials[2]) return texture.dispose();
-      materials[2].map?.dispose();
-      materials[2].bumpMap?.dispose();
-      materials[2].map = texture;
-      materials[2].bumpMap = texture;
-      materials[2].needsUpdate = true;
+      const material = Array.isArray(materials) ? materials[2] : materials;
+      if (!material) return texture.dispose();
+      material.map?.dispose();
+      material.bumpMap?.dispose();
+      material.map = texture;
+      material.bumpMap = texture;
+      material.needsUpdate = true;
     }, () => {});
     return () => { active = false; };
   }, [roomImage, rugImage, ready]);
