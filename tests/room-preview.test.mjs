@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { parseRoomPreview, setRoomPreview } from '../lib/variantDetails.js';
 import { parseCarpetSizeMeters } from '../lib/pricing.js';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared.js';
+import { clampFlatPosition, clampFloorPosition, getFlatPositionBounds, getRotatedFootprint } from '../lib/roomPreviewGeometry.js';
 
 test('room preview metadata round-trips without disturbing product gallery entries', () => {
   const gallery = ['https://example.com/product.webp', '__ATB_DETAIL__{"color":"أحمر","pattern":"أصلية","image":"https://example.com/detail.webp"}'];
@@ -55,4 +56,25 @@ test('the lazy 3D scene uses the selected rug image with physical room controls'
   assert.match(scene, /toDataURL/);
   assert.match(scene, /bumpMap/);
   assert.match(scene, /requestAnimationFrame/);
+});
+
+test('room preview clamps the rug to the image and floor edges after rotation', () => {
+  const bounds = getFlatPositionBounds({ stageWidth: 1000, stageHeight: 600, rugWidth: 500, rugHeight: 250, rotation: 45 });
+  const position = clampFlatPosition({ x: 99, y: -20 }, bounds);
+  assert.equal(position.x, bounds.maxX);
+  assert.equal(position.y, bounds.minY);
+  assert.ok(getRotatedFootprint(2, 3, 45).width > 3);
+
+  const floorPosition = clampFloorPosition({ x: 99, z: -99, roomWidth: 4, roomLength: 3, rugWidth: 2, rugLength: 2.9, rotation: 90, inset: .03 });
+  assert.ok(Math.abs(floorPosition.x) <= 0.52);
+  assert.ok(floorPosition.z >= -0.47);
+});
+
+test('room preview uses a real floor rotation instead of a skewing CSS perspective transform', () => {
+  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
+  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
+  assert.doesNotMatch(studio, /perspective\(1200px\)/);
+  assert.match(studio, /room-studio-rug-rotate-actions/);
+  assert.match(scene, /clampFloorPosition/);
+  assert.match(scene, /group\.rotation\.set\(0, \(rotation \* Math\.PI\) \/ 180, 0\)/);
 });

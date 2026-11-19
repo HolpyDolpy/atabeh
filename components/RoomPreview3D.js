@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { clampFloorPosition } from '../lib/roomPreviewGeometry';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -39,6 +40,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   rugImage,
   rugDimensions,
   roomDimensions,
+  rotation: rotationValue = 0,
+  onRotationChange = () => {},
   onUnavailable = () => {}
 }, ref) {
   const hostRef = useRef(null);
@@ -55,10 +58,10 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   const textureLoaderRef = useRef(null);
   const dragRef = useRef(null);
   const pointersRef = useRef(new Map());
-  const [rotation, setRotation] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [tilt, setTilt] = useState(58);
   const [ready, setReady] = useState(false);
+  const rotation = Number(rotationValue) || 0;
   const zoomRef = useRef(1);
   const tiltRef = useRef(58);
   zoomRef.current = zoom;
@@ -113,6 +116,29 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     }
     applyCamera();
   }, [applyCamera]);
+
+  const clampRugToFloor = useCallback(() => {
+    const group = rugGroupRef.current;
+    const dimensions = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+    const room = currentRef.current.roomDimensions || { width: 4, length: 3 };
+    if (!group) return;
+    const next = clampFloorPosition({
+      x: group.position.x,
+      z: group.position.z,
+      roomWidth: room.width,
+      roomLength: room.length,
+      rugWidth: dimensions.width,
+      rugLength: dimensions.length,
+      rotation,
+      inset: 0.03
+    });
+    group.position.set(next.x, 0.035, next.z);
+    group.rotation.set(0, (rotation * Math.PI) / 180, 0);
+    if (shadowMeshRef.current) {
+      shadowMeshRef.current.position.set(next.x, -.008, next.z);
+      shadowMeshRef.current.rotation.y = (rotation * Math.PI) / 180;
+    }
+  }, [rotation]);
 
   useImperativeHandle(ref, () => ({
     toDataURL() {
@@ -247,7 +273,12 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   useEffect(() => {
     updateRugGeometry();
     updateFloor();
-  }, [roomDimensions, rugDimensions, updateFloor, updateRugGeometry]);
+    clampRugToFloor();
+  }, [clampRugToFloor, roomDimensions, rugDimensions, updateFloor, updateRugGeometry]);
+
+  useEffect(() => {
+    clampRugToFloor();
+  }, [clampRugToFloor]);
 
   useEffect(() => {
     applyCamera();
@@ -319,18 +350,29 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
         const oldDistance = Math.hypot(previous.x - values[1].x, previous.y - values[1].y);
         setZoom((value) => clamp(Number((value * (distance / Math.max(oldDistance, 1))).toFixed(2)), .72, 1.45));
         const currentAngle = Math.atan2(values[1].y - values[0].y, values[1].x - values[0].x);
-        setRotation((value) => Math.round(value + (currentAngle - Math.atan2(previous.y - values[1].y, previous.x - values[1].x)) * 180 / Math.PI));
+        const previousAngle = Math.atan2(previous.y - values[1].y, previous.x - values[1].x);
+        onRotationChange(Math.round(rotation + (currentAngle - previousAngle) * 180 / Math.PI));
         return;
       }
       if (!dragRef.current) return;
       const point = intersectFloor(event);
       const group = rugGroupRef.current;
       if (!point || !group) return;
-      group.position.x = dragRef.current.x + point.x - dragRef.current.point.x;
-      group.position.z = dragRef.current.z + point.z - dragRef.current.point.z;
+      const dimensions = currentRef.current.rugDimensions || { width: 2, length: 2.9 };
+      const room = currentRef.current.roomDimensions || { width: 4, length: 3 };
+      const next = clampFloorPosition({
+        x: dragRef.current.x + point.x - dragRef.current.point.x,
+        z: dragRef.current.z + point.z - dragRef.current.point.z,
+        roomWidth: room.width,
+        roomLength: room.length,
+        rugWidth: dimensions.width,
+        rugLength: dimensions.length,
+        rotation,
+        inset: 0.03
+      });
+      group.position.set(next.x, 0.035, next.z);
       if (shadowMeshRef.current) {
-        shadowMeshRef.current.position.x = group.position.x;
-        shadowMeshRef.current.position.z = group.position.z;
+        shadowMeshRef.current.position.set(next.x, -.008, next.z);
       }
     };
     const onUp = (event) => {
@@ -353,10 +395,10 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       canvas.removeEventListener('pointercancel', onUp);
       canvas.removeEventListener('wheel', onWheel);
     };
-  }, [ready]);
+  }, [onRotationChange, ready, rotation]);
 
   function reset() {
-    setRotation(0);
+    onRotationChange(0);
     setZoom(1);
     setTilt(58);
     if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, 0);
@@ -368,8 +410,12 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       {!ready && <div className="room-studio-3d-loading">جاري تجهيز المشهد ثلاثي الأبعاد…</div>}
     </div>
     <div className="room-studio-3d-controls" aria-label="أدوات المشهد ثلاثي الأبعاد">
-      <label><span>الدوران</span><input type="range" min="-180" max="180" value={rotation} onChange={(event) => setRotation(Number(event.target.value))} aria-label="دوران السجادة" /></label>
+      <label><span>الدوران</span><input type="range" min="-180" max="180" value={rotation} onChange={(event) => onRotationChange(Number(event.target.value))} aria-label="دوران السجادة" /></label>
       <label><span>زاوية النظر</span><input type="range" min="38" max="78" value={tilt} onChange={(event) => setTilt(Number(event.target.value))} aria-label="زاوية نظر الكاميرا" /></label>
+      <div className="room-studio-3d-rotate-buttons" aria-label="تدوير السجادة">
+        <button type="button" onClick={() => onRotationChange(rotation - 15)} aria-label="تدوير السجادة عكس عقارب الساعة">↺</button>
+        <button type="button" onClick={() => onRotationChange(rotation + 15)} aria-label="تدوير السجادة مع عقارب الساعة">↻</button>
+      </div>
       <button type="button" onClick={reset}>إعادة الضبط</button>
       <span className="room-studio-3d-hint">اسحب السجادة · قرّب بإصبعين أو عجلة الفأرة</span>
     </div>
