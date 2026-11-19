@@ -57,6 +57,12 @@ function drawCover(context, image, width, height) {
   }
 }
 
+function createGroundedBox(width, height, depth, bottom = 0) {
+  const geometry = new THREE.BoxGeometry(width, height, depth);
+  geometry.translate(0, bottom + height / 2, 0);
+  return geometry;
+}
+
 const RoomPreview3D = forwardRef(function RoomPreview3D({
   roomImage,
   rugImage,
@@ -116,11 +122,11 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const shadow = shadowMeshRef.current;
     if (rug) {
       rug.geometry.dispose();
-      rug.geometry = new THREE.BoxGeometry(width, .045, length);
+      rug.geometry = createGroundedBox(width, .028, length, .006);
     }
     if (edge) {
       edge.geometry.dispose();
-      edge.geometry = new THREE.BoxGeometry(width + .035, .026, length + .035);
+      edge.geometry = createGroundedBox(width + .014, .006, length + .014);
     }
     if (shadow) {
       shadow.geometry.dispose();
@@ -155,10 +161,10 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       rotation,
       inset: 0.03
     });
-    group.position.set(next.x, 0.035, next.z);
+    group.position.set(next.x, 0, next.z);
     group.rotation.set(0, (rotation * Math.PI) / 180, 0);
     if (shadowMeshRef.current) {
-      shadowMeshRef.current.position.set(next.x, -.008, next.z);
+      shadowMeshRef.current.position.set(next.x, .002, next.z);
       shadowMeshRef.current.rotation.y = (rotation * Math.PI) / 180;
     }
   }, [rotation]);
@@ -181,8 +187,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       onRotationChange(0);
       setZoom(1);
       setTilt(72);
-      if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, .36);
-      if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, .36);
+      if (rugGroupRef.current) rugGroupRef.current.position.set(0, 0, .36);
+      if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, .002, .36);
     }
   }), [onRotationChange]);
 
@@ -232,20 +238,20 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     scene.add(floor);
 
     const group = new THREE.Group();
-    group.position.set(0, .035, .36);
+    group.position.set(0, 0, .36);
     group.castShadow = true;
     rugGroupRef.current = group;
     scene.add(group);
 
     const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x967657, roughness: .9 });
     const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, bumpScale: .028 });
-    const rug = new THREE.Mesh(new THREE.BoxGeometry(2, .028, 2.9), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
+    const rug = new THREE.Mesh(createGroundedBox(2, .028, 2.9, .006), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
     rug.castShadow = true;
     rug.receiveShadow = true;
     rugMeshRef.current = rug;
     group.add(rug);
 
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.014, .012, 2.914), new THREE.MeshStandardMaterial({ color: 0x76583f, roughness: .95 }));
+    const edge = new THREE.Mesh(createGroundedBox(2.014, .006, 2.914), new THREE.MeshStandardMaterial({ color: 0x76583f, roughness: .95 }));
     edge.position.y = -.006;
     edge.castShadow = true;
     edgeMeshRef.current = edge;
@@ -253,7 +259,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
 
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 3.25), new THREE.MeshBasicMaterial({ map: createShadowTexture(), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -.008;
+    shadow.position.y = .002;
     shadowMeshRef.current = shadow;
     scene.add(shadow);
 
@@ -390,9 +396,9 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
         rotation,
         inset: 0.03
       });
-      group.position.set(next.x, 0.035, next.z);
+      group.position.set(next.x, 0, next.z);
       if (shadowMeshRef.current) {
-        shadowMeshRef.current.position.set(next.x, -.008, next.z);
+        shadowMeshRef.current.position.set(next.x, .002, next.z);
       }
     };
     const onUp = (event) => {
@@ -421,8 +427,8 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     onRotationChange(0);
     setZoom(1);
     setTilt(72);
-    if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, .36);
-    if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, .36);
+    if (rugGroupRef.current) rugGroupRef.current.position.set(0, 0, .36);
+    if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, .002, .36);
   }
 
   return <div className="room-studio-3d-stage" style={{ '--room-floor-top': `${Math.round(Number(floorTop) * 100)}%` }}>

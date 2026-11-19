@@ -79,6 +79,8 @@ test('room preview uses a real floor rotation instead of a skewing CSS perspecti
   assert.match(studio, /room-studio-rug-rotate-actions/);
   assert.match(scene, /clampFloorPosition/);
   assert.match(scene, /group\.rotation\.set\(0, \(rotation \* Math\.PI\) \/ 180, 0\)/);
+  assert.match(scene, /group\.position\.set\(next\.x, 0, next\.z\)/);
+  assert.match(scene, /createGroundedBox/);
 });
 
 test('room preview clips the 3D overlay to the calibrated floor edge', () => {
