@@ -50,7 +50,9 @@ test('the lazy 3D scene uses the selected rug image with physical room controls'
   assert.doesNotMatch(scene, /rug-template\.glb/);
   assert.match(scene, /new THREE\.WebGLRenderer/);
   assert.match(scene, /new THREE\.BoxGeometry/);
-  assert.match(scene, /sceneRef\.current\.background/);
+  assert.match(scene, /alpha: true/);
+  assert.match(scene, /setClearColor\(0x000000, 0\)/);
+  assert.doesNotMatch(scene, /backdropRef|scene\.background/);
   assert.match(scene, /room-studio-3d-controls/);
   assert.match(scene, /زاوية النظر/);
   assert.match(scene, /toDataURL/);
@@ -85,4 +87,13 @@ test('room preview clips the 3D overlay to the calibrated floor edge', () => {
   assert.match(studio, /floorTop/);
   assert.match(studio, /backgroundSize: 'cover'/);
   assert.match(css, /clip-path:polygon\(0 var\(--room-floor-top/);
+});
+
+test('room preview uses one aligned room image for the transparent 3D export', () => {
+  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
+  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
+  assert.match(scene, /drawCover\(context, room/);
+  assert.match(scene, /async toDataURL/);
+  assert.match(studio, /await room3dRef\.current\?\.toDataURL/);
+  assert.match(studio, /room3dRef\.current\?\.reset/);
 });

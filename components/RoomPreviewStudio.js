@@ -197,6 +197,11 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   function reset() {
+    if (threeMode && !threeFailed) {
+      room3dRef.current?.reset?.();
+      setNotice('');
+      return;
+    }
     setPosition(getFloorPosition());
     setScale(1);
     setRotation(0);
@@ -229,7 +234,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   async function saveImage() {
     if (threeMode && !threeFailed) {
-      const dataUrl = room3dRef.current?.toDataURL?.();
+      const dataUrl = await room3dRef.current?.toDataURL?.();
       if (dataUrl) {
         const link = document.createElement('a');
         link.download = `${product?.name || 'atabeh-room-preview'}.png`;
@@ -340,7 +345,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             </button>)}</div>
           </div>
         </div> : <div className="room-studio-canvas-wrap">
-          <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={zoomWithWheel} style={{ backgroundImage: `url(${roomImage})`, backgroundPosition: room.position || 'center', backgroundSize: 'cover' }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
+          <div ref={stageRef} className={`room-studio-canvas ${threeMode && !threeFailed ? 'is-webgl' : 'is-flat'}`} onWheel={threeMode && !threeFailed ? undefined : zoomWithWheel} style={{ backgroundImage: `url(${roomImage})`, backgroundPosition: room.position || 'center', backgroundSize: 'cover' }} aria-label={`معاينة ${threeMode && !threeFailed ? 'ثلاثية الأبعاد' : 'ثنائية الأبعاد'} ${product?.name || 'السجادة'} في ${room.label}`}>
             {threeMode && !threeFailed ? <RoomPreview3D ref={room3dRef} roomImage={roomImage} rugImage={rugImage} rugDimensions={rugDimensions} roomDimensions={roomDimensions} floorTop={room.floorTop} rotation={rotation} onRotationChange={setRotation} onUnavailable={on3dUnavailable} /> : <>
             <div className="room-studio-scale-panel" onPointerDown={(event) => event.stopPropagation()}>
               <div><strong>قياس الصورة</strong><small>أدخل قياس الأرضية الحقيقي ليظهر حجم السجادة بدقة أكبر</small></div>

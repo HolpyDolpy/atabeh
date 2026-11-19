@@ -35,6 +35,28 @@ function safeImage(textureLoader, source, onLoad, onError) {
   }, undefined, onError);
 }
 
+function loadImage(source) {
+  return new Promise((resolve) => {
+    if (!source) return resolve(null);
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = source;
+  });
+}
+
+function drawCover(context, image, width, height) {
+  const sourceRatio = image.width / image.height;
+  const targetRatio = width / height;
+  if (sourceRatio > targetRatio) {
+    const sourceWidth = image.height * targetRatio;
+    context.drawImage(image, (image.width - sourceWidth) / 2, 0, sourceWidth, image.height, 0, 0, width, height);
+  } else {
+    const sourceHeight = image.width / targetRatio;
+    context.drawImage(image, 0, (image.height - sourceHeight) / 2, image.width, sourceHeight, 0, 0, width, height);
+  }
+}
+
 const RoomPreview3D = forwardRef(function RoomPreview3D({
   roomImage,
   rugImage,
@@ -54,17 +76,16 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   const edgeMeshRef = useRef(null);
   const shadowMeshRef = useRef(null);
   const floorMeshRef = useRef(null);
-  const backdropRef = useRef(null);
   const animationRef = useRef(0);
   const textureLoaderRef = useRef(null);
   const dragRef = useRef(null);
   const pointersRef = useRef(new Map());
   const [zoom, setZoom] = useState(1);
-  const [tilt, setTilt] = useState(66);
+  const [tilt, setTilt] = useState(72);
   const [ready, setReady] = useState(false);
   const rotation = Number(rotationValue) || 0;
   const zoomRef = useRef(1);
-  const tiltRef = useRef(66);
+  const tiltRef = useRef(72);
   zoomRef.current = zoom;
   tiltRef.current = tilt;
 
@@ -143,20 +164,34 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   }, [rotation]);
 
   useImperativeHandle(ref, () => ({
-    toDataURL() {
+    async toDataURL() {
       const renderer = rendererRef.current;
       if (!renderer) return '';
       renderer.render(sceneRef.current, cameraRef.current);
-      return renderer.domElement.toDataURL('image/png');
+      const output = document.createElement('canvas');
+      output.width = renderer.domElement.width;
+      output.height = renderer.domElement.height;
+      const context = output.getContext('2d');
+      const room = await loadImage(currentRef.current.roomImage);
+      if (room) drawCover(context, room, output.width, output.height);
+      context.drawImage(renderer.domElement, 0, 0);
+      return output.toDataURL('image/png');
+    },
+    reset() {
+      onRotationChange(0);
+      setZoom(1);
+      setTilt(72);
+      if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, .36);
+      if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, .36);
     }
-  }), []);
+  }), [onRotationChange]);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch {
       onUnavailable();
       return undefined;
@@ -164,6 +199,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
@@ -196,21 +232,21 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     scene.add(floor);
 
     const group = new THREE.Group();
-    group.position.set(0, .035, 0);
+    group.position.set(0, .035, .36);
     group.castShadow = true;
     rugGroupRef.current = group;
     scene.add(group);
 
-    const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x6b4831, roughness: .9 });
+    const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x967657, roughness: .9 });
     const topMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .88, metalness: 0, bumpScale: .028 });
-    const rug = new THREE.Mesh(new THREE.BoxGeometry(2, .045, 2.9), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
+    const rug = new THREE.Mesh(new THREE.BoxGeometry(2, .028, 2.9), [sideMaterial, sideMaterial, topMaterial, sideMaterial, sideMaterial, sideMaterial]);
     rug.castShadow = true;
     rug.receiveShadow = true;
     rugMeshRef.current = rug;
     group.add(rug);
 
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.035, .026, 2.935), new THREE.MeshStandardMaterial({ color: 0x3e271b, roughness: .95 }));
-    edge.position.y = -.012;
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(2.014, .012, 2.914), new THREE.MeshStandardMaterial({ color: 0x76583f, roughness: .95 }));
+    edge.position.y = -.006;
     edge.castShadow = true;
     edgeMeshRef.current = edge;
     group.add(edge);
@@ -220,12 +256,6 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     shadow.position.y = -.008;
     shadowMeshRef.current = shadow;
     scene.add(shadow);
-
-    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x5b4434 }));
-    backdrop.position.set(0, 2.2, -4.2);
-    backdrop.scale.set(8, 4.5, 1);
-    backdropRef.current = backdrop;
-    scene.add(backdrop);
 
     const resize = () => {
       if (!rendererRef.current || !hostRef.current || !cameraRef.current) return;
@@ -268,7 +298,6 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
       edgeMeshRef.current = null;
       shadowMeshRef.current = null;
       floorMeshRef.current = null;
-      backdropRef.current = null;
     };
   }, [applyCamera, onUnavailable, updateFloor, updateRugGeometry]);
 
@@ -290,18 +319,7 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
     const loader = textureLoaderRef.current;
     if (!loader || !sceneRef.current) return undefined;
     let active = true;
-    const { roomImage: nextRoom, rugImage: nextRug } = currentRef.current;
-    safeImage(loader, nextRoom, (texture) => {
-      if (!active) return texture.dispose();
-      sceneRef.current.background = texture;
-      const backdropMaterial = backdropRef.current?.material;
-      if (backdropMaterial) {
-        backdropMaterial.map?.dispose();
-        backdropMaterial.map = texture;
-        backdropMaterial.color.set(0xffffff);
-        backdropMaterial.needsUpdate = true;
-      }
-    }, () => {});
+    const { rugImage: nextRug } = currentRef.current;
     safeImage(loader, nextRug, (texture) => {
       if (!active) return texture.dispose();
       const materials = rugMeshRef.current?.material;
@@ -402,9 +420,9 @@ const RoomPreview3D = forwardRef(function RoomPreview3D({
   function reset() {
     onRotationChange(0);
     setZoom(1);
-    setTilt(66);
-    if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, 0);
-    if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, 0);
+    setTilt(72);
+    if (rugGroupRef.current) rugGroupRef.current.position.set(0, .035, .36);
+    if (shadowMeshRef.current) shadowMeshRef.current.position.set(0, -.008, .36);
   }
 
   return <div className="room-studio-3d-stage" style={{ '--room-floor-top': `${Math.round(Number(floorTop) * 100)}%` }}>
