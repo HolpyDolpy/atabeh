@@ -90,5 +90,13 @@ test('room preview exposes one minimal photo-floor mode and accessible modal con
   assert.match(studio, /اسحب السجادة على الأرض/);
   assert.match(studio, /اضغط على 4 زوايا الأرض/);
   assert.match(studio, /cssMatrix3dForQuad/);
-  assert.doesNotMatch(studio, /قياس الصورة|zoomWithWheel|مشاركة|الوضع ثلاثي الأبعاد|الوضع المسطح/);
+  assert.match(studio, /floor-preview-rotation-ring/);
+  assert.match(studio, /floor-preview-zoom-controls/);
+  assert.match(studio, /floor-preview-floor-shade/);
+  assert.match(studio, /floor-preview-floor-light/);
+  assert.match(studio, /تغيير الغرفة/);
+  assert.match(studio, /إعادة ضبط/);
+  assert.match(studio, /حفظ الصورة/);
+  assert.match(studio, /مشاركة/);
+  assert.doesNotMatch(studio, /RoomPreview3D|threeMode|WebGL|room-rug-preview\.webp|zoomWithWheel|الوضع ثلاثي الأبعاد|الوضع المسطح/);
 });
