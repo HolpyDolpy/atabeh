@@ -94,6 +94,8 @@ test('room preview exposes one minimal photo-floor mode and accessible modal con
   assert.match(studio, /floor-preview-zoom-controls/);
   assert.match(studio, /floor-preview-floor-shade/);
   assert.match(studio, /floor-preview-floor-light/);
+  assert.match(studio, /width:min\(1100px/);
+  assert.match(studio, /aspect-ratio:16 \/ 9/);
   assert.match(studio, /تغيير الغرفة/);
   assert.match(studio, /إعادة ضبط/);
   assert.match(studio, /حفظ الصورة/);
