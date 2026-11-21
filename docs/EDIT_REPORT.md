@@ -128,3 +128,34 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - Bundled room photos are rendered with centered `background-size: cover`; the projection helper compensates for that crop at every viewport size.
 - Product variant images remain the first choice because a product-level PhotoRoom cutout can represent the wrong colour or pattern. The PhotoRoom cutout is used when the selected variant does not provide an image.
 - The floor masks are intentionally conservative at furniture bases. A future room photo with complex foreground furniture should ship with a more detailed mask rather than loosening the clamp.
+
+## 2026-11-21 — Clean floor controls and free sizing
+
+### What changed
+
+- Replaced the large white rotation ellipse and black center dot with one 40px glass rotate handle at the carpet's near edge. It uses an inline curved-arrow SVG, a 52px hit area, a live degree label while dragging, damped yaw, and soft 90° snapping.
+- Added a second glass diagonal-arrow handle at the far corner for proportional floor resizing. Mouse wheel and two-finger pinch resize the same carpet; the lock toggle or Shift enables independent width/length changes. All dimensions clamp to 0.5–6m and are re-clamped through the existing calibrated floor bounds.
+- Added a live dimension label and compact `أدخل المقاس` popover. Real DB size chips animate to their exact measurements. Non-variant dimensions show `مقاس خاص`, no invented price, and a WhatsApp CTA containing the product, URL, and dimensions.
+- Simplified the viewer chrome to one dark glass icon bar (close, room, reset, save) and one dark glass bottom strip (product, sizes, price, CTA). The old ring, zoom stack, info card, and white toolbar are gone. The room-photo floor projection and furniture occlusion remain unchanged.
+- Handles are selected-only, wake on floor hover/touch, fade after 2.5 seconds, and respect reduced motion. The first-drag hint remains one-time and the modal still locks scroll, marks the page inert, traps focus, and closes through Escape/backdrop/close.
+
+### Visual QA
+
+- [390px room-preview screenshot](../design-qa/room-preview/390.png)
+- [1440px room-preview screenshot](../design-qa/room-preview/1440.png)
+- The screenshots show the carpet lying on the wood floor with the front edge widening in perspective; no carpet outline or ellipse remains.
+
+### Measurements and verification
+
+- The successful production build reports product first-load JS at 183 kB and shared first-load JS at 103 kB. No dependency was added; this edit stays in the existing room-preview client component.
+- `npm run lint` — passed; existing `<img>`, deprecated `next lint`, and multiple-lockfile warnings remain.
+- `npm run build` — passed and generated all 43 pages. Expected local `DATABASE_URL_NOT_CONFIGURED` fallback messages appeared during prerendering.
+- `node --test tests/*.test.mjs` — 79 passed.
+- `npx playwright test tests/room-preview.e2e.spec.mjs --project=mobile-390 --project=desktop-1440` — 6 passed against real staging data. Coverage includes handle rotation, wheel resize, corner resize, simulated pinch, exact size chip animation, custom-size WhatsApp, idle-hide/touch-wake, and geometry containment smoke checks.
+- Staging deployment version: `3a593501-13ea-4936-b306-d2c5f38ee6f7`.
+
+### Assumptions
+
+- A free resize that exactly matches a real variant returns to that variant's normal price/CTA; every other size stays quote-only.
+- “Vertical axis” is implemented as floor-plane yaw in the existing perspective projection; the carpet never gains a height/Z lift.
+- AR/GLB was not added because this room-photo-only edit does not generate a reliable runtime model.
