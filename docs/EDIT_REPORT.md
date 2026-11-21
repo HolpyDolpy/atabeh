@@ -89,3 +89,42 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - `npm run build` — passed.
 - `node --test tests/*.test.mjs` — 76 passed.
 - `npx playwright test tests/bag-size.e2e.spec.mjs` — 3 passed at 360/390/1440px; 3 out-of-stock assertions skipped because the local preview inventory contains no out-of-stock variants.
+
+## 2026-11-21 — Grounded room-photo preview
+
+### What changed
+
+- Replaced the separate WebGL and flat-image implementations with one room-photo preview. A calibrated floor homography now projects the selected rug's real width and length onto each room floor, so its far edge is narrower, its near edge is wider, and its apparent size changes naturally with depth.
+- Pointer movement is converted back from screen coordinates into floor coordinates. Dragging therefore changes only floor `x/z`, rotation is floor yaw only, and the rug footprint is clamped inside each room's calibrated floor bounds.
+- Calibrated the three unique bundled rooms (`room-living.webp`, `room-majlis.webp`, and `room-bedroom.webp`) with floor corners, horizon/FOV/camera metadata, movement bounds, initial placement, and floor masks. The masks keep the rug below the sofa/bed base rather than painting over furniture.
+- Custom room uploads now ask once for four floor corners, then reuse the same projection and clamp logic.
+- Removed the measurement panel, ring, zoom stack, 2D/3D switch, rotate/share buttons, QR card, wheel scaling, camera tilt, and all WebGL fallback state. The full-screen viewer now keeps only close, room choice, reset, save, real size/price chips, and the order CTA.
+- Added scroll lock, inert background, focus trapping/restoration, Escape closing, double-tap reset, Shift-drag/two-finger rotation, a first-drag hint, reduced-motion handling, a contact shadow, room-derived warmth, and a perspective-correct canvas export.
+
+### Removed code and dependencies
+
+- Deleted `components/RoomPreview3D.js` (453 lines / 17,650 characters).
+- Removed `three` and the now-unused `qrcode` dependency. This also removed 21 transitive packages from the install.
+- Removed all runtime references to Three.js, WebGL, the old fixed Y placement, the ellipse rotation ring, and the fixed `/images/room-rug-preview.webp` fallback from the room preview.
+
+### Measurements
+
+- Product first-load JavaScript in the previous recorded build: 183 kB.
+- Product first-load JavaScript after this edit: 180 kB.
+- Shared first-load JavaScript remains 103 kB.
+- The large lazy Three.js viewer chunk is gone entirely; the replacement uses only React, CSS transforms, and a small canvas path for save-image export.
+- No admin, checkout pricing, auth, database schema, or product data changed.
+
+### Verification
+
+- `npm run lint` — passed; only the repository's existing `<img>`, deprecated `next lint`, and multiple-lockfile warnings remain.
+- `npm run build` — passed and generated all 43 static pages. The expected local `DATABASE_URL_NOT_CONFIGURED` fallback messages appeared during prerendering.
+- `node --test tests/*.test.mjs` — 79 passed.
+- Projection tests cover floor → screen → floor round trips, perspective growth toward the camera, calibrated room metadata/masks, and rotated-footprint clamping.
+- Playwright generated 54 visual checks in `design-qa/room-preview/`: 390px and 1440px across all three rooms, three real rug sizes, and front/middle/back floor positions. The sampled images show the rug staying below furniture, widening toward the camera, and remaining inside the visible floor.
+
+### Assumptions
+
+- Bundled room photos are rendered with centered `background-size: cover`; the projection helper compensates for that crop at every viewport size.
+- Product variant images remain the first choice because a product-level PhotoRoom cutout can represent the wrong colour or pattern. The PhotoRoom cutout is used when the selected variant does not provide an image.
+- The floor masks are intentionally conservative at furniture bases. A future room photo with complex foreground furniture should ship with a more detailed mask rather than loosening the clamp.

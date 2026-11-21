@@ -4,7 +4,14 @@ import fs from 'node:fs';
 import { parseRoomPreview, setRoomPreview } from '../lib/variantDetails.js';
 import { parseCarpetSizeMeters } from '../lib/pricing.js';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared.js';
-import { clampFlatPosition, clampFloorPosition, getFlatPositionBounds, getRotatedFootprint } from '../lib/roomPreviewGeometry.js';
+import {
+  ROOM_PREVIEW_ROOMS,
+  applyHomography,
+  clampRugToFloor,
+  createFloorProjection,
+  projectRugCorners,
+  unprojectFloorPoint
+} from '../lib/roomPreviewGeometry.js';
 
 test('room preview metadata round-trips without disturbing product gallery entries', () => {
   const gallery = ['https://example.com/product.webp', '__ATB_DETAIL__{"color":"أحمر","pattern":"أصلية","image":"https://example.com/detail.webp"}'];
@@ -15,91 +22,73 @@ test('room preview metadata round-trips without disturbing product gallery entri
   assert.deepEqual(setRoomPreview(next, ''), gallery);
 });
 
-test('room preview generation is server-secret driven and the client uses the selected product asset', () => {
+test('room preview generation stays server-secret driven and the selected product asset is used', () => {
   const source = fs.readFileSync('lib/roomPreview.js', 'utf8');
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
   assert.match(source, /PHOTOROOM_API_KEY/);
   assert.match(source, /sdk\.photoroom\.com\/v1\/segment/);
   assert.match(studio, /getRoomPreviewImage/);
-  assert.match(studio, /dynamic\(\(\) => import\('\.\/RoomPreview3D'\)/);
-  assert.doesNotMatch(studio, /room-rug-preview\.webp/);
+  assert.doesNotMatch(studio, /RoomPreview3D|threeMode|WebGL|room-rug-preview\.webp/);
 });
 
-test('room preview does not invent a fixed image and prefers PhotoRoom output', () => {
+test('room preview prefers the real selected image and never invents a fixed rug', () => {
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '/api/media/r2/images/room-previews/a.webp', productImage: '/images/product.webp' }), '/api/media/r2/images/room-previews/a.webp');
   assert.equal(getRoomPreviewImage({ variantImage: '/api/media/r2/images/variants/red.webp', roomPreviewImage: '/api/media/r2/images/room-previews/a.webp', productImage: '/images/product.webp' }), '/api/media/r2/images/variants/red.webp');
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '/images/product.webp' }), '/images/product.webp');
   assert.equal(getRoomPreviewImage({ roomPreviewImage: '', productImage: '' }), '');
 });
 
-test('room preview restores the historical 3D controls and keeps the selected size visible', () => {
-  assert.deepEqual(parseCarpetSizeMeters('2*2.80'), { width: 2, length: 2.8, area: 5.6 });
+test('each bundled room has a calibrated floor and occlusion mask', () => {
+  assert.equal(ROOM_PREVIEW_ROOMS.length, 3);
+  for (const room of ROOM_PREVIEW_ROOMS) {
+    assert.equal(room.floorCorners.length, 4);
+    assert.equal(room.floorMask.length, 4);
+    assert.ok(room.horizonY > 0 && room.horizonY < 1);
+    assert.ok(room.fov > 0);
+    assert.ok(room.cameraHeight > 0);
+    assert.ok(room.floorBounds.minZ < room.floorBounds.maxZ);
+  }
+});
+
+test('floor projection round-trips screen and floor points', () => {
+  for (const room of ROOM_PREVIEW_ROOMS) {
+    const projection = createFloorProjection(room, 1440, 900);
+    const floorPoint = { x: 0.73, y: 3.86 };
+    const screenPoint = applyHomography(projection.matrix, floorPoint);
+    const restored = unprojectFloorPoint(room, 1440, 900, screenPoint);
+    assert.ok(Math.abs(restored.x - floorPoint.x) < 1e-7);
+    assert.ok(Math.abs(restored.z - floorPoint.y) < 1e-7);
+  }
+});
+
+test('rug projection creates floor perspective and gets larger toward the camera', () => {
+  const room = ROOM_PREVIEW_ROOMS[0];
+  const dimensions = { width: 1.8, length: 2.7 };
+  const back = projectRugCorners(room, 1440, 900, { x: 0, z: 2.35 }, dimensions, 0);
+  const front = projectRugCorners(room, 1440, 900, { x: 0, z: 4.7 }, dimensions, 0);
+  const backWidth = Math.abs(back[1].x - back[0].x);
+  const frontWidth = Math.abs(front[3].x - front[2].x);
+  assert.ok(frontWidth > backWidth);
+  assert.ok(back[0].y < back[3].y);
+});
+
+test('clamp keeps every rotated rug footprint inside the floor bounds', () => {
+  const room = ROOM_PREVIEW_ROOMS[1];
+  const dimensions = parseCarpetSizeMeters('2.8×3.8');
+  const position = clampRugToFloor({ x: 99, z: -99 }, dimensions, 37, room.floorBounds);
+  assert.ok(position.x <= room.floorBounds.maxX);
+  assert.ok(position.z >= room.floorBounds.minZ);
+  const corners = projectRugCorners(room, 390, 844, position, dimensions, 37);
+  assert.equal(corners.length, 4);
+  assert.ok(corners.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
+});
+
+test('room preview exposes one minimal photo-floor mode and accessible modal controls', () => {
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  assert.match(studio, /room-studio-actions-left/);
-  assert.match(studio, /room-studio-quiet/);
-  assert.match(studio, /threeMode/);
   assert.match(studio, /aria-modal="true"/);
-  assert.match(studio, /variantImage/);
-  assert.match(studio, /rugDimensions/);
-  assert.match(studio, /previewSizes/);
-});
-
-test('the lazy 3D scene uses the selected rug image with physical room controls', () => {
-  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
-  assert.doesNotMatch(scene, /GLTFLoader/);
-  assert.doesNotMatch(scene, /rug-template\.glb/);
-  assert.match(scene, /new THREE\.WebGLRenderer/);
-  assert.match(scene, /new THREE\.BoxGeometry/);
-  assert.match(scene, /alpha: true/);
-  assert.match(scene, /setClearColor\(0x000000, 0\)/);
-  assert.doesNotMatch(scene, /backdropRef|scene\.background/);
-  assert.match(scene, /room-studio-3d-controls/);
-  assert.match(scene, /زاوية النظر/);
-  assert.match(scene, /toDataURL/);
-  assert.match(scene, /bumpMap/);
-  assert.match(scene, /requestAnimationFrame/);
-});
-
-test('room preview clamps the rug to the image and floor edges after rotation', () => {
-  const bounds = getFlatPositionBounds({ stageWidth: 1000, stageHeight: 600, rugWidth: 500, rugHeight: 250, rotation: 45 });
-  const position = clampFlatPosition({ x: 99, y: -20 }, bounds);
-  assert.equal(position.x, bounds.maxX);
-  assert.equal(position.y, bounds.minY);
-  assert.ok(getRotatedFootprint(2, 3, 45).width > 3);
-
-  const floorPosition = clampFloorPosition({ x: 99, z: -99, roomWidth: 4, roomLength: 3, rugWidth: 2, rugLength: 2.9, rotation: 90, inset: .03 });
-  assert.ok(Math.abs(floorPosition.x) <= 0.52);
-  assert.ok(floorPosition.z >= -0.47);
-});
-
-test('room preview uses a real floor rotation instead of a skewing CSS perspective transform', () => {
-  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
-  assert.doesNotMatch(studio, /perspective\(1200px\)/);
-  assert.match(studio, /room-studio-rug-rotate-actions/);
-  assert.match(scene, /clampFloorPosition/);
-  assert.match(scene, /group\.rotation\.set\(0, \(rotation \* Math\.PI\) \/ 180, 0\)/);
-  assert.match(scene, /group\.position\.set\(next\.x, 0, next\.z\)/);
-  assert.match(scene, /createGroundedBox/);
-  assert.match(scene, /new THREE\.PlaneGeometry\(2, 2\.9\)/);
-  assert.match(scene, /rug\.rotation\.x = -Math\.PI \/ 2/);
-  assert.match(studio, /return \{ \.\.\.bounds, minY: floorY, maxY: floorY \}/);
-  assert.match(studio, /y: floorY/);
-});
-
-test('room preview clips the 3D overlay to the calibrated floor edge', () => {
-  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  const css = fs.readFileSync('app/clean-storefront.css', 'utf8');
-  assert.match(studio, /floorTop/);
-  assert.match(studio, /backgroundSize: 'cover'/);
-  assert.match(css, /clip-path:polygon\(0 var\(--room-floor-top/);
-});
-
-test('room preview uses one aligned room image for the transparent 3D export', () => {
-  const scene = fs.readFileSync('components/RoomPreview3D.js', 'utf8');
-  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
-  assert.match(scene, /drawCover\(context, room/);
-  assert.match(scene, /async toDataURL/);
-  assert.match(studio, /await room3dRef\.current\?\.toDataURL/);
-  assert.match(studio, /room3dRef\.current\?\.reset/);
+  assert.match(studio, /inert = true/);
+  assert.match(studio, /اسحب السجادة على الأرض/);
+  assert.match(studio, /اضغط على 4 زوايا الأرض/);
+  assert.match(studio, /cssMatrix3dForQuad/);
+  assert.doesNotMatch(studio, /قياس الصورة|zoomWithWheel|مشاركة|الوضع ثلاثي الأبعاد|الوضع المسطح/);
 });
