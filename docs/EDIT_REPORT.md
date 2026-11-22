@@ -159,3 +159,26 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - A free resize that exactly matches a real variant returns to that variant's normal price/CTA; every other size stays quote-only.
 - “Vertical axis” is implemented as floor-plane yaw in the existing perspective projection; the carpet never gains a height/Z lift.
 - AR/GLB was not added because this room-photo-only edit does not generate a reliable runtime model.
+
+## 2026-11-22 — Manasra-style room preview flow
+
+### What changed
+
+- Restored the interaction model verified on Manasra's live product viewer: the trigger opens a dedicated room chooser, customers can upload or drag in a room photo, open an Arabic photo-taking guide, scan a phone QR code, or pick an existing room preset.
+- Rebuilt the scene chrome to match the reference: one white icon toolbar for close, change room, rotate, reset, save, share, and order; a large white ellipse rotation control around the selected rug; right-side zoom in/out/fit controls; and a white product-and-size rail below the scene.
+- Mouse wheel now zooms the room canvas and right-click drag pans it, matching the reference behavior. Rug dragging, ring rotation, reset, save, share, size switching, and the custom-size WhatsApp quote remain functional.
+- Kept Atabeh's calibrated floor homography, real selected product/variant image, true variant dimensions, floor bounds, furniture occlusion masks, and custom-room calibration. This avoids Manasra's main weakness: the rug cannot be dragged outside the calibrated floor.
+- Added the missing shared SVG icons and updated static and browser tests for the chooser-first flow, large ring, zoom stack, toolbar, and custom sizing.
+
+### Measurements and verification
+
+- Product first-load JavaScript: 185 kB; shared first-load JavaScript: 103 kB. No dependency or WebGL/Three.js bundle was added.
+- `npm run lint` — passed; existing `<img>`, deprecated `next lint`, and multiple-lockfile warnings remain.
+- `npm run build` — passed and generated all 43 pages. Expected local `DATABASE_URL_NOT_CONFIGURED` fallback messages appeared during prerendering.
+- `node --test tests/*.test.mjs` — 79 passed.
+
+### Assumptions
+
+- The repository contains three calibrated room presets, so the chooser uses those three real assets rather than inventing the additional Manasra rooms.
+- The custom-size quote flow remains an Atabeh extension. It never invents a price and appears only when dimensions no longer match a real variant.
+- Manasra attribution/branding was intentionally not copied; only the customer interaction and layout were reproduced.

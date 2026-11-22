@@ -2,6 +2,7 @@
 
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from './Icons';
 import { calculateCarpetPrice, parseCarpetSizeMeters } from '../lib/pricing';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared';
 import {
@@ -22,6 +23,8 @@ const CUSTOM_BOUNDS = { minX: -2.45, maxX: 2.45, minZ: 0.75, maxZ: 6.1 };
 const MIN_RUG_METERS = 0.5;
 const MAX_RUG_METERS = 6;
 const HANDLE_IDLE_MS = 2500;
+const MIN_SCENE_SCALE = 1;
+const MAX_SCENE_SCALE = 1.35;
 
 function parsePreviewSize(value) {
   return parseCarpetSizeMeters(value) || DEFAULT_RUG_SIZE;
@@ -138,9 +141,11 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const [customImage, setCustomImage] = useState('');
   const [customRoom, setCustomRoom] = useState(null);
   const [calibrationPoints, setCalibrationPoints] = useState([]);
-  const [showRooms, setShowRooms] = useState(false);
+  const [screen, setScreen] = useState('choose');
   const [position, setPosition] = useState(ROOM_PREVIEW_ROOMS[0].initial);
   const [rotation, setRotation] = useState(0);
+  const [sceneScale, setSceneScale] = useState(MIN_SCENE_SCALE);
+  const [sceneOffset, setSceneOffset] = useState({ x: 0, y: 0 });
   const [customDimensions, setCustomDimensions] = useState(null);
   const [selected, setSelected] = useState(true);
   const [handlesVisible, setHandlesVisible] = useState(true);
@@ -163,6 +168,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const dragRef = useRef(null);
   const rotationDragRef = useRef(null);
   const resizeDragRef = useRef(null);
+  const scenePanRef = useRef(null);
   const idleTimerRef = useRef(null);
   const dimensionAnimationRef = useRef(null);
   const frameRef = useRef(0);
@@ -202,6 +208,21 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       dimension: { x: nearEdge.x, y: nearEdge.y + 54 }
     };
   }, [rugPoints]);
+  const rotationRing = useMemo(() => {
+    if (rugPoints.length !== 4) return null;
+    const bounds = rugPoints.reduce((result, point) => ({
+      minX: Math.min(result.minX, point.x),
+      minY: Math.min(result.minY, point.y),
+      maxX: Math.max(result.maxX, point.x),
+      maxY: Math.max(result.maxY, point.y)
+    }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+    return {
+      left: (bounds.minX + bounds.maxX) / 2,
+      top: (bounds.minY + bounds.maxY) / 2,
+      width: Math.min(Math.max(220, bounds.maxX - bounds.minX + 180), Math.max(220, stageSize.width - 24)),
+      height: Math.min(Math.max(130, (bounds.maxY - bounds.minY) * 0.72 + 130), Math.max(130, stageSize.height * 0.62))
+    };
+  }, [rugPoints, stageSize.height, stageSize.width]);
   const maskPath = useMemo(() => {
     if (!roomReady) return 'none';
     const mask = activeRoom.floorMask || activeRoom.floorCorners;
@@ -226,6 +247,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     const initial = activeRoom.initial || { x: 0, z: 4.1, rotation: 0 };
     setPosition({ x: initial.x, z: initial.z });
     setRotation(initial.rotation || 0);
+    setSceneScale(MIN_SCENE_SCALE);
+    setSceneOffset({ x: 0, y: 0 });
     setCustomDimensions(null);
     setSelected(true);
     setDimensionPopoverOpen(false);
@@ -296,7 +319,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     const observer = new ResizeObserver(measure);
     observer.observe(stageRef.current);
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, screen]);
 
   useEffect(() => {
     if (!open || !roomImage) return undefined;
@@ -399,11 +422,13 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setCustomRoom(null);
     setPosition(ROOM_PREVIEW_ROOMS[0].initial);
     setRotation(0);
+    setSceneScale(MIN_SCENE_SCALE);
+    setSceneOffset({ x: 0, y: 0 });
     setCustomDimensions(null);
     setSelected(true);
     setHandlesVisible(true);
     setHintVisible(true);
-    setShowRooms(false);
+    setScreen('choose');
     setNotice('');
     setOpen(true);
   }
@@ -416,15 +441,16 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setRoom(nextRoom);
     setPosition(nextRoom.initial);
     setRotation(nextRoom.initial.rotation || 0);
+    setSceneScale(MIN_SCENE_SCALE);
+    setSceneOffset({ x: 0, y: 0 });
     setCustomDimensions(null);
     setSelected(true);
     setHandlesVisible(true);
     setHintVisible(true);
-    setShowRooms(false);
+    setScreen('scene');
   }
 
-  function chooseFile(event) {
-    const file = event.target.files?.[0];
+  function chooseFileObject(file) {
     if (!file?.type.startsWith('image/')) return;
     if (customImage) URL.revokeObjectURL(customImage);
     const url = URL.createObjectURL(file);
@@ -442,15 +468,26 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       setCalibrationPoints([]);
       setPosition({ x: 0, z: 4.1 });
       setRotation(0);
+      setSceneScale(MIN_SCENE_SCALE);
+      setSceneOffset({ x: 0, y: 0 });
       setCustomDimensions(null);
       setSelected(true);
       setHandlesVisible(true);
-      setShowRooms(false);
+      setScreen('scene');
       setNotice('');
     };
     image.onerror = () => URL.revokeObjectURL(url);
     image.src = url;
+  }
+
+  function chooseFile(event) {
+    chooseFileObject(event.target.files?.[0]);
     event.target.value = '';
+  }
+
+  function dropRoomPhoto(event) {
+    event.preventDefault();
+    chooseFileObject(event.dataTransfer.files?.[0]);
   }
 
   function pointerInStage(event) {
@@ -459,11 +496,17 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   function scenePointFromStage(point) {
-    return point;
+    if (!point) return null;
+    const centerX = stageSize.width / 2;
+    const centerY = stageSize.height / 2;
+    return {
+      x: centerX + (point.x - centerX - sceneOffset.x) / sceneScale,
+      y: centerY + (point.y - centerY - sceneOffset.y) / sceneScale
+    };
   }
 
   function rotationCenter() {
-    return handlePoints?.center || { x: stageSize.width / 2, y: stageSize.height / 2 };
+    return rotationRing ? { x: rotationRing.left, y: rotationRing.top } : handlePoints?.center || { x: stageSize.width / 2, y: stageSize.height / 2 };
   }
 
   function normalizedRotation(value) {
@@ -504,6 +547,20 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setRotationActive(false);
     showHandles();
     releasePointer(event.currentTarget, event.pointerId);
+  }
+
+  function nudgeRotation(delta) {
+    setRotation((current) => snapRotation(current + delta));
+    setHintVisible(false);
+  }
+
+  function zoomScene(delta) {
+    setSceneScale((current) => Math.min(MAX_SCENE_SCALE, Math.max(MIN_SCENE_SCALE, Number((current + delta).toFixed(2)))));
+  }
+
+  function fitScene() {
+    setSceneScale(MIN_SCENE_SCALE);
+    setSceneOffset({ x: 0, y: 0 });
   }
 
   function onResizeHandleDown(event) {
@@ -548,12 +605,16 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   function onWheel(event) {
     if (!roomReady) return;
     event.preventDefault();
-    showHandles();
-    const factor = Math.exp(-event.deltaY * 0.001);
-    applyDimensions({ width: rugDimensions.width * factor, length: rugDimensions.length * factor });
+    zoomScene(event.deltaY < 0 ? 0.08 : -0.08);
   }
 
   function onPointerDown(event) {
+    if (event.button === 2) {
+      event.preventDefault();
+      scenePanRef.current = { x: event.clientX, y: event.clientY, offset: sceneOffset };
+      capturePointer(event.currentTarget, event.pointerId);
+      return;
+    }
     const point = scenePointFromStage(pointerInStage(event));
     if (!point) return;
     if (!roomReady && customRoom) {
@@ -595,6 +656,15 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   function onPointerMove(event) {
+    if (scenePanRef.current) {
+      const nextX = scenePanRef.current.offset.x + event.clientX - scenePanRef.current.x;
+      const nextY = scenePanRef.current.offset.y + event.clientY - scenePanRef.current.y;
+      setSceneOffset({
+        x: Math.max(-stageSize.width * 0.18, Math.min(stageSize.width * 0.18, nextX)),
+        y: Math.max(-stageSize.height * 0.18, Math.min(stageSize.height * 0.18, nextY))
+      });
+      return;
+    }
     if (rotationDragRef.current) {
       onRotateHandleMove(event);
       return;
@@ -626,6 +696,10 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   function onPointerUp(event) {
+    if (scenePanRef.current) {
+      scenePanRef.current = null;
+      releasePointer(event.currentTarget, event.pointerId);
+    }
     pointersRef.current.delete(event.pointerId);
     if (pointersRef.current.size < 2) gestureRef.current = null;
     if (pointersRef.current.size === 0) dragRef.current = null;
@@ -687,116 +761,141 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     }
   }
 
+  async function sharePreview() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product?.name || 'معاينة السجادة', text: 'شاهد هذه السجادة في غرفتك', url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setNotice('تم نسخ رابط المعاينة');
+      }
+    } catch {
+      setNotice('يمكنك مشاركة الرابط من جهازك');
+    }
+  }
+
   if (!rugImage) return null;
 
   const customWhatsAppHref = `https://wa.me/972599085646?text=${encodeURIComponent(`مرحباً، أريد ${product?.name || 'السجادة'} بمقاس ${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م. ${typeof window === 'undefined' ? '' : window.location.href}`)}`;
+  const previewUrl = typeof window === 'undefined' ? 'https://atabeh.ps' : window.location.href;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(previewUrl)}`;
   const degreeLabel = `${Math.round(normalizedRotation(rotation))}°`;
 
   const viewer = open && portalNode ? createPortal(
     <div className="floor-preview-backdrop" onPointerDown={(event) => event.target === event.currentTarget && setOpen(false)}>
-      <section className="floor-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="floor-preview-title">
+      <section className={`floor-preview-dialog floor-preview-${screen}`} role="dialog" aria-modal="true" aria-labelledby="floor-preview-title">
         <header className="floor-preview-toolbar">
           <div className="floor-preview-toolbar-actions">
-            <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="إغلاق المعاينة" title="إغلاق"><span className="floor-preview-icon">×</span></button>
+            {screen === 'guide' ? <button ref={closeRef} type="button" onClick={() => setScreen('choose')} aria-label="العودة لاختيار الغرفة"><Icon name="chevron" size={18} /><span className="floor-preview-label">عودة</span></button> : <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="إغلاق المعاينة"><Icon name="close" size={18} /><span className="floor-preview-label">إغلاق</span></button>}
+            {screen === 'scene' && <>
+              <button type="button" onClick={() => setScreen('choose')} aria-label="تغيير الغرفة"><Icon name="home" size={18} /><span className="floor-preview-label">تغيير الغرفة</span></button>
+              <button type="button" onClick={() => nudgeRotation(15)} aria-label="تدوير السجادة"><Icon name="rotate" size={18} /><span className="floor-preview-label">تدوير</span></button>
+              <button type="button" onClick={reset} aria-label="إعادة ضبط السجادة"><Icon name="reset" size={18} /><span className="floor-preview-label">إعادة ضبط</span></button>
+              <button type="button" onClick={saveImage} aria-label="حفظ صورة المعاينة"><Icon name="download" size={18} /><span className="floor-preview-label">حفظ الصورة</span></button>
+              <button type="button" onClick={sharePreview} aria-label="مشاركة المعاينة"><Icon name="share" size={18} /><span className="floor-preview-label">مشاركة</span></button>
+            </>}
             <span className="floor-preview-toolbar-spacer" aria-hidden="true" />
-            <button type="button" onClick={() => setShowRooms((value) => !value)} aria-expanded={showRooms} aria-label="تغيير الغرفة" title="تغيير الغرفة"><span className="floor-preview-icon">⌂</span></button>
-            <button type="button" onClick={reset} aria-label="إعادة ضبط السجادة" title="إعادة ضبط"><span className="floor-preview-icon">↶</span></button>
-            <button type="button" onClick={saveImage} aria-label="حفظ صورة المعاينة" title="حفظ الصورة"><span className="floor-preview-icon">↓</span></button>
+            {screen !== 'guide' && <button type="button" className="floor-preview-toolbar-order" onClick={onOrder}><Icon name="cart" size={18} /><span>اطلب الآن</span></button>}
           </div>
         </header>
 
-        <div
-          ref={stageRef}
-          className="floor-preview-stage"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onWheel={onWheel}
-          aria-label={`معاينة ${product?.name || 'السجادة'} على أرضية ${activeRoom.label}`}
-        >
-          <div className="floor-preview-scene" style={{ backgroundImage: `url(${roomImage})`, '--room-tone': roomTone }}>
-            {showRooms && <aside className="floor-preview-room-tray" aria-label="اختيار الغرفة" onPointerDown={(event) => event.stopPropagation()}>
-              {ROOM_PREVIEW_ROOMS.map((item) => <button type="button" key={item.id} className={room.id === item.id && !customRoom ? 'selected' : ''} onClick={() => chooseRoom(item)}>
-                <img src={item.image} alt="" /><span>{item.label}</span>
-              </button>)}
-              <button type="button" className={customRoom ? 'selected' : ''} onClick={() => fileRef.current?.click()}><span className="floor-preview-upload-icon">＋</span><span>ارفع صورة غرفتك</span></button>
-              <input ref={fileRef} type="file" accept="image/*" onChange={chooseFile} hidden />
-            </aside>}
+        {screen === 'choose' && <main className="floor-preview-chooser">
+          <section className="floor-preview-upload-panel">
+            <h2 id="floor-preview-title">شاهد هذه السجادة في غرفتك</h2>
+            <button type="button" className="floor-preview-upload-drop" onClick={() => fileRef.current?.click()} onDrop={dropRoomPhoto} onDragOver={(event) => event.preventDefault()}>
+              <Icon name="image" size={42} />
+              <strong>اسحب صورة غرفتك إلى هنا</strong>
+              <span>أو اختر صورة من جهازك</span>
+            </button>
+            <button type="button" className="floor-preview-photo-guide-link" onClick={() => setScreen('guide')}>كيف تلتقط الصورة المناسبة؟</button>
+            <div className="floor-preview-qr-card">
+              <img src={qrUrl} alt="رمز QR لفتح المعاينة على الهاتف" />
+              <strong>تابع على هاتفك</strong>
+              <span>امسح الرمز بكاميرا الهاتف</span>
+            </div>
+          </section>
+          <section className="floor-preview-presets" aria-label="غرف جاهزة">
+            <h3>أو جرّب إحدى غرفنا</h3>
+            <div>{ROOM_PREVIEW_ROOMS.map((item) => <button type="button" key={item.id} onClick={() => chooseRoom(item)}>
+              <img src={item.image} alt={item.label} /><span>{item.label}</span>
+            </button>)}</div>
+          </section>
+        </main>}
 
-            {!roomReady && customRoom && <div className="floor-preview-calibration" onPointerDown={(event) => event.stopPropagation()}>
-              <strong>اضغط على 4 زوايا الأرض</strong>
-              <span>{['الخلف يسار', 'الخلف يمين', 'الأمام يمين', 'الأمام يسار'][calibrationPoints.length] || 'تم'}</span>
-              <small>{calibrationPoints.length}/4</small>
-            </div>}
-            {calibrationStagePoints.map((point, index) => <i key={`${point.x}-${point.y}`} className="floor-preview-calibration-point" style={{ left: point.x, top: point.y }}>{index + 1}</i>)}
+        {screen === 'guide' && <main className="floor-preview-guide">
+          <h2 id="floor-preview-title">كيف تصوّر غرفتك؟</h2>
+          <ul>
+            <li>قف في زاوية الغرفة أو عند الباب.</li>
+            <li>أمسك الهاتف بارتفاع الصدر مع ميل خفيف للأسفل.</li>
+            <li>اجعل النصف السفلي من الصورة أرضية مفتوحة.</li>
+            <li>استخدم إضاءة جيدة وثبّت يدك.</li>
+          </ul>
+          <div className="floor-preview-guide-grid">
+            <figure className="is-good"><img src="/images/room-living.webp" alt="صورة مناسبة من زاوية الغرفة" /><figcaption><b>مناسب</b><span>من الزاوية والأرضية واضحة</span></figcaption></figure>
+            <figure className="is-good"><img src="/images/room-bedroom.webp" alt="صورة مناسبة بأرضية مفتوحة" /><figcaption><b>مناسب</b><span>مساحة مفتوحة أمام الكاميرا</span></figcaption></figure>
+            <figure className="is-bad crop-high"><img src="/images/room-living.webp" alt="صورة غير مناسبة موجهة للجدار" /><figcaption><b>غير مناسب</b><span>الجدار ظاهر ولا توجد أرضية كافية</span></figcaption></figure>
+            <figure className="is-bad crop-low"><img src="/images/room-majlis.webp" alt="صورة غير مناسبة قريبة من الأرض" /><figcaption><b>غير مناسب</b><span>قريبة جداً أو موجهة للأرض</span></figcaption></figure>
+            <figure className="is-bad is-dark"><img src="/images/room-bedroom.webp" alt="صورة مظلمة غير مناسبة" /><figcaption><b>غير مناسب</b><span>مظلمة أو شديدة السطوع</span></figcaption></figure>
+            <figure className="is-bad is-blur"><img src="/images/room-living.webp" alt="صورة ضبابية غير مناسبة" /><figcaption><b>غير مناسب</b><span>ضبابية أو منخفضة الدقة</span></figcaption></figure>
+          </div>
+          <button type="button" className="floor-preview-guide-upload" onClick={() => fileRef.current?.click()}><Icon name="image" size={19} /> اختر صورة</button>
+        </main>}
 
-            {roomReady && <div className="floor-preview-floor-mask" style={{ clipPath: maskPath }}>
-              <div className="floor-preview-floor-shade" aria-hidden="true" />
-              <div className="floor-preview-floor-light" aria-hidden="true" />
-              <div className="floor-preview-rug-shadow" style={{ transform: rugTransform }} />
-              <div className="floor-preview-rug" style={{ transform: rugTransform, '--rug-tone': roomTone }}>
-                <img src={rugImage} alt={`${product?.name || 'السجادة'} على أرضية الغرفة`} draggable="false" />
-                <span aria-hidden="true" />
-              </div>
-            </div>}
-
-            {roomReady && selected && handlesVisible && handlePoints && <>
-              <button type="button" className={`floor-preview-handle floor-preview-rotate-handle${rotationActive ? ' active' : ''}`} style={{ left: handlePoints.rotate.x, top: handlePoints.rotate.y }} onPointerDown={onRotateHandleDown} onPointerMove={onRotateHandleMove} onPointerUp={onRotateHandleUp} onPointerCancel={onRotateHandleUp} onPointerEnter={showHandles} onPointerLeave={showHandles} aria-label="تدوير السجادة" title="تدوير السجادة">
-                <span className="floor-preview-handle-visual" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.4 8.2A6.5 6.5 0 1 1 6.8 16M7.4 8.2V4.7M7.4 8.2h3.5" /></svg></span>
-              </button>
-              {rotationActive && <span className="floor-preview-degree-label" style={{ left: handlePoints.rotate.x, top: handlePoints.rotate.y }}>{degreeLabel}</span>}
-              <button type="button" className="floor-preview-handle floor-preview-resize-handle" style={{ left: handlePoints.resize.x, top: handlePoints.resize.y }} onPointerDown={onResizeHandleDown} onPointerMove={onResizeHandleMove} onPointerUp={onResizeHandleUp} onPointerCancel={onResizeHandleUp} onPointerEnter={showHandles} onPointerLeave={showHandles} aria-label="تغيير حجم السجادة" title="تغيير الحجم">
-                <span className="floor-preview-handle-visual" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m7 17 10-10M8 7H5v3M16 17h3v-3" /></svg></span>
-              </button>
-              <button type="button" className="floor-preview-dimension-label" style={{ left: handlePoints.dimension.x, top: handlePoints.dimension.y }} onPointerDown={(event) => event.stopPropagation()} onClick={openDimensionPopover} aria-expanded={dimensionPopoverOpen} aria-label="إدخال المقاس">{formatMeasurement(rugDimensions.width)} × {formatMeasurement(rugDimensions.length)} م</button>
-              {dimensionPopoverOpen && <div className="floor-preview-dimension-popover" onPointerDown={(event) => event.stopPropagation()}>
-                <strong>أدخل المقاس</strong>
-                <div><label>العرض<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.width} onChange={(event) => setDimensionDraft((value) => ({ ...value, width: event.target.value }))} /></label><b>×</b><label>الطول<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.length} onChange={(event) => setDimensionDraft((value) => ({ ...value, length: event.target.value }))} /></label></div>
-                <button type="button" className="floor-preview-lock" onClick={() => setLockDimensions((value) => !value)}>{lockDimensions ? 'مقفل' : 'حر'}</button>
-                <button type="button" className="floor-preview-apply" onClick={applyDimensionDraft}>تطبيق</button>
+        {screen === 'scene' && <>
+          <div ref={stageRef} className="floor-preview-stage" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onWheel={onWheel} onContextMenu={(event) => event.preventDefault()} aria-label={`معاينة ${product?.name || 'السجادة'} على أرضية ${activeRoom.label}`}>
+            <div className="floor-preview-scene" style={{ backgroundImage: `url(${roomImage})`, '--room-tone': roomTone, '--scene-scale': sceneScale, '--scene-x': `${sceneOffset.x}px`, '--scene-y': `${sceneOffset.y}px` }}>
+              {!roomReady && customRoom && <div className="floor-preview-calibration" onPointerDown={(event) => event.stopPropagation()}>
+                <strong>ثبّت مستوى الأرضية</strong>
+                <span>اضغط على الزوايا: {['الخلف يسار', 'الخلف يمين', 'الأمام يمين', 'الأمام يسار'][calibrationPoints.length] || 'تم'}</span>
+                <small>{calibrationPoints.length}/4</small>
               </div>}
-            </>}
-
-            {roomReady && <p className={`floor-preview-hint ${hintVisible ? '' : 'hidden'}`}>اسحب السجادة على الأرض · استخدم السهم للتدوير</p>}
+              {calibrationStagePoints.map((point, index) => <i key={`${point.x}-${point.y}`} className="floor-preview-calibration-point" style={{ left: point.x, top: point.y }}>{index + 1}</i>)}
+              {roomReady && <div className="floor-preview-floor-mask" style={{ clipPath: maskPath }}>
+                <div className="floor-preview-floor-shade" aria-hidden="true" />
+                <div className="floor-preview-floor-light" aria-hidden="true" />
+                <div className="floor-preview-rug-shadow" style={{ transform: rugTransform }} />
+                <div className="floor-preview-rug" style={{ transform: rugTransform, '--rug-tone': roomTone }}><img src={rugImage} alt={`${product?.name || 'السجادة'} على أرضية الغرفة`} draggable="false" /><span aria-hidden="true" /></div>
+              </div>}
+              {roomReady && selected && rotationRing && <div className="floor-preview-rotation-ring" style={{ left: rotationRing.left, top: rotationRing.top, width: rotationRing.width, height: rotationRing.height }} onPointerDown={onRotateHandleDown} onPointerMove={onRotateHandleMove} onPointerUp={onRotateHandleUp} onPointerCancel={onRotateHandleUp} aria-label="حلقة تدوير السجادة">
+                <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => nudgeRotation(-15)} aria-label="تدوير إلى اليسار"><Icon name="chevron" size={19} /></button>
+                {rotationActive && <span className="floor-preview-degree-label">{degreeLabel}</span>}
+                <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => nudgeRotation(15)} aria-label="تدوير إلى اليمين"><Icon name="chevron" size={19} /></button>
+              </div>}
+              {roomReady && <div className="floor-preview-zoom-controls" onPointerDown={(event) => event.stopPropagation()}>
+                <button type="button" onClick={() => zoomScene(0.1)} aria-label="تكبير"><Icon name="plus" size={19} /></button>
+                <button type="button" onClick={() => zoomScene(-0.1)} aria-label="تصغير"><Icon name="minus" size={19} /></button>
+                <button type="button" onClick={fitScene} aria-label="ملاءمة"><Icon name="fit" size={18} /></button>
+              </div>}
+              {roomReady && <p className={`floor-preview-hint ${hintVisible ? '' : 'hidden'}`}>اسحب السجادة لتحريكها · دوّرها من الحلقة · استخدم العجلة للتكبير</p>}
+            </div>
+            {notice && <p className="floor-preview-notice" role="status">{notice}</p>}
           </div>
-          {notice && <p className="floor-preview-notice" role="status">{notice}</p>}
-        </div>
-
-        <footer className="floor-preview-bottom">
-          <div className="floor-preview-product">
-            <img src={rugImage} alt="" />
-            <div><strong id="floor-preview-title">{product?.name || 'سجادة منار العتبة'}</strong><span>{isCustomSize ? 'السعر حسب المقاس' : `${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م`}</span></div>
-          </div>
-          <div className="floor-preview-sizes" aria-label="اختر المقاس">
-            <span className="floor-preview-size-label">المقاس</span>
-            {previewSizes.map((size) => <button type="button" key={size} className={matchingSize === size ? 'selected' : ''} onClick={() => chooseSize(size)}>
-              <b>{size}</b>{sizeDetails.get(size) && <small>{sizeDetails.get(size)}</small>}
-            </button>)}
-            {isCustomSize && <button type="button" className="floor-preview-custom-size selected" onClick={() => setDimensionPopoverOpen(true)}><b>مقاس خاص</b><small>حسب الطلب</small></button>}
-            {isCustomSize && <button type="button" className="floor-preview-reset-size" onClick={resetCustomSize}>العودة للمقاس الأصلي</button>}
-          </div>
-          <div className="floor-preview-bottom-action">
-            <span className="floor-preview-price">{isCustomSize ? 'السعر حسب المقاس · اطلب عبر واتساب' : sizeDetails.get(matchingSize || selectedSize) || ''}</span>
-            {isCustomSize ? <a className="floor-preview-order" href={customWhatsAppHref} target="_blank" rel="noreferrer" onClick={() => setNotice('تم فتح واتساب')}>اطلب عبر واتساب</a> : <button type="button" className="floor-preview-order" onClick={onOrder}>اطلب الآن</button>}
-          </div>
-        </footer>
+          <footer className="floor-preview-bottom">
+            <div className="floor-preview-product"><img src={rugImage} alt="" /><div><strong id="floor-preview-title">{product?.name || 'سجادة منار العتبة'}</strong><span>{isCustomSize ? 'السعر حسب المقاس' : `${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م`}</span></div></div>
+            <div className="floor-preview-sizes" aria-label="اختر المقاس"><span className="floor-preview-size-label">المقاس:</span>{previewSizes.map((size) => <button type="button" key={size} className={matchingSize === size ? 'selected' : ''} onClick={() => chooseSize(size)}><b>{size}</b>{sizeDetails.get(size) && <small>{sizeDetails.get(size)}</small>}</button>)}<button type="button" className={isCustomSize ? 'floor-preview-custom-size selected' : 'floor-preview-custom-size'} onClick={openDimensionPopover}><b>مقاس خاص</b><small>أدخل القياس</small></button>{isCustomSize && <button type="button" className="floor-preview-reset-size" onClick={resetCustomSize}>العودة للمقاس الأصلي</button>}</div>
+            {isCustomSize && <div className="floor-preview-bottom-action"><span className="floor-preview-price">السعر حسب المقاس</span><a className="floor-preview-order" href={customWhatsAppHref} target="_blank" rel="noreferrer">اطلب عبر واتساب</a></div>}
+            {dimensionPopoverOpen && <div className="floor-preview-dimension-popover" onPointerDown={(event) => event.stopPropagation()}><strong>أدخل المقاس بالمتر</strong><div><label>العرض<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.width} onChange={(event) => setDimensionDraft((value) => ({ ...value, width: event.target.value }))} /></label><b>×</b><label>الطول<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.length} onChange={(event) => setDimensionDraft((value) => ({ ...value, length: event.target.value }))} /></label></div><button type="button" className="floor-preview-lock" onClick={() => setLockDimensions((value) => !value)}>{lockDimensions ? 'مقفل' : 'حر'}</button><button type="button" className="floor-preview-apply" onClick={applyDimensionDraft}>تطبيق</button></div>}
+          </footer>
+        </>}
+        <input ref={fileRef} type="file" accept="image/*" onChange={chooseFile} hidden />
       </section>
       <style jsx global>{`
-        .floor-preview-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin-top:16px;padding:10px 14px;border:1px solid #d8b86e;border-radius:16px;background:#28211d;color:#fff;text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(42,31,24,.16);transition:transform .2s ease,box-shadow .2s ease}.floor-preview-trigger:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(42,31,24,.22)}.floor-preview-trigger>span:first-child{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(216,184,110,.16);color:#f0ce7d;font-size:24px}.floor-preview-trigger div{display:grid;gap:2px;flex:1}.floor-preview-trigger strong{font-size:15px}.floor-preview-trigger small{color:#d8cbbc;font-size:11px}.floor-preview-trigger>span:last-child{color:#f0ce7d;font-size:22px}
-        .floor-preview-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:rgba(12,10,9,.8);direction:rtl}
-        .floor-preview-dialog{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(1240px,calc(100vw - 32px));height:min(860px,calc(100svh - 32px));overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:#171310;box-shadow:0 28px 80px rgba(0,0,0,.4);color:#fff}
-        .floor-preview-toolbar{z-index:8;display:flex;align-items:center;min-height:56px;padding:6px 12px;background:rgba(26,22,19,.82);backdrop-filter:blur(16px);color:#fff}.floor-preview-toolbar-actions{display:flex;align-items:center;width:100%;gap:2px;direction:ltr}.floor-preview-toolbar-spacer{flex:1}.floor-preview-toolbar button{display:grid;place-items:center;width:48px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:#fff;font:inherit;cursor:pointer}.floor-preview-toolbar button:hover,.floor-preview-toolbar button:focus-visible{background:rgba(255,255,255,.1);outline:0}.floor-preview-toolbar button:focus-visible{box-shadow:0 0 0 2px rgba(240,206,125,.7)}.floor-preview-icon{font-size:22px;line-height:1}.floor-preview-stage{position:relative;min-height:0;overflow:hidden;background:#1a1715;touch-action:none;user-select:none}.floor-preview-stage::after{position:absolute;inset:0;z-index:6;pointer-events:none;content:"";background:linear-gradient(180deg,rgba(0,0,0,.04),transparent 32%,rgba(0,0,0,.1))}
-        .floor-preview-scene{position:absolute;inset:0;background-position:center;background-size:cover;will-change:transform}.floor-preview-floor-mask{position:absolute;inset:0;z-index:2;pointer-events:auto}.floor-preview-floor-shade,.floor-preview-floor-light{position:absolute;inset:0;pointer-events:none}.floor-preview-floor-shade{background:linear-gradient(150deg,rgba(70,42,24,.18),transparent 38%,rgba(32,20,13,.32));mix-blend-mode:multiply}.floor-preview-floor-light{background:radial-gradient(ellipse at 65% 28%,rgba(255,241,205,.26),transparent 52%);mix-blend-mode:screen;opacity:.75}
-        .floor-preview-rug,.floor-preview-rug-shadow{position:absolute;top:0;left:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform;pointer-events:none}.floor-preview-rug-shadow{background:rgba(28,19,13,.3);filter:blur(14px);opacity:.72}.floor-preview-rug{filter:brightness(1.02) saturate(.92);isolation:isolate}.floor-preview-rug img{display:block;width:100%;height:100%;object-fit:fill;mix-blend-mode:multiply;pointer-events:none}.floor-preview-rug span{position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 42%,var(--rug-tone));mix-blend-mode:soft-light;pointer-events:none}
-        .floor-preview-handle{position:absolute;z-index:8;display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:transparent;transform:translate(-50%,-50%);cursor:grab;pointer-events:auto;transition:opacity .2s ease,transform .2s ease}.floor-preview-handle:active{cursor:grabbing}.floor-preview-handle:hover,.floor-preview-handle:focus-visible,.floor-preview-handle.active{transform:translate(-50%,-50%) scale(1.1);outline:0}.floor-preview-handle:focus-visible{box-shadow:0 0 0 2px rgba(240,206,125,.8)}.floor-preview-handle-visual{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 6px 16px rgba(0,0,0,.14);color:#fff}.floor-preview-handle-visual svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.floor-preview-degree-label{position:absolute;z-index:9;pointer-events:none;padding:4px 7px;border-radius:8px;background:rgba(20,16,13,.78);backdrop-filter:blur(10px);color:#fff;font-size:11px;transform:translate(-50%,30px)}
-        .floor-preview-dimension-label{position:absolute;z-index:8;min-height:30px;padding:5px 9px;border:0;border-radius:9px;background:rgba(20,16,13,.72);backdrop-filter:blur(10px);color:#fff;font:inherit;font-size:11px;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto}.floor-preview-dimension-label:hover,.floor-preview-dimension-label:focus-visible{background:rgba(34,27,22,.9);outline:0;box-shadow:0 0 0 1px rgba(240,206,125,.65)}.floor-preview-dimension-popover{position:absolute;z-index:12;left:50%;top:calc(50% + 26px);display:grid;gap:8px;min-width:220px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(28,23,19,.94);backdrop-filter:blur(16px);color:#fff;transform:translateX(-50%);pointer-events:auto}.floor-preview-dimension-popover strong{font-size:12px}.floor-preview-dimension-popover>div{display:flex;align-items:end;gap:6px}.floor-preview-dimension-popover label{display:grid;gap:4px;color:#d6ccc2;font-size:10px}.floor-preview-dimension-popover input{width:76px;min-height:34px;padding:4px 7px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font:inherit}.floor-preview-dimension-popover b{padding-bottom:8px}.floor-preview-lock,.floor-preview-apply{min-height:34px;border-radius:8px;font:inherit;cursor:pointer}.floor-preview-lock{border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff}.floor-preview-apply{border:0;background:#e4bf67;color:#2a211b;font-weight:800}
-        .floor-preview-room-tray{position:absolute;z-index:9;top:12px;right:70px;display:flex;gap:8px;max-width:calc(100% - 88px);overflow:auto;padding:8px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(28,23,19,.92);backdrop-filter:blur(16px);scrollbar-width:none}.floor-preview-room-tray button{flex:0 0 108px;overflow:hidden;padding:0 0 8px;border:1px solid transparent;border-radius:11px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.floor-preview-room-tray button.selected{border-color:#d8b86e}.floor-preview-room-tray img{display:block;width:100%;height:58px;object-fit:cover}.floor-preview-room-tray span{display:block;padding-top:6px;font-size:10px}.floor-preview-room-tray .floor-preview-upload-icon{display:grid;height:58px;place-items:center;padding:0;background:rgba(255,255,255,.08);font-size:24px}
-        .floor-preview-hint{position:absolute;z-index:7;bottom:18px;left:50%;margin:0;padding:9px 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(32,25,20,.72);backdrop-filter:blur(10px);color:#fff;font-size:12px;transform:translateX(-50%);transition:opacity .45s ease;white-space:nowrap}.floor-preview-hint.hidden{opacity:0;pointer-events:none}
-        .floor-preview-bottom{display:grid;grid-template-columns:minmax(170px,auto) minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;background:rgba(26,22,19,.88);backdrop-filter:blur(16px);color:#fff}.floor-preview-product{display:flex;align-items:center;gap:10px;min-width:0}.floor-preview-product>img{width:54px;height:44px;border-radius:8px;object-fit:cover}.floor-preview-product strong,.floor-preview-product span{display:block}.floor-preview-product strong{font-size:13px}.floor-preview-product span{margin-top:2px;color:#cfc3b8;font-size:10px}.floor-preview-sizes{display:flex;align-items:center;gap:7px;min-width:0;overflow:auto;scrollbar-width:none}.floor-preview-size-label{flex:0 0 auto;color:#cfc3b8;font-size:12px}.floor-preview-sizes button{flex:0 0 auto;min-height:44px;padding:6px 12px;border:1px solid transparent;border-radius:11px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}.floor-preview-sizes button.selected{border-color:#e4bf67;background:rgba(228,191,103,.2)}.floor-preview-sizes b,.floor-preview-sizes small{display:block}.floor-preview-sizes b{font-size:11px}.floor-preview-sizes small{margin-top:2px;font-size:9px;opacity:.78}.floor-preview-reset-size{padding-inline:10px!important;color:#e4bf67!important;background:transparent!important}.floor-preview-bottom-action{display:grid;justify-items:end;gap:5px;min-width:160px}.floor-preview-price{color:#d5c9be;font-size:10px;text-align:right}.floor-preview-order{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border:0;border-radius:11px;background:#e4bf67;color:#2a211b;font:inherit;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer}.floor-preview-order:hover,.floor-preview-order:focus-visible{background:#f0d78d;outline:0}
-        .floor-preview-calibration{position:absolute;z-index:7;top:50%;left:50%;display:grid;gap:4px;min-width:230px;padding:16px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(28,23,19,.94);backdrop-filter:blur(14px);color:#fff;text-align:center;transform:translate(-50%,-50%)}.floor-preview-calibration strong{font-size:15px}.floor-preview-calibration span{color:#e4bf67;font-size:12px}.floor-preview-calibration small{font-size:10px}.floor-preview-calibration-point{position:absolute;z-index:7;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e3c06b;color:#241d18;font:800 12px sans-serif;transform:translate(-50%,-50%);pointer-events:none}.floor-preview-notice{position:absolute;z-index:10;top:16px;left:50%;margin:0;padding:9px 14px;border-radius:999px;background:rgba(31,24,20,.78);color:#fff;font-size:11px;transform:translateX(-50%)}
-        @media(max-width:720px){.floor-preview-backdrop{place-items:stretch}.floor-preview-dialog{width:100%;height:100svh;border:0;border-radius:0}.floor-preview-toolbar{min-height:58px;padding:6px 4px}.floor-preview-toolbar button{width:44px;height:44px}.floor-preview-stage{min-height:0}.floor-preview-room-tray{top:12px;right:58px;max-width:calc(100% - 66px)}.floor-preview-bottom{grid-template-columns:1fr;gap:8px;padding:10px 10px max(10px,env(safe-area-inset-bottom))}.floor-preview-product>img{width:44px;height:36px}.floor-preview-sizes{gap:6px}.floor-preview-sizes button{min-height:44px;padding:5px 10px}.floor-preview-bottom-action{grid-template-columns:1fr auto;align-items:center;justify-items:stretch;min-width:0}.floor-preview-price{text-align:right}.floor-preview-order{padding:0 14px}.floor-preview-hint{bottom:14px;max-width:calc(100% - 24px);font-size:10px;text-align:center;white-space:normal}.floor-preview-dimension-popover{top:auto;bottom:38px}.floor-preview-degree-label{transform:translate(-50%,30px)}}
-        @media(prefers-reduced-motion:reduce){.floor-preview-trigger,.floor-preview-hint,.floor-preview-handle{transition:none}.floor-preview-trigger:hover{transform:none}}
+        .floor-preview-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin-top:16px;padding:10px 14px;border:1px solid #d8b86e;border-radius:16px;background:#28211d;color:#fff;text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(42,31,24,.16);transition:transform .2s ease,box-shadow .2s ease}.floor-preview-trigger:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(42,31,24,.22)}.floor-preview-trigger>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(216,184,110,.16);color:#f0ce7d}.floor-preview-trigger div{display:grid;gap:2px;flex:1}.floor-preview-trigger strong{font-size:15px}.floor-preview-trigger small{color:#d8cbbc;font-size:11px}
+        .floor-preview-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:rgba(18,16,14,.78);direction:rtl}
+        .floor-preview-dialog{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(768px,calc(100vw - 32px));height:min(860px,calc(100svh - 32px));overflow:hidden;border:1px solid rgba(255,255,255,.68);border-radius:22px;background:#f7f5f1;box-shadow:0 28px 80px rgba(0,0,0,.34);color:#28231f}
+        .floor-preview-toolbar{z-index:12;display:flex;align-items:center;min-height:68px;padding:8px 12px;background:#fff;color:#25211e}.floor-preview-toolbar-actions{display:flex;align-items:center;width:100%;gap:0;direction:ltr;overflow:auto;scrollbar-width:none}.floor-preview-toolbar-spacer{flex:1}.floor-preview-toolbar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 13px;border:0;border-inline-end:1px solid #e8e5e0;background:transparent;color:#25211e;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}.floor-preview-toolbar button:hover,.floor-preview-toolbar button:focus-visible{background:#f4f1ec;outline:0}.floor-preview-toolbar-order{border:0!important;border-radius:11px;background:#24211f!important;color:#fff!important;font-weight:800}.floor-preview-toolbar-order:hover,.floor-preview-toolbar-order:focus-visible{background:#3a332f!important}
+        .floor-preview-chooser{min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.1fr);gap:28px;padding:28px 30px;background:#fbfaf8}.floor-preview-upload-panel{display:grid;align-content:start;gap:16px}.floor-preview-upload-panel h2,.floor-preview-presets h3,.floor-preview-guide h2{margin:0;font-size:20px}.floor-preview-upload-drop{display:grid;justify-items:center;gap:8px;min-height:218px;padding:22px;border:1px dashed #bbb4aa;border-radius:18px;background:#f0ede8;color:#37312c;font:inherit;cursor:pointer}.floor-preview-upload-drop span,.floor-preview-qr-card span{color:#7b7168;font-size:12px}.floor-preview-photo-guide-link{justify-self:center;min-height:44px;border:0;background:transparent;color:#8a6320;font:inherit;text-decoration:underline;cursor:pointer}.floor-preview-qr-card{display:grid;justify-items:center;gap:7px;padding:20px;border-radius:17px;background:#fff;text-align:center}.floor-preview-qr-card img{width:150px;height:150px}.floor-preview-presets{display:grid;align-content:start;gap:14px}.floor-preview-presets>div{display:grid;gap:14px}.floor-preview-presets button{overflow:hidden;padding:0;border:1px solid #e2ddd6;border-radius:14px;background:#fff;color:#514940;text-align:right;font:inherit;cursor:pointer}.floor-preview-presets button:hover,.floor-preview-presets button:focus-visible{border-color:#b88936;outline:0}.floor-preview-presets img{display:block;width:100%;height:174px;object-fit:cover}.floor-preview-presets span{display:block;padding:10px 12px}
+        .floor-preview-guide{min-height:0;overflow:auto;padding:28px 30px;background:#fbfaf8}.floor-preview-guide ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px;padding:0;list-style:none}.floor-preview-guide li{padding:12px 14px;border-radius:12px;background:#fff}.floor-preview-guide li::before{content:'✓';margin-inline-end:8px;color:#2b9b66;font-weight:900}.floor-preview-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.floor-preview-guide figure{overflow:hidden;margin:0;border-radius:14px;background:#fff}.floor-preview-guide figure img{display:block;width:100%;height:145px;object-fit:cover}.floor-preview-guide .crop-high img{object-position:center 18%}.floor-preview-guide .crop-low img{object-position:center 85%}.floor-preview-guide .is-dark img{filter:brightness(.35)}.floor-preview-guide .is-blur img{filter:blur(5px)}.floor-preview-guide figcaption{display:grid;gap:2px;padding:10px 12px}.floor-preview-guide figcaption b{color:#2b9b66;font-size:12px}.floor-preview-guide .is-bad figcaption b{color:#b43b35}.floor-preview-guide figcaption span{color:#786e65;font-size:11px}.floor-preview-guide-upload{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:20px auto 0;padding:0 20px;border:0;border-radius:12px;background:#28231f;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+        .floor-preview-stage{position:relative;min-height:0;overflow:hidden;background:#ece8e2;touch-action:none;user-select:none}.floor-preview-scene{position:absolute;inset:0;background-position:center;background-size:cover;transform:translate(var(--scene-x),var(--scene-y)) scale(var(--scene-scale));transform-origin:center;will-change:transform}.floor-preview-floor-mask{position:absolute;inset:0;z-index:2;pointer-events:auto}.floor-preview-floor-shade,.floor-preview-floor-light{position:absolute;inset:0;pointer-events:none}.floor-preview-floor-shade{background:linear-gradient(150deg,rgba(70,42,24,.16),transparent 38%,rgba(32,20,13,.26));mix-blend-mode:multiply}.floor-preview-floor-light{background:radial-gradient(ellipse at 65% 28%,rgba(255,241,205,.24),transparent 52%);mix-blend-mode:screen;opacity:.72}
+        .floor-preview-rug,.floor-preview-rug-shadow{position:absolute;top:0;left:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform;pointer-events:none}.floor-preview-rug-shadow{background:rgba(28,19,13,.28);filter:blur(14px);opacity:.7}.floor-preview-rug{filter:brightness(1.02) saturate(.92);isolation:isolate}.floor-preview-rug img{display:block;width:100%;height:100%;object-fit:fill;mix-blend-mode:multiply;pointer-events:none}.floor-preview-rug span{position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.1),transparent 42%,var(--rug-tone));mix-blend-mode:soft-light;pointer-events:none}
+        .floor-preview-rotation-ring{position:absolute;z-index:7;display:flex;align-items:center;justify-content:space-between;padding:0 3px;border:2px solid rgba(255,255,255,.96);border-radius:50%;box-shadow:0 0 0 1px rgba(43,33,26,.22),0 4px 18px rgba(0,0,0,.12);pointer-events:auto;transform:translate(-50%,-50%);cursor:grab}.floor-preview-rotation-ring:active{cursor:grabbing}.floor-preview-rotation-ring button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid rgba(49,39,32,.25);border-radius:50%;background:rgba(255,255,255,.94);color:#302720;cursor:pointer}.floor-preview-rotation-ring button:first-child svg{transform:rotate(180deg)}.floor-preview-rotation-ring button:hover,.floor-preview-rotation-ring button:focus-visible{background:#efd37f;outline:2px solid #fff;outline-offset:2px}.floor-preview-degree-label{position:absolute;left:50%;bottom:-34px;padding:4px 8px;border-radius:8px;background:rgba(32,25,20,.78);color:#fff;font-size:11px;transform:translateX(-50%);pointer-events:none}.floor-preview-zoom-controls{position:absolute;z-index:8;top:18px;right:16px;display:grid;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 5px 18px rgba(32,24,18,.16)}.floor-preview-zoom-controls button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-bottom:1px solid #ece9e4;background:#fff;color:#2b2622;cursor:pointer}.floor-preview-zoom-controls button:last-child{border-bottom:0}.floor-preview-zoom-controls button:hover,.floor-preview-zoom-controls button:focus-visible{background:#f2efe9;outline:0}
+        .floor-preview-hint{position:absolute;z-index:8;bottom:18px;left:50%;margin:0;padding:9px 14px;border-radius:999px;background:rgba(32,25,20,.76);color:#fff;font-size:12px;text-align:center;transform:translateX(-50%);transition:opacity .45s ease;white-space:nowrap}.floor-preview-hint.hidden{opacity:0;pointer-events:none}.floor-preview-notice{position:absolute;z-index:11;top:16px;left:50%;margin:0;padding:9px 14px;border-radius:999px;background:rgba(31,24,20,.86);color:#fff;font-size:11px;transform:translateX(-50%)}
+        .floor-preview-bottom{position:relative;display:grid;grid-template-columns:minmax(145px,auto) minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;background:#fff;color:#28231f}.floor-preview-product{display:flex;align-items:center;gap:9px;min-width:0}.floor-preview-product>img{width:46px;height:46px;border-radius:8px;object-fit:cover}.floor-preview-product strong,.floor-preview-product span{display:block}.floor-preview-product strong{font-size:13px}.floor-preview-product span{margin-top:2px;color:#776d63;font-size:10px}.floor-preview-sizes{display:flex;align-items:center;gap:7px;min-width:0;overflow:auto;scrollbar-width:none}.floor-preview-size-label{flex:0 0 auto;color:#736a62;font-size:12px}.floor-preview-sizes button{flex:0 0 auto;min-height:44px;padding:6px 12px;border:0;border-radius:11px;background:#f1efec;color:#332d28;cursor:pointer}.floor-preview-sizes button.selected{background:#28231f;color:#fff}.floor-preview-sizes b,.floor-preview-sizes small{display:block}.floor-preview-sizes b{font-size:11px}.floor-preview-sizes small{margin-top:2px;font-size:9px;opacity:.78}.floor-preview-reset-size{color:#8a6320!important;background:transparent!important}.floor-preview-bottom-action{display:grid;justify-items:end;gap:4px;min-width:116px}.floor-preview-price{color:#776d63;font-size:10px}.floor-preview-order{display:inline-grid;place-items:center;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:#28231f;color:#fff;font:inherit;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer}
+        .floor-preview-dimension-popover{position:absolute;z-index:15;right:12px;bottom:calc(100% + 8px);display:grid;gap:8px;min-width:230px;padding:12px;border:1px solid #ddd6cc;border-radius:14px;background:#fff;color:#28231f;box-shadow:0 12px 32px rgba(39,29,22,.18)}.floor-preview-dimension-popover strong{font-size:12px}.floor-preview-dimension-popover>div{display:flex;align-items:end;gap:6px}.floor-preview-dimension-popover label{display:grid;gap:4px;color:#6f655d;font-size:10px}.floor-preview-dimension-popover input{width:78px;min-height:36px;padding:4px 7px;border:1px solid #d8d1c8;border-radius:8px;background:#faf9f7;color:#28231f;font:inherit}.floor-preview-dimension-popover b{padding-bottom:8px}.floor-preview-lock,.floor-preview-apply{min-height:36px;border-radius:8px;font:inherit;cursor:pointer}.floor-preview-lock{border:1px solid #d8d1c8;background:#fff;color:#28231f}.floor-preview-apply{border:0;background:#e4bf67;color:#2a211b;font-weight:800}
+        .floor-preview-calibration{position:absolute;z-index:9;top:50%;left:50%;display:grid;gap:5px;min-width:240px;padding:18px;border:1px solid #e5e0d8;border-radius:16px;background:rgba(255,255,255,.95);box-shadow:0 12px 28px rgba(39,29,22,.16);color:#332b25;text-align:center;transform:translate(-50%,-50%)}.floor-preview-calibration span{color:#9a741f;font-size:12px}.floor-preview-calibration small{font-size:10px}.floor-preview-calibration-point{position:absolute;z-index:9;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e3c06b;color:#241d18;font:800 12px sans-serif;transform:translate(-50%,-50%);pointer-events:none}
+        @media(max-width:720px){.floor-preview-backdrop{place-items:stretch}.floor-preview-dialog{width:100%;height:100svh;border:0;border-radius:0}.floor-preview-toolbar{min-height:58px;padding:6px 4px}.floor-preview-toolbar button{min-width:44px;width:44px;height:44px;padding:0}.floor-preview-toolbar .floor-preview-label{display:none}.floor-preview-toolbar-order{width:auto!important;min-width:92px!important;padding:0 10px!important}.floor-preview-toolbar-order span{display:inline!important}.floor-preview-chooser{grid-template-columns:1fr;gap:22px;padding:20px 16px}.floor-preview-upload-drop{min-height:168px}.floor-preview-qr-card img{width:132px;height:132px}.floor-preview-presets img{height:150px}.floor-preview-guide{padding:20px 14px}.floor-preview-guide ul{grid-template-columns:1fr}.floor-preview-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.floor-preview-guide figure img{height:118px}.floor-preview-zoom-controls{top:12px;right:12px}.floor-preview-bottom{grid-template-columns:1fr;gap:7px;padding:9px 10px max(9px,env(safe-area-inset-bottom))}.floor-preview-product>img{width:42px;height:38px}.floor-preview-sizes{gap:6px}.floor-preview-sizes button{min-height:44px;padding:5px 10px}.floor-preview-bottom-action{grid-template-columns:1fr auto;align-items:center;justify-items:stretch;min-width:0}.floor-preview-price{text-align:right}.floor-preview-hint{bottom:14px;max-width:calc(100% - 24px);font-size:10px;white-space:normal}.floor-preview-rotation-ring button{width:34px;height:34px}.floor-preview-dimension-popover{right:10px;left:10px;min-width:0}}
+        @media(prefers-reduced-motion:reduce){.floor-preview-trigger,.floor-preview-hint{transition:none}.floor-preview-trigger:hover{transform:none}}
       `}</style>
     </div>,
     portalNode
@@ -804,9 +903,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   return <>
     <button ref={triggerRef} type="button" className="floor-preview-trigger" onClick={openStudio} aria-haspopup="dialog">
-      <span aria-hidden="true">▱</span>
+      <span aria-hidden="true"><Icon name="image" size={22} /></span>
       <div><strong>جرّب السجادة في غرفتك</strong><small>مقاس حقيقي ومنظور مطابق للأرضية</small></div>
-      <span aria-hidden="true">←</span>
+      <span aria-hidden="true"><Icon name="arrow" size={20} /></span>
     </button>
     {viewer}
   </>;

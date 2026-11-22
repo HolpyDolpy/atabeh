@@ -83,30 +83,32 @@ test('clamp keeps every rotated rug footprint inside the floor bounds', () => {
   assert.ok(corners.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
 });
 
-test('room preview exposes one minimal photo-floor mode and accessible modal controls', () => {
+test('room preview mirrors the Manasra room flow while keeping the real floor projection', () => {
   const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
   assert.match(studio, /aria-modal="true"/);
   assert.match(studio, /inert = true/);
-  assert.match(studio, /اسحب السجادة على الأرض/);
-  assert.match(studio, /اضغط على 4 زوايا الأرض/);
+  assert.match(studio, /شاهد هذه السجادة في غرفتك/);
+  assert.match(studio, /كيف تصوّر غرفتك/);
+  assert.match(studio, /تابع على هاتفك/);
+  assert.match(studio, /أو جرّب إحدى غرفنا/);
+  assert.match(studio, /اسحب السجادة لتحريكها/);
+  assert.match(studio, /ثبّت مستوى الأرضية/);
   assert.match(studio, /cssMatrix3dForQuad/);
-  assert.match(studio, /floor-preview-rotate-handle/);
-  assert.match(studio, /floor-preview-resize-handle/);
+  assert.match(studio, /floor-preview-rotation-ring/);
+  assert.match(studio, /floor-preview-zoom-controls/);
   assert.match(studio, /floor-preview-dimension-popover/);
-  assert.match(studio, /floor-preview-dimension-label/);
-  assert.match(studio, /floor-preview-handle-visual/);
   assert.match(studio, /prefers-reduced-motion/);
   assert.match(studio, /floor-preview-floor-shade/);
   assert.match(studio, /floor-preview-floor-light/);
-  assert.match(studio, /width:min\(1240px/);
+  assert.match(studio, /width:min\(768px/);
   assert.match(studio, /MIN_RUG_METERS/);
   assert.match(studio, /MAX_RUG_METERS/);
   assert.match(studio, /تغيير الغرفة/);
+  assert.match(studio, /تدوير/);
   assert.match(studio, /إعادة ضبط/);
   assert.match(studio, /حفظ الصورة/);
+  assert.match(studio, /مشاركة/);
   assert.match(studio, /مقاس خاص/);
   assert.match(studio, /اطلب عبر واتساب/);
-  assert.doesNotMatch(studio, /floor-preview-rotation-ring/);
-  assert.doesNotMatch(studio, /floor-preview-zoom-controls/);
-  assert.doesNotMatch(studio, /RoomPreview3D|threeMode|WebGL|room-rug-preview\.webp|zoomWithWheel|الوضع ثلاثي الأبعاد|الوضع المسطح/);
+  assert.doesNotMatch(studio, /RoomPreview3D|threeMode|WebGL|room-rug-preview\.webp|الوضع ثلاثي الأبعاد|الوضع المسطح/);
 });
