@@ -10,6 +10,8 @@ Final result: passed
 ## Implementation checked
 
 - Staging target: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
+- Cloudflare staging version: `7d1c1090-a12a-42a7-95d6-6001ea586fe9`
+- Git commit: `1ed755b`
 
 ## Visual checks
 
@@ -17,6 +19,7 @@ Final result: passed
 - The room scene matches the reference's white toolbar, framed photo canvas, large ellipse rotation control, right-side zoom stack, drag/rotate/zoom/pan instructions, and white product-size rail.
 - The selected Atabeh variant image and real dimensions remain projected through the calibrated room floor; no fixed demo rug or Manasra product asset is used.
 - Atabeh's custom-size quote and floor-bound clamp remain as deliberate functional improvements.
+- Live browser comparison passed: the chooser, locally generated QR, preset selection, white scene toolbar, rotation ring, zoom controls, rug projection, and bottom size rail all rendered without broken assets.
 
 ## Functional checks
 

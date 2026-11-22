@@ -120,6 +120,8 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - `npm run lint` — passed; only the repository's existing `<img>`, deprecated `next lint`, and multiple-lockfile warnings remain.
 - `npm run build` — passed and generated all 43 static pages. The expected local `DATABASE_URL_NOT_CONFIGURED` fallback messages appeared during prerendering.
 - `node --test tests/*.test.mjs` — 79 passed.
+- Live staging browser QA passed against the Manasra reference for the chooser, phone QR, room selection, toolbar, rotation ring, zoom stack, projected rug, and size rail.
+- Staging deployment version: `7d1c1090-a12a-42a7-95d6-6001ea586fe9`.
 - Projection tests cover floor → screen → floor round trips, perspective growth toward the camera, calibrated room metadata/masks, and rotated-footprint clamping.
 - Playwright generated 54 visual checks in `design-qa/room-preview/`: 390px and 1440px across all three rooms, three real rug sizes, and front/middle/back floor positions. The sampled images show the rug staying below furniture, widening toward the camera, and remaining inside the visible floor.
 
