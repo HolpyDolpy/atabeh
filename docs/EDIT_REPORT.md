@@ -172,7 +172,7 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 
 ### Measurements and verification
 
-- Product first-load JavaScript: 185 kB; shared first-load JavaScript: 103 kB. No dependency or WebGL/Three.js bundle was added.
+- Product first-load JavaScript: 185 kB; shared first-load JavaScript: 103 kB. No WebGL/Three.js bundle was added. The `qrcode` package is imported only after opening the room chooser, so the phone handoff does not depend on a blocked third-party image service and stays outside the initial product bundle.
 - `npm run lint` — passed; existing `<img>`, deprecated `next lint`, and multiple-lockfile warnings remain.
 - `npm run build` — passed and generated all 43 pages. Expected local `DATABASE_URL_NOT_CONFIGURED` fallback messages appeared during prerendering.
 - `node --test tests/*.test.mjs` — 79 passed.

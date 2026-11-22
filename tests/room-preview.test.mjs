@@ -90,6 +90,8 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /شاهد هذه السجادة في غرفتك/);
   assert.match(studio, /كيف تصوّر غرفتك/);
   assert.match(studio, /تابع على هاتفك/);
+  assert.match(studio, /import\('qrcode'\)/);
+  assert.doesNotMatch(studio, /api\.qrserver\.com/);
   assert.match(studio, /أو جرّب إحدى غرفنا/);
   assert.match(studio, /اسحب السجادة لتحريكها/);
   assert.match(studio, /ثبّت مستوى الأرضية/);
