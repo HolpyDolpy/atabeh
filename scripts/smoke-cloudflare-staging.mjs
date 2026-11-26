@@ -90,11 +90,20 @@ if (session) {
   } catch (error) { failures.push(`anonymous session payload: ${error.message}`); }
 }
 
-const pagePaths = ['/', '/shop', '/sale', '/cart', '/checkout', '/login', '/register', '/about', '/contact', '/business-info', '/carpets-nablus', '/locations/yafa', '/locations/granada'];
+const pagePaths = ['/', '/shop', '/sale', '/cart', '/checkout', '/about', '/contact', '/business-info', '/carpets-nablus', '/locations/yafa', '/locations/granada'];
 let shopHtml = '';
 for (const path of pagePaths) {
   const response = await expectStatus(`page ${path}`, path, 200, { headers: { accept: 'text/html' } });
   if (path === '/shop' && response) shopHtml = await response.text();
+}
+
+for (const path of ['/login', '/register']) {
+  const response = await expectStatus(`customer auth redirect ${path}`, path, 307);
+  if (response) {
+    try {
+      assert.equal(new URL(response.headers.get('location')).pathname, '/admin-access');
+    } catch (error) { failures.push(`customer auth redirect ${path}: ${error.message}`); }
+  }
 }
 
 // Google currently shows some obsolete "Atabeh Royal Carpet" search snippets.
@@ -161,7 +170,7 @@ const admin = await expectStatus('anonymous admin redirect', '/admin', 307);
 if (admin) {
   try {
     assert.equal(admin.headers.get('x-atabeh-fast-path'), 'anonymous-admin-page');
-    assert.equal(new URL(admin.headers.get('location')).pathname, '/login');
+    assert.equal(new URL(admin.headers.get('location')).pathname, '/admin-access');
   } catch (error) { failures.push(`anonymous admin redirect headers: ${error.message}`); }
 }
 await expectStatus('anonymous admin API', '/api/admin/products', 401, { method: 'POST', body: 'x' });
