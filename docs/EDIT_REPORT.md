@@ -245,3 +245,9 @@ The living mask is the strongest because the furniture edges are separated in th
 - `node --test tests/*.test.mjs` — 80 passed.
 - `npx playwright test tests/room-preview.e2e.spec.mjs --project=mobile-390 --project=desktop-1440 --workers=1` — 8 passed.
 - Refreshed screenshots: [390px](../design-qa/room-preview/390.png) and [1440px](../design-qa/room-preview/1440.png).
+
+## 2026-11-27 — Separate drag and rotate hit areas
+
+- The rotate/arrow control strip no longer sits in the middle of the carpet. It is anchored to the carpet's near edge, while rotation still uses the carpet's true projected center.
+- This prevents a normal drag from being interpreted as an in-place rotation, especially on touch screens. The floor stage remains the movement target and the rotate button remains the dedicated rotation target.
+- Verification: lint passed, production build passed, 80 unit tests passed, and Playwright passed 8/8 at mobile 390px and desktop 1440px.

@@ -289,20 +289,14 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     };
   }, [rugPoints]);
   const rotationRing = useMemo(() => {
-    if (rugPoints.length !== 4) return null;
-    const bounds = rugPoints.reduce((result, point) => ({
-      minX: Math.min(result.minX, point.x),
-      minY: Math.min(result.minY, point.y),
-      maxX: Math.max(result.maxX, point.x),
-      maxY: Math.max(result.maxY, point.y)
-    }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
+    if (!handlePoints?.rotate) return null;
     return {
-      left: (bounds.minX + bounds.maxX) / 2,
-      top: (bounds.minY + bounds.maxY) / 2,
-      width: Math.min(Math.max(220, bounds.maxX - bounds.minX + 180), Math.max(220, stageSize.width - 24)),
-      height: Math.min(Math.max(130, (bounds.maxY - bounds.minY) * 0.72 + 130), Math.max(130, stageSize.height * 0.62))
+      left: handlePoints.rotate.x,
+      top: handlePoints.rotate.y,
+      width: Math.min(154, Math.max(132, stageSize.width - 24)),
+      height: 54
     };
-  }, [rugPoints, stageSize.height, stageSize.width]);
+  }, [handlePoints, stageSize.width]);
   const maskPath = useMemo(() => {
     if (!roomReady) return 'none';
     const mask = activeRoom.floorMask || activeRoom.floorCorners;
@@ -715,7 +709,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   function rotationCenter() {
-    return rotationRing ? { x: rotationRing.left, y: rotationRing.top } : handlePoints?.center || { x: stageSize.width / 2, y: stageSize.height / 2 };
+    return handlePoints?.center || { x: stageSize.width / 2, y: stageSize.height / 2 };
   }
 
   function normalizedRotation(value) {
