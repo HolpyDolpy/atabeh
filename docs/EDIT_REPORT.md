@@ -223,3 +223,10 @@ The living mask is the strongest because the furniture edges are separated in th
 
 - “Anywhere on the floor” means the existing floor polygon remains the visual wall clip, not a new room segmentation system. The rug may be partly clipped at the frame edge but cannot disappear completely.
 - The foreground assets are deliberately lazy and are not fetched for the chooser, other pages, or custom rooms. No admin, checkout pricing, auth, or database schema was changed.
+
+## 2026-11-26 — Drag follow, 3D entry, and image matte fix
+
+- Replaced the one-frame drag damping with a continuous requestAnimationFrame follow loop, so the rug tracks a long pointer movement across the calibrated floor and commits the final floor position on release.
+- Removed the isolated blend context around the rug image. Product images with white backgrounds now multiply into the room floor instead of rendering as a white rectangle; transparent product cutouts remain unchanged.
+- Refreshed the room-preview trigger with a glass cube mark, animated gold/red edge, readable `3D` label, reduced-motion handling, and a compact card-level `3D` pill.
+- Verification after this fix: lint passed, production build passed, 80 unit tests passed, and Playwright passed 8/8 across mobile 390px and desktop 1440px.

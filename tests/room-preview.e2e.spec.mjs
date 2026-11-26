@@ -4,7 +4,7 @@ const productPath = '/product/preview-inv-001?qa=room-preview#room-preview';
 
 async function openRoomPreview(page) {
   await page.goto(productPath, { waitUntil: 'domcontentloaded' });
-  const trigger = page.getByRole('button', { name: /جرّب السجادة/ }).first();
+  const trigger = page.getByRole('button', { name: /جرّب في غرفتك/ }).first();
   await expect(trigger).toBeVisible({ timeout: 20_000 });
   await trigger.evaluate((element) => element.click());
   await page.waitForTimeout(250);
@@ -91,6 +91,7 @@ test.describe('Manasra-style room preview flow', () => {
     if (!stageBox || !rugBox) throw new Error('Room preview geometry is not laid out');
     const start = { x: rugBox.x + rugBox.width * 0.5, y: rugBox.y + rugBox.height * 0.62 };
     const target = { x: stageBox.x + stageBox.width * 0.52, y: stageBox.y + stageBox.height * 0.46 };
+    const before = { x: rugBox.x, y: rugBox.y };
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(target.x, target.y, { steps: 5 });
@@ -100,8 +101,7 @@ test.describe('Manasra-style room preview flow', () => {
     await expect(page.locator('.floor-preview-foreground')).toBeVisible();
     const moved = await rug.boundingBox();
     if (!moved) throw new Error('Moved rug has no layout box');
-    expect(moved.width).toBeGreaterThan(0);
-    expect(moved.height).toBeGreaterThan(0);
+    expect(Math.hypot(moved.x - before.x, moved.y - before.y)).toBeGreaterThan(8);
     await page.screenshot({ path: `design-qa/room-preview/${testInfo.project.name}-under-furniture.jpg` });
   });
 

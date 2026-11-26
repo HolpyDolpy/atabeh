@@ -126,6 +126,8 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /floor-preview-rug-ghost/);
   assert.match(studio, /أخفِ السجادة خلف الأثاث/);
   assert.match(studio, /clampRugToVisibleFloor/);
+  assert.match(studio, /positionRef/);
+  assert.match(studio, /جرّب في غرفتك/);
   assert.match(studio, /width:min\(768px/);
   assert.match(studio, /MIN_RUG_METERS/);
   assert.match(studio, /MAX_RUG_METERS/);

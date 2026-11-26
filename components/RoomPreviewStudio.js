@@ -195,6 +195,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const idleTimerRef = useRef(null);
   const dimensionAnimationRef = useRef(null);
   const frameRef = useRef(0);
+  const positionRef = useRef(ROOM_PREVIEW_ROOMS[0].initial);
   const lastTapRef = useRef(0);
 
   const activeRoom = customRoom || room;
@@ -299,6 +300,10 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   useEffect(() => {
     customImageRef.current = customImage;
   }, [customImage]);
+
+  useEffect(() => {
+    positionRef.current = position;
+  }, [position]);
 
   useEffect(() => () => {
     if (customImageRef.current) URL.revokeObjectURL(customImageRef.current);
@@ -838,14 +843,24 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     if (!floorPoint) return;
     const next = clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, { x: floorPoint.x + dragRef.current.offsetX, z: floorPoint.z + dragRef.current.offsetZ }, rugDimensions, rotation);
     dragRef.current.target = next;
-    window.cancelAnimationFrame(frameRef.current);
-    frameRef.current = window.requestAnimationFrame(() => setPosition((current) => {
-      const target = dragRef.current?.target;
-      return target ? {
-        x: current.x + (target.x - current.x) * 0.34,
-        z: current.z + (target.z - current.z) * 0.34
-      } : current;
-    }));
+    if (!frameRef.current) {
+      const followTarget = () => {
+        const target = dragRef.current?.target;
+        if (!target) {
+          frameRef.current = 0;
+          return;
+        }
+        const current = positionRef.current;
+        const nextPosition = {
+          x: current.x + (target.x - current.x) * 0.34,
+          z: current.z + (target.z - current.z) * 0.34
+        };
+        positionRef.current = nextPosition;
+        setPosition(nextPosition);
+        frameRef.current = window.requestAnimationFrame(followTarget);
+      };
+      frameRef.current = window.requestAnimationFrame(followTarget);
+    }
     setHintVisible(false);
   }
 
@@ -856,7 +871,15 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     }
     pointersRef.current.delete(event.pointerId);
     if (pointersRef.current.size < 2) gestureRef.current = null;
-    if (pointersRef.current.size === 0) dragRef.current = null;
+    if (pointersRef.current.size === 0) {
+      if (dragRef.current?.target) {
+        positionRef.current = dragRef.current.target;
+        setPosition(dragRef.current.target);
+      }
+      dragRef.current = null;
+      window.cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    }
     if (pointersRef.current.size === 0 && !rotationDragRef.current && !resizeDragRef.current) hideGhostSoon();
   }
 
@@ -1062,15 +1085,28 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
         @media(max-width:720px){.floor-preview-backdrop{place-items:stretch}.floor-preview-dialog{width:100%;height:100svh;border:0;border-radius:0}.floor-preview-toolbar{min-height:58px;padding:6px 4px}.floor-preview-toolbar button{min-width:44px;width:44px;height:44px;padding:0}.floor-preview-toolbar .floor-preview-label{display:none}.floor-preview-toolbar-order{width:auto!important;min-width:92px!important;padding:0 10px!important}.floor-preview-toolbar-order span{display:inline!important}.floor-preview-chooser{grid-template-columns:1fr;gap:22px;padding:20px 16px}.floor-preview-upload-drop{min-height:168px}.floor-preview-qr-card img,.floor-preview-qr-loading{width:132px;height:132px}.floor-preview-presets img{height:150px}.floor-preview-guide{padding:20px 14px}.floor-preview-guide ul{grid-template-columns:1fr}.floor-preview-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.floor-preview-guide figure img{height:118px}.floor-preview-zoom-controls{top:12px;right:12px}.floor-preview-bottom{grid-template-columns:1fr;gap:7px;padding:9px 10px max(9px,env(safe-area-inset-bottom))}.floor-preview-product>img{width:42px;height:38px}.floor-preview-sizes{gap:6px}.floor-preview-sizes button{min-height:44px;padding:5px 10px}.floor-preview-bottom-action{grid-template-columns:1fr auto;align-items:center;justify-items:stretch;min-width:0}.floor-preview-price{text-align:right}.floor-preview-hint{bottom:14px;max-width:calc(100% - 24px);font-size:10px;white-space:normal}.floor-preview-rotation-ring button{width:34px;height:34px}.floor-preview-dimension-popover{right:10px;left:10px;min-width:0}}
         @media(prefers-reduced-motion:reduce){.floor-preview-trigger,.floor-preview-hint{transition:none}.floor-preview-trigger:hover{transform:none}.floor-preview-qr-loading{animation:none}}
       `}</style>
+      <style jsx global>{`
+        .floor-preview-rug{isolation:auto;background:transparent}
+        .floor-preview-trigger{position:relative;isolation:isolate;min-height:68px;padding:10px 14px;border:1px solid transparent;border-radius:18px;background:linear-gradient(#28201c,#28201c) padding-box,linear-gradient(110deg,#f1d486,#9f2921 42%,#f1d486 76%,#9f2921) border-box;background-size:100% 100%,220% 100%;box-shadow:0 12px 28px rgba(42,31,24,.2),inset 0 1px 0 rgba(255,255,255,.12);animation:floor-preview-trigger-border 4s linear infinite}
+        .floor-preview-trigger:hover,.floor-preview-trigger:focus-visible{transform:translateY(-3px);box-shadow:0 18px 34px rgba(42,31,24,.26),0 0 24px rgba(211,165,74,.2),inset 0 1px 0 rgba(255,255,255,.18);outline:0}
+        .floor-preview-trigger:focus-visible{outline:3px solid rgba(240,206,125,.75);outline-offset:3px}
+        .floor-preview-trigger-mark{display:grid!important;place-items:center;width:46px!important;height:46px!important;flex:0 0 46px;border:1px solid rgba(255,255,255,.18);border-radius:14px!important;background:rgba(255,255,255,.1)!important;color:#f3d58a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);animation:floor-preview-trigger-cube 4s ease-in-out infinite}
+        .floor-preview-trigger-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+        .floor-preview-trigger>.floor-preview-trigger-copy{display:grid!important;width:auto!important;height:auto!important;flex:1;gap:3px;border-radius:0!important;background:transparent!important;color:inherit}.floor-preview-trigger-copy strong{font-size:16px;letter-spacing:.01em}.floor-preview-trigger-copy strong bdi{color:#f3d58a;font-weight:900}.floor-preview-trigger-copy small{color:#d8cbbc;font-size:11px}
+        .floor-preview-trigger-arrow{display:grid!important;place-items:center;width:40px!important;height:40px!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;color:#fff}.floor-preview-trigger-arrow svg{transition:transform .2s ease}.floor-preview-trigger:hover .floor-preview-trigger-arrow svg,.floor-preview-trigger:focus-visible .floor-preview-trigger-arrow svg{transform:translateX(-3px)}
+        @keyframes floor-preview-trigger-border{to{background-position:0 0,-220% 0}}@keyframes floor-preview-trigger-cube{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(180deg)}}
+        @media(max-width:420px){.floor-preview-trigger{min-height:64px;padding:9px 10px;gap:8px}.floor-preview-trigger-mark{width:42px!important;height:42px!important;flex-basis:42px}.floor-preview-trigger-copy strong{font-size:14px}.floor-preview-trigger-copy small{font-size:10px}.floor-preview-trigger-arrow{width:36px!important;height:36px!important}}
+        @media(prefers-reduced-motion:reduce){.floor-preview-trigger,.floor-preview-trigger-mark{animation:none}.floor-preview-trigger:hover{transform:none}.floor-preview-trigger-arrow svg{transition:none}}
+      `}</style>
     </div>,
     portalNode
   ) : null;
 
   return <>
-    <button ref={triggerRef} type="button" className="floor-preview-trigger" onClick={openStudio} aria-haspopup="dialog">
-      <span aria-hidden="true"><Icon name="image" size={22} /></span>
-      <div><strong>جرّب السجادة في غرفتك</strong><small>مقاس حقيقي ومنظور مطابق للأرضية</small></div>
-      <span aria-hidden="true"><Icon name="arrow" size={20} /></span>
+    <button ref={triggerRef} type="button" className="floor-preview-trigger" onClick={openStudio} aria-haspopup="dialog" aria-label="جرّب في غرفتك 3D">
+      <span className="floor-preview-trigger-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 8 4.6v10.8L12 22l-8-4.6V6.6L12 2Z" /><path d="m4.2 6.7 7.8 4.6 7.8-4.6M12 11.3V22" /></svg></span>
+      <span className="floor-preview-trigger-copy"><strong>جرّب في غرفتك <bdi dir="ltr">3D</bdi></strong><small>ضعها على الأرض قبل الشراء</small></span>
+      <span className="floor-preview-trigger-arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
     </button>
     {viewer}
   </>;
