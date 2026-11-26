@@ -271,3 +271,12 @@ I reproduced the bug against the live staging build at 390px with a real Playwri
 - Local Playwright drag matrix: mouse and touch at 390px plus synthetic 1440px contexts, three room presets, four directions, 5/5 tests passed.
 - Existing room-preview flow at 390px and 1440px: 8/8 passed.
 - Drag screenshots and pointer logs are in `design-qa/room-preview-drag/`.
+
+### Staging deployment verification
+
+- Commit `fec90d9` was deployed through `npm run deploy` to `atabeh-store-staging`.
+- Cloudflare version ID: `25ee8fc7-7ef0-4f6b-a20c-031c1b83924f`.
+- Cache-busted health check returned HTTP 200 and that version ID. The cache-busted real product page `/product/product-mv89kmb4?...#room-preview` also returned HTTP 200 and hydrated the new room-preview trigger.
+- Live Playwright against that real product: 5/5 passed — mouse/touch, 390px and synthetic 1440px contexts, all three room presets, four directions, rotation→drag, and pinch→drag.
+- Live catalog spot-checks covered `product-mv89kmb4`, `product-mvjx6chd`, `product-mvjx4bnu`, and `vienna-nsea`. Each selected image loaded completely into the browser-normalized data URL; visual checks showed the rug itself without the former white matte box or a visible halo.
+- The older `tests/room-preview.e2e.spec.mjs` remains a local fixture test because it hardcodes `/product/preview-inv-001`, which is intentionally not a real staging catalog URL. It passed 8/8 locally; the real-catalog live check is the new drag spec above.
