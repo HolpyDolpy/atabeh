@@ -64,14 +64,26 @@ export function enforceCustomerNoindex(request, response) {
   });
 }
 
+export function enforceSecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+  headers.set('X-Frame-Options', 'DENY');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
-    if (redirect) return enforceCustomerNoindex(request, redirect);
+    if (redirect) return enforceSecurityHeaders(enforceCustomerNoindex(request, redirect));
     const fastResponse = await serveRequestFastPath(request, env, ctx);
-    if (fastResponse) return enforceCustomerNoindex(request, fastResponse);
+    if (fastResponse) return enforceSecurityHeaders(enforceCustomerNoindex(request, fastResponse));
     const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
-    return enforceCustomerNoindex(request, response);
+    return enforceSecurityHeaders(enforceCustomerNoindex(request, response));
   },
   scheduled(_event, env, ctx) {
     ctx.waitUntil(
