@@ -3,6 +3,7 @@ import { prisma } from '../../../../../lib/db';
 import { requireAdmin } from '../../../../../lib/auth';
 import { isEmbeddedImage } from '../../../../../lib/publicMedia';
 import { putProductMedia } from '../../../../../lib/r2';
+import { sameOriginOrThrow } from '../../../../../lib/security';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -133,6 +134,7 @@ async function saveUrl(candidate,url){
 }
 
 export async function POST(request){
+  try{sameOriginOrThrow(request)}catch{return Response.json({error:'طلب غير مسموح.'},{status:403})}
   if(!await requireAdmin()) return Response.json({error:'غير مصرح.'},{status:401});
   let candidate;
   try{

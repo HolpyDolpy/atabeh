@@ -1,11 +1,13 @@
 import { requireAdmin } from '../../../../../lib/auth';
 import { safeMediaBaseName, validateDeclaredUpload } from '../../../../../lib/mediaUploadPolicy';
 import { putProductMedia } from '../../../../../lib/r2';
+import { sameOriginOrThrow } from '../../../../../lib/security';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 
 export async function POST(request){
+  try{sameOriginOrThrow(request)}catch{return Response.json({error:'طلب غير مسموح.'},{status:403})}
   if(!await requireAdmin()) return Response.json({error:'غير مصرح. سجّل الدخول كمدير ثم حاول مرة أخرى.'},{status:401});
 
   try{

@@ -17,6 +17,8 @@ export async function POST(request){
     const rl=await rateLimit(`login:${sha256(ip)}`,{limit:8,windowMs:15*60*1000});
     if(!rl.allowed) return NextResponse.json({error:'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'},{status:429});
     const email=normalizeEmail(parsed.data.email);
+    const emailRl=await rateLimit(`login:email:${sha256(email)}`,{limit:8,windowMs:15*60*1000});
+    if(!emailRl.allowed) return NextResponse.json({error:'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'},{status:429});
     const user=await prisma.user.findUnique({where:{email}});
     const fallback='$2b$12$zNA9QshEjeGDgZ/vrdUD6OLucit4bQ3uD4KkpS/axYvh46rZP1o4S';
     const ok=await bcrypt.compare(parsed.data.password,user?.passwordHash||fallback);
