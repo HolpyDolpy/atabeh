@@ -48,7 +48,7 @@ Before the fix, anonymous staging checks confirmed:
 - Empty login/register/checkout payloads returned validation errors rather than executing work.
 - Home browser inspection showed no console errors or warnings in the tested session.
 
-The deployed staging build was verified at version `51728ac9-2435-48df-96d8-4da41341a333`, timestamp `2026-11-26T23:54:23.53598Z`: the redacted health payloads, HSTS, CSP without `unsafe-eval`, private-file 404s, anonymous admin 401/307 protections, public route status, cache checks, and asset checks all passed. The smoke script is read-only and waits for `/api/health/version` before checking the route set. `/login` and `/register` intentionally redirect to `/` while the URL-only admin entry remains `/admin-access`.
+The final deployed staging build was verified at version `f4efa991-54a9-4d54-a33c-e821dfb0b70f`, timestamp `2026-11-26T23:57:32.326637Z`: the redacted health payloads, HSTS, CSP without `unsafe-eval`, private-file 404s, anonymous admin 401/307 protections, public route status, cache checks, and asset checks all passed. The smoke script is read-only and waits for `/api/health/version` before checking the route set. `/login` and `/register` intentionally redirect to `/` while the URL-only admin entry remains `/admin-access`.
 
 ## Secrets and sensitive data
 
@@ -92,4 +92,4 @@ All application lint, build, repository tests, and the live staging smoke suite 
 - `857ed82` — update supported Next/OpenNext/Wrangler tooling.
 - `db8cc9f` — add audit regression coverage and this report.
 - `efeae46` — align and verify the staging smoke redirect checks.
-- Cloudflare staging version verified: `51728ac9-2435-48df-96d8-4da41341a333`.
+- Cloudflare staging version verified: `f4efa991-54a9-4d54-a33c-e821dfb0b70f` (application artifact from `d93502c`; the follow-up report commit is documentation-only).
