@@ -140,3 +140,19 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /اطلب عبر واتساب/);
   assert.doesNotMatch(studio, /RoomPreview3D|threeMode|WebGL|room-rug-preview\.webp|الوضع ثلاثي الأبعاد|الوضع المسطح/);
 });
+
+test('room preview keeps body movement separate from handle gestures and resets cleanly', () => {
+  const studio = fs.readFileSync('components/RoomPreviewStudio.js', 'utf8');
+  assert.match(studio, /data-gesture-mode=\{gestureMode\}/);
+  assert.match(studio, /data-rug-rotation=\{rotation\}/);
+  assert.match(studio, /changeGestureMode\('move'/);
+  assert.match(studio, /changeGestureMode\('rotate'/);
+  assert.match(studio, /changeGestureMode\('resize'/);
+  assert.match(studio, /changeGestureMode\('pinch'/);
+  assert.match(studio, /changeGestureMode\('idle'/);
+  assert.match(studio, /onPointerCancel=\{resetGesture\}/);
+  assert.match(studio, /onLostPointerCapture=\{resetGesture\}/);
+  assert.match(studio, /onBlur=\{resetGesture\}/);
+  assert.match(studio, /\.floor-preview-floor-mask\{[^}]*pointer-events:none/);
+  assert.match(studio, /\.floor-preview-rug-ghost\{[^}]*z-index:5/);
+});

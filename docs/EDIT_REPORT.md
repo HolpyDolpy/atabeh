@@ -251,3 +251,23 @@ The living mask is the strongest because the furniture edges are separated in th
 - The rotate/arrow control strip no longer sits in the middle of the carpet. It is anchored to the carpet's near edge, while rotation still uses the carpet's true projected center.
 - This prevents a normal drag from being interpreted as an in-place rotation, especially on touch screens. The floor stage remains the movement target and the rotate button remains the dedicated rotation target.
 - Verification: lint passed, production build passed, 80 unit tests passed, and Playwright passed 8/8 at mobile 390px and desktop 1440px.
+
+## 2026-11-27 — Staging drag regression: root cause and fix
+
+### Root cause
+
+I reproduced the bug against the live staging build at 390px with a real Playwright touch context and a mouse context. On the deployed version, the body `pointerdown` and every subsequent `pointermove` targeted the full-size `.floor-preview-rotation-ring`, whose hit area was laid over the carpet; the gesture therefore entered rotation instead of the body-move path. The local trace also exposed a second failure in the old safety clamp: as the pointer approached the near edge, its iterative screen-space correction alternated between far and near floor coordinates (for example, a requested `z` around 4.8 followed by a correction near 0.6), so the rug could jump away from a valid drag. This was not a database, image, or authentication issue.
+
+### Fix
+
+- The floor mask, furniture cutout, and ghost are now pointer-transparent; the stage owns body gestures and the compact controls are the only rotation/resize targets.
+- Body pointerdown enters `move` only after a finite inverse-projected floor point is found. Rotate and resize enter only from their own handles; pinch is reserved for two active pointers.
+- Pointerup, pointercancel, lost pointer capture, window blur, and Escape all clear the refs, cancel the follow frame, release capture, and return the state to `idle`.
+- Pointer diagnostics are available with `?debug=room`: every pointerdown/move/up and floor projection is recorded in `window.__atabehRoomPreviewDebug` and logged as `[room-preview-debug]`.
+- Replaced the oscillating clamp with a fixed floor-space search and polygon-area visibility test. It preserves the 15% on-screen guard without snapping the rug between opposite depths.
+
+### Browser verification
+
+- Local Playwright drag matrix: mouse and touch at 390px plus synthetic 1440px contexts, three room presets, four directions, 5/5 tests passed.
+- Existing room-preview flow at 390px and 1440px: 8/8 passed.
+- Drag screenshots and pointer logs are in `design-qa/room-preview-drag/`.

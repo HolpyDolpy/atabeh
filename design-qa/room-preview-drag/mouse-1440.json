@@ -1,0 +1,701 @@
+{
+  "config": {
+    "name": "mouse-1440",
+    "width": 1440,
+    "height": 900,
+    "isMobile": false,
+    "hasTouch": false,
+    "touch": false
+  },
+  "frames": [
+    {
+      "roomIndex": 0,
+      "directions": [
+        {
+          "direction": "right",
+          "before": {
+            "x": 591.2643432617188,
+            "y": 536.1535034179688,
+            "width": 929.4712524414062,
+            "height": 231.11175537109375
+          },
+          "after": {
+            "x": 839.383056640625,
+            "y": 536.1535034179688,
+            "width": 929.4713134765625,
+            "height": 231.11175537109375
+          },
+          "beforeCenter": {
+            "x": 1055.9999694824219,
+            "y": 651.7093811035156
+          },
+          "afterCenter": {
+            "x": 1304.1187133789062,
+            "y": 651.7093811035156
+          },
+          "movedX": 193.93833624272588,
+          "movedY": -13.280357113973764,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "left",
+          "before": {
+            "x": 591.2643432617188,
+            "y": 536.1535034179688,
+            "width": 929.4712524414062,
+            "height": 231.11175537109375
+          },
+          "after": {
+            "x": 343.14569091796875,
+            "y": 536.1535034179688,
+            "width": 929.4712524414062,
+            "height": 231.11175537109375
+          },
+          "beforeCenter": {
+            "x": 1055.9999694824219,
+            "y": 651.7093811035156
+          },
+          "afterCenter": {
+            "x": 807.8813171386719,
+            "y": 651.7093811035156
+          },
+          "movedX": -195.0046637572741,
+          "movedY": -13.280357113973764,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "down",
+          "before": {
+            "x": 591.2643432617188,
+            "y": 536.1535034179688,
+            "width": 929.4712524414062,
+            "height": 231.11175537109375
+          },
+          "after": {
+            "x": 455.3736572265625,
+            "y": 716.7402954101562,
+            "width": 1201.252685546875,
+            "height": 363.07366943359375
+          },
+          "beforeCenter": {
+            "x": 1055.9999694824219,
+            "y": 651.7093811035156
+          },
+          "afterCenter": {
+            "x": 1056,
+            "y": 898.2771301269531
+          },
+          "movedX": -0.6483060294863208,
+          "movedY": 169.57677394940367,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "up",
+          "before": {
+            "x": 591.2643432617188,
+            "y": 536.1535034179688,
+            "width": 929.4712524414062,
+            "height": 231.11175537109375
+          },
+          "after": {
+            "x": 718.0177612304688,
+            "y": 345.8366394042969,
+            "width": 675.9644165039062,
+            "height": 129.89578247070312
+          },
+          "beforeCenter": {
+            "x": 1055.9999694824219,
+            "y": 651.7093811035156
+          },
+          "afterCenter": {
+            "x": 1055.9999694824219,
+            "y": 410.78453063964844
+          },
+          "movedX": -0.41204091629742834,
+          "movedY": -205.9908572213019,
+          "rotationBefore": "0"
+        }
+      ]
+    },
+    {
+      "roomIndex": 1,
+      "directions": [
+        {
+          "direction": "right",
+          "before": {
+            "x": 636.9104614257812,
+            "y": 528.1167602539062,
+            "width": 838.1791381835938,
+            "height": 235.91021728515625
+          },
+          "after": {
+            "x": 893.776123046875,
+            "y": 528.1167602539062,
+            "width": 838.1790771484375,
+            "height": 235.91021728515625
+          },
+          "beforeCenter": {
+            "x": 1056.0000305175781,
+            "y": 646.0718688964844
+          },
+          "afterCenter": {
+            "x": 1312.8656616210938,
+            "y": 646.0718688964844
+          },
+          "movedX": 187.8174269544129,
+          "movedY": -21.323996797528253,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "left",
+          "before": {
+            "x": 636.9104614257812,
+            "y": 528.1167602539062,
+            "width": 838.1791381835938,
+            "height": 235.91021728515625
+          },
+          "after": {
+            "x": 380.0448303222656,
+            "y": 528.1167602539062,
+            "width": 838.1790466308594,
+            "height": 235.91021728515625
+          },
+          "beforeCenter": {
+            "x": 1056.0000305175781,
+            "y": 646.0718688964844
+          },
+          "afterCenter": {
+            "x": 799.1343536376953,
+            "y": 646.0718688964844
+          },
+          "movedX": -194.42857304558697,
+          "movedY": -21.323996797528366,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "down",
+          "before": {
+            "x": 636.9104614257812,
+            "y": 528.1167602539062,
+            "width": 838.1791381835938,
+            "height": 235.91021728515625
+          },
+          "after": {
+            "x": 474.00555419921875,
+            "y": 708.5254516601562,
+            "width": 1163.9888305664062,
+            "height": 413.79058837890625
+          },
+          "beforeCenter": {
+            "x": 1056.0000305175781,
+            "y": 646.0718688964844
+          },
+          "afterCenter": {
+            "x": 1055.9999694824219,
+            "y": 915.4207458496094
+          },
+          "movedX": -4.175077647020089,
+          "movedY": 161.85385579976946,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "up",
+          "before": {
+            "x": 636.9104614257812,
+            "y": 528.1167602539062,
+            "width": 838.1791381835938,
+            "height": 235.91021728515625
+          },
+          "after": {
+            "x": 775.8914794921875,
+            "y": 343.189208984375,
+            "width": 560.1900634765625,
+            "height": 115.14471435546875
+          },
+          "beforeCenter": {
+            "x": 1056.0000305175781,
+            "y": 646.0718688964844
+          },
+          "afterCenter": {
+            "x": 1055.9865112304688,
+            "y": 400.7615661621094
+          },
+          "movedX": -2.413729746905119,
+          "movedY": -209.09124360799007,
+          "rotationBefore": "0"
+        }
+      ]
+    },
+    {
+      "roomIndex": 2,
+      "directions": [
+        {
+          "direction": "right",
+          "before": {
+            "x": 617.1553344726562,
+            "y": 537.9909057617188,
+            "width": 877.6615600585938,
+            "height": 238.7847900390625
+          },
+          "after": {
+            "x": 871.257080078125,
+            "y": 537.9909057617188,
+            "width": 877.6614990234375,
+            "height": 238.7847900390625
+          },
+          "beforeCenter": {
+            "x": 1055.9861145019531,
+            "y": 657.38330078125
+          },
+          "afterCenter": {
+            "x": 1310.0878295898438,
+            "y": 657.38330078125
+          },
+          "movedX": 193.18760089168063,
+          "movedY": -13.224391613591365,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "left",
+          "before": {
+            "x": 617.1553344726562,
+            "y": 537.9909057617188,
+            "width": 877.6615600585938,
+            "height": 238.7847900390625
+          },
+          "after": {
+            "x": 363.0536193847656,
+            "y": 537.9909057617188,
+            "width": 877.6614685058594,
+            "height": 238.7847900390625
+          },
+          "beforeCenter": {
+            "x": 1055.9861145019531,
+            "y": 657.38330078125
+          },
+          "afterCenter": {
+            "x": 801.8843536376953,
+            "y": 657.38330078125
+          },
+          "movedX": -195.84239910831946,
+          "movedY": -13.224391613591365,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "down",
+          "before": {
+            "x": 617.1553344726562,
+            "y": 537.9909057617188,
+            "width": 877.6615600585938,
+            "height": 238.7847900390625
+          },
+          "after": {
+            "x": 476.5893859863281,
+            "y": 715.750732421875,
+            "width": 1158.8068542480469,
+            "height": 387.192138671875
+          },
+          "beforeCenter": {
+            "x": 1055.9861145019531,
+            "y": 657.38330078125
+          },
+          "afterCenter": {
+            "x": 1055.9928131103516,
+            "y": 909.3468017578125
+          },
+          "movedX": -1.6298952110023492,
+          "movedY": 166.53230672524,
+          "rotationBefore": "0"
+        },
+        {
+          "direction": "up",
+          "before": {
+            "x": 617.1553344726562,
+            "y": 537.9909057617188,
+            "width": 877.6615600585938,
+            "height": 238.7847900390625
+          },
+          "after": {
+            "x": 747.49853515625,
+            "y": 347.5069885253906,
+            "width": 617.0029296875,
+            "height": 126.852783203125
+          },
+          "beforeCenter": {
+            "x": 1055.9861145019531,
+            "y": 657.38330078125
+          },
+          "afterCenter": {
+            "x": 1056,
+            "y": 410.9333801269531
+          },
+          "movedX": -1.0030051840060423,
+          "movedY": -205.84801359354344,
+          "rotationBefore": "0"
+        }
+      ]
+    }
+  ],
+  "debug": [
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.04449090004867509,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.04449090004867509,\"z\":1.4079767623794175},\"next\":{\"x\":0.044490900048675494,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.08898212595923059,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.08898212595923059,\"z\":1.4079767623794175},\"next\":{\"x\":0.088982125959231,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1334730260079061,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1334730260079061,\"z\":1.4079767623794175},\"next\":{\"x\":0.13347302600790648,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1779639260565818,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1779639260565818,\"z\":1.4079767623794175},\"next\":{\"x\":0.17796392605658218,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.22245515196713708,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.22245515196713708,\"z\":1.4079767623794175},\"next\":{\"x\":0.22245515196713747,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2669460520158128,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2669460520158128,\"z\":1.4079767623794175},\"next\":{\"x\":0.2669460520158132,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.31143695206448824,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.31143695206448824,\"z\":1.4079767623794175},\"next\":{\"x\":0.3114369520644886,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3559281779750438,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3559281779750438,\"z\":1.4079767623794175},\"next\":{\"x\":0.35592817797504417,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.40041907802371923,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.40041907802371923,\"z\":1.4079767623794175},\"next\":{\"x\":0.4004190780237196,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.44490997807239474,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.44490997807239474,\"z\":1.4079767623794175},\"next\":{\"x\":0.44490997807239513,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.48940120398295023,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.48940120398295023,\"z\":1.4079767623794175},\"next\":{\"x\":0.4894012039829506,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5338921040316258,\"z\":1.407976762379419}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5338921040316258,\"z\":1.407976762379419},\"next\":{\"x\":0.5338921040316262,\"z\":2.450000000000002}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5338921040316258,\"z\":1.407976762379419}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5338921040316258,\"z\":1.407976762379419}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5338921040316258,\"z\":1.407976762379419}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.04449090004867589,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.04449090004867589,\"z\":1.4079767623794175},\"next\":{\"x\":-0.04449090004867549,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.08898196302829149,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.08898196302829149,\"z\":1.4079767623794175},\"next\":{\"x\":-0.08898196302829109,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.1334730260079071,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.1334730260079071,\"z\":1.4079767623794175},\"next\":{\"x\":-0.1334730260079067,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.17796408898752258,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.17796408898752258,\"z\":1.4079767623794175},\"next\":{\"x\":-0.1779640889875222,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.22245498903619806,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.22245498903619806,\"z\":1.4079767623794175},\"next\":{\"x\":-0.22245498903619768,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.2669460520158137,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.2669460520158137,\"z\":1.4079767623794175},\"next\":{\"x\":-0.2669460520158133,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.31143711499542914,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.31143711499542914,\"z\":1.4079767623794175},\"next\":{\"x\":-0.31143711499542875,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.35592801504410465,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.35592801504410465,\"z\":1.4079767623794175},\"next\":{\"x\":-0.35592801504410426,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4004190780237202,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4004190780237202,\"z\":1.4079767623794175},\"next\":{\"x\":-0.4004190780237198,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.44491014100333565,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.44491014100333565,\"z\":1.4079767623794175},\"next\":{\"x\":-0.44491014100333526,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.48940104105201127,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.48940104105201127,\"z\":1.4079767623794175},\"next\":{\"x\":-0.4894010410520109,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5338921040316268,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5338921040316268,\"z\":1.4079767623794175},\"next\":{\"x\":-0.5338921040316263,\"z\":2.45}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5338921040316268,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5338921040316268,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5338921040316268,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":-3.918474154133799e-16,\"z\":1.6469328817074753}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":-3.918474154133799e-16,\"z\":1.6469328817074753},\"next\":{\"x\":7.579845301516734e-18,\"z\":2.688956119328058}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":-3.8454986846352465e-16,\"z\":1.8769894897760817}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":-3.8454986846352465e-16,\"z\":1.8769894897760817},\"next\":{\"x\":1.487739225137198e-17,\"z\":2.919012727396664}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":-3.7751916286960206e-16,\"z\":2.0986338714266717}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":-3.7751916286960206e-16,\"z\":2.0986338714266717},\"next\":{\"x\":2.1908097845294567e-17,\"z\":3.1406571090472544}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":-3.7074094985161823e-16,\"z\":2.3123183747808813}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":-3.7074094985161823e-16,\"z\":2.3123183747808813},\"next\":{\"x\":2.86863108632784e-17,\"z\":3.354341612401464}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":-3.642018207013799e-16,\"z\":2.5184657120112686}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":-3.642018207013799e-16,\"z\":2.5184657120112686},\"next\":{\"x\":3.522544001351675e-17,\"z\":3.5604889496318513}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":-5.368340516483533e-16,\"z\":2.717467036837854}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":-5.368340516483533e-16,\"z\":2.717467036837854},\"next\":{\"x\":-1.3740679093345668e-16,\"z\":3.759490274458437}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":-5.276880410139665e-16,\"z\":2.909686897234292}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":-5.276880410139665e-16,\"z\":2.909686897234292},\"next\":{\"x\":-1.2826078029906984e-16,\"z\":3.9517101348548747}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-5.188484182028971e-16,\"z\":3.0954674665584245}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-5.188484182028971e-16,\"z\":3.0954674665584245},\"next\":{\"x\":-1.1942115748800045e-16,\"z\":4.137490704179007}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-5.103000718225149e-16,\"z\":3.275126337900598}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-5.103000718225149e-16,\"z\":3.275126337900598},\"next\":{\"x\":-1.108728111076183e-16,\"z\":4.317149575521181}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-5.02028868150389e-16,\"z\":3.448960556853826}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-5.02028868150389e-16,\"z\":3.448960556853826},\"next\":{\"x\":-1.0260160743549237e-16,\"z\":4.490983794474409}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-4.940214867585615e-16,\"z\":3.617250076165248}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-4.940214867585615e-16,\"z\":3.617250076165248},\"next\":{\"x\":-9.459422604366485e-17,\"z\":4.659273313785831}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-4.862655312479797e-16,\"z\":3.780255428452921}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-4.862655312479797e-16,\"z\":3.780255428452921},\"next\":{\"x\":-9.378310624253644e-17,\"z\":4.746420358756826}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-4.862655312479797e-16,\"z\":3.780255428452921}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-4.862655312479797e-16,\"z\":3.780255428452921}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-4.862655312479797e-16,\"z\":3.780255428452921}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-3.9942726071489663e-16,\"z\":1.4079767623794175}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":-4.073061669433587e-16,\"z\":1.1595926882972942}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":-4.073061669433587e-16,\"z\":1.1595926882972942},\"next\":{\"x\":-7.878906228462068e-18,\"z\":2.201615925917877}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":-4.155021587253449e-16,\"z\":0.9012124295503016}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":-4.155021587253449e-16,\"z\":0.9012124295503016},\"next\":{\"x\":-1.6074898010448264e-17,\"z\":1.9432356671708844}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":-4.24034754801906e-16,\"z\":0.6322206539739766}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":-4.24034754801906e-16,\"z\":0.6322206539739766},\"next\":{\"x\":-2.4607494087009393e-17,\"z\":1.6742438915945592}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":-4.329251427257586e-16,\"z\":0.35194941978668565}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":-4.329251427257586e-16,\"z\":0.35194941978668565},\"next\":{\"x\":-3.349788201086195e-17,\"z\":1.3939726574072684}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":-4.421963090184999e-16,\"z\":0.059674072357728654}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":-4.421963090184999e-16,\"z\":0.059674072357728654},\"next\":{\"x\":-4.276904830360326e-17,\"z\":1.1016973099783114}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":-4.518732704398831e-16,\"z\":-0.2453940466022115}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":-4.518732704398831e-16,\"z\":-0.2453940466022115},\"next\":{\"x\":-5.2446009724986496e-17,\"z\":0.7966291910183712}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":-4.619832274714059e-16,\"z\":-0.5641124376414981}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":-4.619832274714059e-16,\"z\":-0.5641124376414981},\"next\":{\"x\":-6.255596675650931e-17,\"z\":0.4779107999790846}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":-4.725559265554122e-16,\"z\":-0.8974188632267157}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":-4.725559265554122e-16,\"z\":-0.8974188632267157},\"next\":{\"x\":-7.312866584051558e-17,\"z\":0.14460437439386697}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":-4.836239027327849e-16,\"z\":-1.246338996943846}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":-4.836239027327849e-16,\"z\":-1.246338996943846},\"next\":{\"x\":-8.419664201788828e-17,\"z\":-0.2043157593232634}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":-4.952227490161239e-16,\"z\":-1.6119949155408564}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":-4.952227490161239e-16,\"z\":-1.6119949155408564},\"next\":{\"x\":-9.579548830122726e-17,\"z\":-0.5699716779202737}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":-5.073916211201957e-16,\"z\":-1.995621010654775}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":-5.073916211201957e-16,\"z\":-1.995621010654775},\"next\":{\"x\":-1.0796436040529902e-16,\"z\":-0.9535977730341922}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":-5.201736225275909e-16,\"z\":-2.398576128082534}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":-5.201736225275909e-16,\"z\":-2.398576128082534},\"next\":{\"x\":-1.2074636181269424e-16,\"z\":-1.3565528904619515}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":-5.201736225275909e-16,\"z\":-2.398576128082534}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":-5.201736225275909e-16,\"z\":-2.398576128082534}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":-5.201736225275909e-16,\"z\":-2.398576128082534}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.051076008616420615,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.051076008616420615,\"z\":1.4355675005851216},\"next\":{\"x\":0.05107600861642081,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.10215239132561485,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.10215239132561485,\"z\":1.4355675005851216},\"next\":{\"x\":0.10215239132561504,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.15322839994203585,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.15322839994203585,\"z\":1.4355675005851216},\"next\":{\"x\":0.15322839994203605,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.20430440855845686,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.20430440855845686,\"z\":1.4355675005851216},\"next\":{\"x\":0.20430440855845705,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2553807912676511,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2553807912676511,\"z\":1.4355675005851216},\"next\":{\"x\":0.25538079126765134,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3064567998840721,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3064567998840721,\"z\":1.4355675005851216},\"next\":{\"x\":0.3064567998840723,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3575328085004929,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3575328085004929,\"z\":1.4355675005851216},\"next\":{\"x\":0.3575328085004931,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.40860919120968714,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.40860919120968714,\"z\":1.4355675005851216},\"next\":{\"x\":0.40860919120968736,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.45968519982610817,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.45968519982610817,\"z\":1.4355675005851216},\"next\":{\"x\":0.4596851998261084,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5107612084425291,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5107612084425291,\"z\":1.4355675005851216},\"next\":{\"x\":0.5107612084425294,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5618375911517234,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5618375911517234,\"z\":1.4355675005851216},\"next\":{\"x\":0.5618375911517236,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.612913599768144,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.612913599768144,\"z\":1.4355675005851216},\"next\":{\"x\":0.6129135997681442,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.612913599768144,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.612913599768144,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.612913599768144,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.0510760086164212,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.0510760086164212,\"z\":1.4355675005851216},\"next\":{\"x\":-0.051076008616421004,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.10215220427922891,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.10215220427922891,\"z\":1.4355675005851216},\"next\":{\"x\":-0.10215220427922872,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.15322839994203644,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.15322839994203644,\"z\":1.4355675005851216},\"next\":{\"x\":-0.15322839994203624,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.20430459560484396,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.20430459560484396,\"z\":1.4355675005851216},\"next\":{\"x\":-0.20430459560484376,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.25538060422126496,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.25538060422126496,\"z\":1.4355675005851216},\"next\":{\"x\":-0.25538060422126474,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3064567998840726,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3064567998840726,\"z\":1.4355675005851216},\"next\":{\"x\":-0.3064567998840724,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.35753299554688023,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.35753299554688023,\"z\":1.4355675005851216},\"next\":{\"x\":-0.35753299554688,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4086090041633011,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4086090041633011,\"z\":1.4355675005851216},\"next\":{\"x\":-0.40860900416330087,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4596851998261087,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4596851998261087,\"z\":1.4355675005851216},\"next\":{\"x\":-0.4596851998261085,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5107613954889163,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5107613954889163,\"z\":1.4355675005851216},\"next\":{\"x\":-0.5107613954889161,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5618374041053372,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5618374041053372,\"z\":1.4355675005851216},\"next\":{\"x\":-0.561837404105337,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.6129135997681449,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.6129135997681449,\"z\":1.4355675005851216},\"next\":{\"x\":-0.6129135997681446,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.6129135997681449,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.6129135997681449,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.6129135997681449,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":-1.9080447447502588e-16,\"z\":1.6728402438598966}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":-1.9080447447502588e-16,\"z\":1.6728402438598966},\"next\":{\"x\":4.4310456299349305e-18,\"z\":2.587272743274775}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":-1.86570083217992e-16,\"z\":1.899582578190116}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":-1.86570083217992e-16,\"z\":1.899582578190116},\"next\":{\"x\":8.665436886968804e-18,\"z\":2.8140150776049944}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":-1.8251955346210402e-16,\"z\":2.116479533708439}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":-1.8251955346210402e-16,\"z\":2.116479533708439},\"next\":{\"x\":1.2715966642856797e-17,\"z\":3.0309120331233177}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":-3.572823567918045e-16,\"z\":2.3241579844085063}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":-3.572823567918045e-16,\"z\":2.3241579844085063},\"next\":{\"x\":-1.6204683668684368e-16,\"z\":3.2385904838233848}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":-3.4984836884979253e-16,\"z\":2.5231948325687346}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":-3.4984836884979253e-16,\"z\":2.5231948325687346},\"next\":{\"x\":-1.5461284874483172e-16,\"z\":3.437627331983613}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":-3.427174338283307e-16,\"z\":2.714117772204687}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":-3.427174338283307e-16,\"z\":2.714117772204687},\"next\":{\"x\":-1.4748191372336986e-16,\"z\":3.6285502716195657}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":-3.3587141515490843e-16,\"z\":2.8974123900911994}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":-3.3587141515490843e-16,\"z\":2.8974123900911994},\"next\":{\"x\":-1.4063589504994762e-16,\"z\":3.811844889506078}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-3.292935243048839e-16,\"z\":3.073528180504567}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-3.292935243048839e-16,\"z\":3.073528180504567},\"next\":{\"x\":-1.3405800419992309e-16,\"z\":3.9879606799194454}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-3.229683344957206e-16,\"z\":3.242878178574421}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-3.229683344957206e-16,\"z\":3.242878178574421},\"next\":{\"x\":-1.277328143907598e-16,\"z\":4.157310677989299}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-3.1688158011631083e-16,\"z\":3.4058443303429295}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-3.1688158011631083e-16,\"z\":3.4058443303429295},\"next\":{\"x\":-1.2164606001135002e-16,\"z\":4.320276829757808}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-3.1101998628749256e-16,\"z\":3.5627820560944294}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-3.1101998628749256e-16,\"z\":3.5627820560944294},\"next\":{\"x\":-1.1578446618253175e-16,\"z\":4.477214555509308}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-3.0537130653393765e-16,\"z\":3.714019241732073}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-3.0537130653393765e-16,\"z\":3.714019241732073},\"next\":{\"x\":-1.1013578642897683e-16,\"z\":4.628451741146952}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-3.0537130653393765e-16,\"z\":3.714019241732073}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-3.0537130653393765e-16,\"z\":3.714019241732073}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-3.0537130653393765e-16,\"z\":3.714019241732073}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-1.9523552010496081e-16,\"z\":1.4355675005851216}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":-1.9987728018278553e-16,\"z\":1.187011462288357}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":-1.9987728018278553e-16,\"z\":1.187011462288357},\"next\":{\"x\":-4.641760077824719e-18,\"z\":2.1014439617032354}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":-2.0474513304158086e-16,\"z\":0.926348653072083}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":-2.0474513304158086e-16,\"z\":0.926348653072083},\"next\":{\"x\":-9.509612936620042e-18,\"z\":1.8407811524869615}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":-2.0985600036922448e-16,\"z\":0.6526729537854473}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":-2.0985600036922448e-16,\"z\":0.6526729537854473},\"next\":{\"x\":-1.462048026426366e-17,\"z\":1.567105453200326}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":-2.1522855588699277e-16,\"z\":0.36498442774432677}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":-2.1522855588699277e-16,\"z\":0.36498442774432677},\"next\":{\"x\":-1.999303578203196e-17,\"z\":1.2794169271592053}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":-2.2088342621819227e-16,\"z\":0.0621785646581114}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":-2.2088342621819227e-16,\"z\":0.0621785646581114},\"next\":{\"x\":-2.5647906113231453e-17,\"z\":0.9766110640729899}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-0.25696895672288106}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-0.25696895672288106},\"next\":{\"x\":1.9523552010496081e-16,\"z\":0.6574635426919975}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":0,\"z\":-0.5938164309472064}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":0,\"z\":-0.5938164309472064},\"next\":{\"x\":1.9523552010496081e-16,\"z\":0.3206160684676721}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":0,\"z\":-0.9498789862457523}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":0,\"z\":-0.9498789862457523},\"next\":{\"x\":1.9523552010496081e-16,\"z\":-0.03544648683087381}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-1.3268497580340437}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-1.3268497580340437},\"next\":{\"x\":1.9523552010496081e-16,\"z\":-0.41241725861916523}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":0,\"z\":-1.7266245593277594}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":0,\"z\":-1.7266245593277594},\"next\":{\"x\":1.9523552010496081e-16,\"z\":-0.8121920599128809}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":0,\"z\":-2.151337951101571}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":0,\"z\":-2.151337951101571},\"next\":{\"x\":1.9523552010496081e-16,\"z\":-1.2369054516866926}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-2.603399480447003}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-2.603399480447003},\"next\":{\"x\":1.9523552010496081e-16,\"z\":-1.6889669810321246}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-2.603399480447003}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-2.603399480447003}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":0,\"z\":-2.603399480447003}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.048253433990744984,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1072.7,\"clientY\":560,\"scenePoint\":{\"x\":399.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.048253433990744984,\"z\":1.2774314663081319},\"next\":{\"x\":0.048253433990744984,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.09650722140105893,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1089.3,\"clientY\":560,\"scenePoint\":{\"x\":416.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.09650722140105893,\"z\":1.2774314663081319},\"next\":{\"x\":0.09650722140105893,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1447606553918039,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1106,\"clientY\":560,\"scenePoint\":{\"x\":433,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1447606553918039,\"z\":1.2774314663081319},\"next\":{\"x\":0.1447606553918039,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1930140893825489,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1122.7,\"clientY\":560,\"scenePoint\":{\"x\":449.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.1930140893825489,\"z\":1.2774314663081319},\"next\":{\"x\":0.1930140893825489,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.24126787679286285,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1139.3,\"clientY\":560,\"scenePoint\":{\"x\":466.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.24126787679286285,\"z\":1.2774314663081319},\"next\":{\"x\":0.24126787679286285,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2895213107836078,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1156,\"clientY\":560,\"scenePoint\":{\"x\":483,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.2895213107836078,\"z\":1.2774314663081319},\"next\":{\"x\":0.2895213107836078,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3377747447743528,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1172.7,\"clientY\":560,\"scenePoint\":{\"x\":499.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.3377747447743528,\"z\":1.2774314663081319},\"next\":{\"x\":0.3377747447743528,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.38602853218466676,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1189.3,\"clientY\":560,\"scenePoint\":{\"x\":516.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.38602853218466676,\"z\":1.2774314663081319},\"next\":{\"x\":0.38602853218466676,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.43428196617541176,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1206,\"clientY\":560,\"scenePoint\":{\"x\":533,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.43428196617541176,\"z\":1.2774314663081319},\"next\":{\"x\":0.43428196617541176,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.4825354001661567,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1222.7,\"clientY\":560,\"scenePoint\":{\"x\":549.6666259765625,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.4825354001661567,\"z\":1.2774314663081319},\"next\":{\"x\":0.4825354001661567,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5307891875764706,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1239.3,\"clientY\":560,\"scenePoint\":{\"x\":566.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5307891875764706,\"z\":1.2774314663081319},\"next\":{\"x\":0.5307891875764706,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5790426215672156,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5790426215672156,\"z\":1.2774314663081319},\"next\":{\"x\":0.5790426215672156,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5790426215672156,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5790426215672156,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1256,\"clientY\":560,\"scenePoint\":{\"x\":583,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0.5790426215672156,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.048253433990744984,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1039.3,\"clientY\":560,\"scenePoint\":{\"x\":366.3333740234375,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.048253433990744984,\"z\":1.2774314663081319},\"next\":{\"x\":-0.048253433990744984,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.09650704469127445,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1022.7,\"clientY\":560,\"scenePoint\":{\"x\":349.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.09650704469127445,\"z\":1.2774314663081319},\"next\":{\"x\":-0.09650704469127445,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.1447606553918039,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1006,\"clientY\":560,\"scenePoint\":{\"x\":333,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.1447606553918039,\"z\":1.2774314663081319},\"next\":{\"x\":-0.1447606553918039,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.19301426609233338,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":989.3,\"clientY\":560,\"scenePoint\":{\"x\":316.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.19301426609233338,\"z\":1.2774314663081319},\"next\":{\"x\":-0.19301426609233338,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.24126770008307827,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":972.7,\"clientY\":560,\"scenePoint\":{\"x\":299.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.24126770008307827,\"z\":1.2774314663081319},\"next\":{\"x\":-0.24126770008307827,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.2895213107836077,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":956,\"clientY\":560,\"scenePoint\":{\"x\":283,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.2895213107836077,\"z\":1.2774314663081319},\"next\":{\"x\":-0.2895213107836077,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3377749214841372,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":939.3,\"clientY\":560,\"scenePoint\":{\"x\":266.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3377749214841372,\"z\":1.2774314663081319},\"next\":{\"x\":-0.3377749214841372,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3860283554748822,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":922.7,\"clientY\":560,\"scenePoint\":{\"x\":249.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.3860283554748822,\"z\":1.2774314663081319},\"next\":{\"x\":-0.3860283554748822,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.43428196617541165,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":906,\"clientY\":560,\"scenePoint\":{\"x\":233,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.43428196617541165,\"z\":1.2774314663081319},\"next\":{\"x\":-0.43428196617541165,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4825355768759411,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":889.3,\"clientY\":560,\"scenePoint\":{\"x\":216.33331298828125,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.4825355768759411,\"z\":1.2774314663081319},\"next\":{\"x\":-0.4825355768759411,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5307890108666861,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":872.7,\"clientY\":560,\"scenePoint\":{\"x\":199.66668701171875,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5307890108666861,\"z\":1.2774314663081319},\"next\":{\"x\":-0.5307890108666861,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5790426215672155,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5790426215672155,\"z\":1.2774314663081319},\"next\":{\"x\":-0.5790426215672155,\"z\":2.35}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5790426215672155,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5790426215672155,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":856,\"clientY\":560,\"scenePoint\":{\"x\":183,\"y\":490.97064208984375},\"floorPoint\":{\"x\":-0.5790426215672155,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":0,\"z\":1.5139850222958353}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":576.6,\"scenePoint\":{\"x\":383,\"y\":507.63726806640625},\"floorPoint\":{\"x\":0,\"z\":1.5139850222958353},\"next\":{\"x\":0,\"z\":2.5865535559877033}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":0,\"z\":1.7410934897609327}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":593.3,\"scenePoint\":{\"x\":383,\"y\":524.303955078125},\"floorPoint\":{\"x\":0,\"z\":1.7410934897609327},\"next\":{\"x\":0,\"z\":2.813662023452801}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":0,\"z\":1.95931069689821}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":610,\"scenePoint\":{\"x\":383,\"y\":540.9706420898438},\"floorPoint\":{\"x\":0,\"z\":1.95931069689821},\"next\":{\"x\":0,\"z\":3.031879230590078}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":0,\"z\":2.169148002587746}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":626.6,\"scenePoint\":{\"x\":383,\"y\":557.6372680664062},\"floorPoint\":{\"x\":0,\"z\":2.169148002587746},\"next\":{\"x\":0,\"z\":3.241716536279614}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":0,\"z\":2.371080467369192}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":643.3,\"scenePoint\":{\"x\":383,\"y\":574.303955078125},\"floorPoint\":{\"x\":0,\"z\":2.371080467369192},\"next\":{\"x\":0,\"z\":3.4436490010610603}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":0,\"z\":2.565545812594518}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":660,\"scenePoint\":{\"x\":383,\"y\":590.9706420898438},\"floorPoint\":{\"x\":0,\"z\":2.565545812594518},\"next\":{\"x\":0,\"z\":3.638114346286386}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":0,\"z\":2.7529500276649954}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":676.6,\"scenePoint\":{\"x\":383,\"y\":607.6372680664062},\"floorPoint\":{\"x\":0,\"z\":2.7529500276649954},\"next\":{\"x\":0,\"z\":3.825518561356864}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-1.715044786279482e-16,\"z\":2.9336721443578835}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":693.3,\"scenePoint\":{\"x\":383,\"y\":624.303955078125},\"floorPoint\":{\"x\":-1.715044786279482e-16,\"z\":2.9336721443578835},\"next\":{\"x\":-1.715044786279482e-16,\"z\":4.0062406780497515}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-1.6850014879038753e-16,\"z\":3.1080626614117293}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":710,\"scenePoint\":{\"x\":383,\"y\":640.9706420898438},\"floorPoint\":{\"x\":-1.6850014879038753e-16,\"z\":3.1080626614117293},\"next\":{\"x\":-1.6850014879038753e-16,\"z\":4.180631195103597}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-1.655992740027811e-16,\"z\":3.2764479857507847}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":726.6,\"scenePoint\":{\"x\":383,\"y\":657.6372680664062},\"floorPoint\":{\"x\":-1.655992740027811e-16,\"z\":3.2764479857507847},\"next\":{\"x\":-1.655992740027811e-16,\"z\":4.349016519442653}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-1.6279658077366787e-16,\"z\":3.4391342245444605}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":743.3,\"scenePoint\":{\"x\":383,\"y\":674.303955078125},\"floorPoint\":{\"x\":-1.6279658077366787e-16,\"z\":3.4391342245444605},\"next\":{\"x\":-1.6279658077366787e-16,\"z\":4.5117027582363285}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-1.6008717730198013e-16,\"z\":3.596405329210767}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-1.6008717730198013e-16,\"z\":3.596405329210767},\"next\":{\"x\":-1.552798719288982e-16,\"z\":4.567123599222967}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-1.6008717730198013e-16,\"z\":3.596405329210767}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-1.6008717730198013e-16,\"z\":3.596405329210767}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":760,\"scenePoint\":{\"x\":383,\"y\":690.9706420898438},\"floorPoint\":{\"x\":-1.6008717730198013e-16,\"z\":3.596405329210767}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointerdown\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-scene\",\"clientX\":1056,\"clientY\":560,\"scenePoint\":{\"x\":383,\"y\":490.97064208984375},\"floorPoint\":{\"x\":0,\"z\":1.2774314663081319}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":2.0428589223356057e-16,\"z\":1.030829255082993}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":543.3,\"scenePoint\":{\"x\":383,\"y\":474.303955078125},\"floorPoint\":{\"x\":2.0428589223356057e-16,\"z\":1.030829255082993},\"next\":{\"x\":2.0428589223356057e-16,\"z\":2.103397788774861}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":2.0871862382670575e-16,\"z\":0.773525165224086}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":526.6,\"scenePoint\":{\"x\":383,\"y\":457.63726806640625},\"floorPoint\":{\"x\":2.0871862382670575e-16,\"z\":0.773525165224086},\"next\":{\"x\":2.0871862382670575e-16,\"z\":1.8460936989159542}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":2.1334798221812247e-16,\"z\":0.5048075985263467}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":510,\"scenePoint\":{\"x\":383,\"y\":440.9706115722656},\"floorPoint\":{\"x\":2.1334798221812247e-16,\"z\":0.5048075985263467},\"next\":{\"x\":2.1334798221812247e-16,\"z\":1.577376132218215}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":2.1818735615416347e-16,\"z\":0.22389938652778643}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":493.3,\"scenePoint\":{\"x\":383,\"y\":424.303955078125},\"floorPoint\":{\"x\":2.1818735615416347e-16,\"z\":0.22389938652778643},\"next\":{\"x\":2.1818735615416347e-16,\"z\":1.2964679202196547}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":2.232513686822107e-16,\"z\":-0.07004828595891364}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":476.6,\"scenePoint\":{\"x\":383,\"y\":407.6372985839844},\"floorPoint\":{\"x\":2.232513686822107e-16,\"z\":-0.07004828595891364},\"next\":{\"x\":2.232513686822107e-16,\"z\":1.0025202477329547}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":2.285560426234062e-16,\"z\":-0.3779654859419416}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":460,\"scenePoint\":{\"x\":383,\"y\":390.9706115722656},\"floorPoint\":{\"x\":2.285560426234062e-16,\"z\":-0.3779654859419416},\"next\":{\"x\":2.285560426234062e-16,\"z\":0.6946030477499265}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":2.341189304241081e-16,\"z\":-0.700871069659276}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":443.3,\"scenePoint\":{\"x\":383,\"y\":374.303955078125},\"floorPoint\":{\"x\":2.341189304241081e-16,\"z\":-0.700871069659276},\"next\":{\"x\":2.341189304241081e-16,\"z\":0.3716974640325922}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":2.3995936684021747e-16,\"z\":-1.0398873499929953}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":426.6,\"scenePoint\":{\"x\":383,\"y\":357.6372985839844},\"floorPoint\":{\"x\":2.3995936684021747e-16,\"z\":-1.0398873499929953},\"next\":{\"x\":2.3995936684021747e-16,\"z\":0.03268118369887296}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":2.4609866639355517e-16,\"z\":-1.396251558100149}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":410,\"scenePoint\":{\"x\":383,\"y\":340.9706115722656},\"floorPoint\":{\"x\":2.4609866639355517e-16,\"z\":-1.396251558100149},\"next\":{\"x\":2.4609866639355517e-16,\"z\":-0.3236830244082807}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":5.051206939944829e-16,\"z\":-1.771328824059931}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":393.3,\"scenePoint\":{\"x\":383,\"y\":324.303955078125},\"floorPoint\":{\"x\":5.051206939944829e-16,\"z\":-1.771328824059931},\"next\":{\"x\":5.051206939944829e-16,\"z\":-0.6987602903680628}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":5.187409979727959e-16,\"z\":-2.166633597775641}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":376.6,\"scenePoint\":{\"x\":383,\"y\":307.6372985839844},\"floorPoint\":{\"x\":5.187409979727959e-16,\"z\":-2.166633597775641},\"next\":{\"x\":5.187409979727959e-16,\"z\":-1.0940650640837728}}",
+    "[room-preview-debug] {\"phase\":\"pointermove\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":5.331162121488046e-16,\"z\":-2.5838482793282798}}",
+    "[room-preview-debug] {\"phase\":\"pointermove-floor\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":5.331162121488046e-16,\"z\":-2.5838482793282798},\"next\":{\"x\":5.331162121488046e-16,\"z\":-1.5112797456364115}}",
+    "[room-preview-debug] {\"phase\":\"pointerup\",\"mode\":\"move\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":5.331162121488046e-16,\"z\":-2.5838482793282798}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":5.331162121488046e-16,\"z\":-2.5838482793282798}}",
+    "[room-preview-debug] {\"phase\":\"mode\",\"mode\":\"idle\",\"pointerId\":1,\"pointerType\":\"mouse\",\"target\":\"jsx-dc658ab261e65009 floor-preview-stage\",\"clientX\":1056,\"clientY\":360,\"scenePoint\":{\"x\":383,\"y\":290.9706115722656},\"floorPoint\":{\"x\":5.331162121488046e-16,\"z\":-2.5838482793282798}}"
+  ]
+}
