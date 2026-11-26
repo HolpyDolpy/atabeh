@@ -101,7 +101,7 @@ for (const path of ['/login', '/register']) {
   const response = await expectStatus(`customer auth redirect ${path}`, path, 307);
   if (response) {
     try {
-      assert.equal(new URL(response.headers.get('location')).pathname, '/admin-access');
+      assert.equal(new URL(response.headers.get('location'), base).pathname, '/');
     } catch (error) { failures.push(`customer auth redirect ${path}: ${error.message}`); }
   }
 }
@@ -170,7 +170,7 @@ const admin = await expectStatus('anonymous admin redirect', '/admin', 307);
 if (admin) {
   try {
     assert.equal(admin.headers.get('x-atabeh-fast-path'), 'anonymous-admin-page');
-    assert.equal(new URL(admin.headers.get('location')).pathname, '/admin-access');
+    assert.equal(new URL(admin.headers.get('location'), base).pathname, '/admin-access');
   } catch (error) { failures.push(`anonymous admin redirect headers: ${error.message}`); }
 }
 await expectStatus('anonymous admin API', '/api/admin/products', 401, { method: 'POST', body: 'x' });
