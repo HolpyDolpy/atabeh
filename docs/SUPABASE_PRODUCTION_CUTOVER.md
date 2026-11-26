@@ -26,7 +26,7 @@ Do **not** move to Cloudflare D1 or reset any user/order/inventory data.
 ## Pre-cutover mandatory checks
 1. **Verify Hyperdrive's origin.** The existing Hyperdrive config is
    `16e94a4bc64249148e3f837574248e5c`. The live Worker's independent
-   `GET /api/health/hyperdrive` must respond with `{"ok":true,"backend":"supabase"}`
+   `GET /api/health/hyperdrive` must respond with `{"ok":true}`. The endpoint intentionally does not reveal provider identity.
    before any database selection is changed. It does **not** mean live store
    traffic has been moved yet.
 2. Confirm the Hyperdrive origin points to `mqkslejuiuypqltoycmj` and uses
@@ -58,7 +58,7 @@ The separate PR `migration/supabase-cutover-ready-20261102` adds:
 which may also serve **atabeh.ps**. Never merge as a speculative test.
 
 ## Post-cutover
-Confirm `/api/health/database?backend=1` reports `provider=supabase`.
+Confirm `/api/health/database` reports only `{"ok":true}`. Provider fingerprints are intentionally private.
 Run the store smoke tests and verify products, prices, media, login, registration,
 order history, order creation and stock deduction in the deployed version.
 Monitor Cloudflare Worker errors and Supabase resource usage.
@@ -109,7 +109,7 @@ For activation:
 5. Deploy BOTH `ATABEH_DB_PROVIDER=supabase` and
    `ATABEH_SUPABASE_CUTOVER_APPROVED=2026-11-02`, while removing the freeze
    flag in the same release.
-6. Verify `/api/health/database?backend=1` reports Supabase, and test
+6. Verify `/api/health/database` reports only `{"ok":true}`, and test
    catalog, media, login, checkout, order history and stock deduction.
 7. Retain the original database as a read-only recovery copy. Never roll back
    to it without first reconciling writes made after the Supabase cutover.
