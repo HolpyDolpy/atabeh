@@ -48,7 +48,7 @@ Before the fix, anonymous staging checks confirmed:
 - Empty login/register/checkout payloads returned validation errors rather than executing work.
 - Home browser inspection showed no console errors or warnings in the tested session.
 
-After deployment, the same checks must confirm the redacted health payloads and security headers on the live staging build. The smoke script is kept read-only and waits for `/api/health/version` before checking the route set.
+The deployed staging build was verified at version `51728ac9-2435-48df-96d8-4da41341a333`, timestamp `2026-11-26T23:54:23.53598Z`: the redacted health payloads, HSTS, CSP without `unsafe-eval`, private-file 404s, anonymous admin 401/307 protections, public route status, cache checks, and asset checks all passed. The smoke script is read-only and waits for `/api/health/version` before checking the route set. `/login` and `/register` intentionally redirect to `/` while the URL-only admin entry remains `/admin-access`.
 
 ## Secrets and sensitive data
 
@@ -82,4 +82,14 @@ node --test tests/*.test.mjs
 npm audit --omit=dev
 ```
 
-All application lint, build, and repository tests passed locally at the time of this report. The non-zero `npm audit --omit=dev` result is the deferred Prisma major-upgrade finding documented above.
+All application lint, build, repository tests, and the live staging smoke suite passed. The non-zero `npm audit --omit=dev` result is the deferred Prisma major-upgrade finding documented above.
+
+## Commit and deployment record
+
+- `7c351c5` — minimize health-probe disclosures.
+- `9f1d624` — require same-origin mutations and add email rate limits.
+- `3279722` — harden seed credentials and response headers.
+- `857ed82` — update supported Next/OpenNext/Wrangler tooling.
+- `db8cc9f` — add audit regression coverage and this report.
+- `efeae46` — align and verify the staging smoke redirect checks.
+- Cloudflare staging version verified: `51728ac9-2435-48df-96d8-4da41341a333`.
