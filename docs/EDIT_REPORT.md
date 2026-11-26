@@ -184,3 +184,42 @@ The prior storefront performance baseline available in this workspace was 99 Lig
 - The repository contains three calibrated room presets, so the chooser uses those three real assets rather than inventing the additional Manasra rooms.
 - The custom-size quote flow remains an Atabeh extension. It never invents a price and appears only when dimensions no longer match a real variant.
 - Manasra attribution/branding was intentionally not copied; only the customer interaction and layout were reproduced.
+
+## 2026-11-26 — Free floor movement and foreground occlusion
+
+### What changed
+
+- Kept the existing calibrated floor projection, rotate/resize controls, glass UI, and real size chips. The old full-footprint floor clamp is no longer used for pointer movement.
+- Added `clampRugToVisibleFloor`: the floor mask still clips the carpet at the wall/baseboard region, while the position can travel beyond the old center bounds under furniture or partly out of frame. A projected visibility check keeps at least 15% of the rug on screen and the drag target is damped for a smoother feel.
+- Added a 44px-equivalent expanded grab area around the projected rug bounds so a small visible portion remains draggable.
+- Added a faint full-rug ghost above the furniture layer while dragging, rotating, pinching, or resizing. It unmounts 300ms after release; the normal carpet remains behind the foreground cutout.
+- Added lazy-loaded room foreground cutout layers for the three bundled rooms. The stack is room photo → floor rug/shadow → foreground furniture cutout → temporary interaction ghost.
+- Added an optional custom-room brush after four-point floor calibration. Customers can paint furniture, erase mistakes, change brush size, and dismiss the tool; the painted mask is applied client-side and is never sent to the server.
+- Added coverage for foreground layers, free movement, visible-area protection, ghost lifecycle, and 390/1440 browser screenshots. The local e2e fixture uses the repository's documented `preview-inv-001` fallback when no database URL is available.
+
+### Foreground masks
+
+Generated offline with ISNet, converted to same-size WebP cutouts and loaded only when the active preset scene opens:
+
+| Room | Asset | Size | Main captured objects |
+| --- | --- | ---: | --- |
+| living | `public/rooms/living/foreground.webp` | 65.4 KB | sofa, armchair, coffee table, plant/tabletop |
+| majlis | `public/rooms/majlis/foreground.webp` | 84.0 KB | low seating run and left side table |
+| bedroom | `public/rooms/bedroom/foreground.webp` | 35.4 KB | bed, headboard, bedding |
+
+The living mask is the strongest because the furniture edges are separated in the source. Majlis and bedroom contain darker/low-contrast furniture; their masks cover the dominant overlap objects but may need hand-refined cutouts if a rug is placed directly behind the side table or nightstands. This is documented rather than hiding a halo or claiming pixel-perfect segmentation. Custom uploads intentionally fall back to the customer brush because bundled masks cannot be reused safely for arbitrary rooms.
+
+### Measurements and verification
+
+- Product first-load JavaScript after the edit: 187 kB; shared first-load JavaScript: 103 kB. No new runtime dependency was added; masks are static assets and the custom brush uses the browser canvas.
+- `npm run lint` — passed; existing `<img>`, deprecated `next lint`, multiple-lockfile, and autoprefixer warnings remain.
+- `npm run build` — passed; the build reports the expected local database fallback messages when `DATABASE_URL` is not configured.
+- `node --test tests/*.test.mjs` — 80 passed.
+- `npx playwright test tests/room-preview.e2e.spec.mjs --project=mobile-390` — 4 passed.
+- `npx playwright test tests/room-preview.e2e.spec.mjs --project=desktop-1440` — 4 passed.
+- Screenshots: [390px](../design-qa/room-preview/390.png), [1440px](../design-qa/room-preview/1440.png), plus under-furniture samples in the same folder.
+
+### Assumptions
+
+- “Anywhere on the floor” means the existing floor polygon remains the visual wall clip, not a new room segmentation system. The rug may be partly clipped at the frame edge but cannot disappear completely.
+- The foreground assets are deliberately lazy and are not fetched for the chooser, other pages, or custom rooms. No admin, checkout pricing, auth, or database schema was changed.

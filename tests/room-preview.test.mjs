@@ -8,6 +8,7 @@ import {
   ROOM_PREVIEW_ROOMS,
   applyHomography,
   clampRugToFloor,
+  clampRugToVisibleFloor,
   createFloorProjection,
   projectRugCorners,
   unprojectFloorPoint
@@ -47,7 +48,26 @@ test('each bundled room has a calibrated floor and occlusion mask', () => {
     assert.ok(room.fov > 0);
     assert.ok(room.cameraHeight > 0);
     assert.ok(room.floorBounds.minZ < room.floorBounds.maxZ);
+    assert.match(room.foregroundImage, new RegExp(`/rooms/${room.id}/foreground\\.webp$`));
+    const maskPath = `public${room.foregroundImage}`;
+    assert.ok(fs.statSync(maskPath).size < 150 * 1024);
   }
+});
+
+test('free floor movement keeps a visible grab area without tight footprint clamping', () => {
+  const room = ROOM_PREVIEW_ROOMS[0];
+  const dimensions = { width: 1.8, length: 2.7 };
+  const position = clampRugToVisibleFloor(room, 390, 844, { x: 0, z: 7 }, dimensions, 0);
+  assert.ok(position.z > room.floorBounds.maxZ, 'the rug can travel beyond the old center clamp');
+  const points = projectRugCorners(room, 390, 844, position, dimensions, 0);
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const minY = Math.min(...points.map((point) => point.y));
+  const maxY = Math.max(...points.map((point) => point.y));
+  const visibleWidth = Math.max(0, Math.min(maxX, 390) - Math.max(minX, 0));
+  const visibleHeight = Math.max(0, Math.min(maxY, 844) - Math.max(minY, 0));
+  assert.ok(visibleWidth >= (maxX - minX) * 0.15);
+  assert.ok(visibleHeight >= (maxY - minY) * 0.15);
 });
 
 test('floor projection round-trips screen and floor points', () => {
@@ -102,6 +122,10 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /prefers-reduced-motion/);
   assert.match(studio, /floor-preview-floor-shade/);
   assert.match(studio, /floor-preview-floor-light/);
+  assert.match(studio, /floor-preview-foreground/);
+  assert.match(studio, /floor-preview-rug-ghost/);
+  assert.match(studio, /أخفِ السجادة خلف الأثاث/);
+  assert.match(studio, /clampRugToVisibleFloor/);
   assert.match(studio, /width:min\(768px/);
   assert.match(studio, /MIN_RUG_METERS/);
   assert.match(studio, /MAX_RUG_METERS/);
