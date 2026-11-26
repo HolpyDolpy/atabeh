@@ -18,10 +18,12 @@ test.describe('Manasra-style room preview flow', () => {
     await openRoomPreview(page);
     const stage = page.locator('.floor-preview-stage');
     const rotate = page.locator('.floor-preview-rotation-ring');
+    const rotateHandle = page.locator('.floor-preview-rotate-handle');
     const rug = page.locator('.floor-preview-rug:not(.floor-preview-rug-ghost)').first();
 
     await expect(rotate).toBeVisible();
-    const rotateBox = await rotate.boundingBox();
+    await expect(rotateHandle).toBeVisible();
+    const rotateBox = await rotateHandle.boundingBox();
     if (!rotateBox) throw new Error('Rotation ring has no layout box');
     const beforeRotate = await rug.getAttribute('style');
     await page.mouse.move(rotateBox.x + rotateBox.width / 2, rotateBox.y + rotateBox.height / 2);
@@ -75,8 +77,10 @@ test.describe('Manasra-style room preview flow', () => {
     if (!currentStageBox || !currentRugBox) throw new Error('Room preview geometry disappeared');
     expect(currentRugBox.width).toBeGreaterThan(0);
     expect(currentRugBox.height).toBeGreaterThan(0);
-    expect(currentRugBox.width).toBeLessThanOrEqual(currentStageBox.width * 2);
-    expect(currentRugBox.height).toBeLessThanOrEqual(currentStageBox.height * 2);
+    const visibleWidth = Math.max(0, Math.min(currentRugBox.x + currentRugBox.width, currentStageBox.x + currentStageBox.width) - Math.max(currentRugBox.x, currentStageBox.x));
+    const visibleHeight = Math.max(0, Math.min(currentRugBox.y + currentRugBox.height, currentStageBox.y + currentStageBox.height) - Math.max(currentRugBox.y, currentStageBox.y));
+    expect(visibleWidth).toBeGreaterThanOrEqual(currentRugBox.width * 0.15);
+    expect(visibleHeight).toBeGreaterThanOrEqual(currentRugBox.height * 0.15);
 
     await page.getByRole('button', { name: 'تغيير الغرفة' }).click();
     await expect(page.locator('.floor-preview-chooser')).toBeVisible();

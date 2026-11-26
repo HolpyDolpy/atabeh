@@ -57,7 +57,7 @@ test('each bundled room has a calibrated floor and occlusion mask', () => {
 test('free floor movement keeps a visible grab area without tight footprint clamping', () => {
   const room = ROOM_PREVIEW_ROOMS[0];
   const dimensions = { width: 1.8, length: 2.7 };
-  const position = clampRugToVisibleFloor(room, 390, 844, { x: 0, z: 7 }, dimensions, 0);
+  const position = clampRugToVisibleFloor(room, 390, 844, { x: 0, z: 4.5 }, dimensions, 0);
   assert.ok(position.z > room.floorBounds.maxZ, 'the rug can travel beyond the old center clamp');
   const points = projectRugCorners(room, 390, 844, position, dimensions, 0);
   const minX = Math.min(...points.map((point) => point.x));

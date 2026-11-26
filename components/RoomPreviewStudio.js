@@ -140,6 +140,59 @@ function loadImage(source) {
   });
 }
 
+function normalizeRugImage(source) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      try {
+        const scale = Math.min(1, 768 / image.naturalWidth, 768 / image.naturalHeight);
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        let minX = width; let minY = height; let maxX = -1; let maxY = -1;
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            const index = (y * width + x) * 4;
+            const alpha = pixels[index + 3];
+            const darkest = Math.min(pixels[index], pixels[index + 1], pixels[index + 2]);
+            const contrast = Math.max(pixels[index], pixels[index + 1], pixels[index + 2]) - darkest;
+            if (alpha > 20 && (darkest < 242 || contrast > 16)) {
+              minX = Math.min(minX, x); minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+            }
+          }
+        }
+        if (maxX < 0 || maxX - minX < width * 0.2 || maxY - minY < height * 0.2) {
+          resolve(source);
+          return;
+        }
+        const padding = Math.max(4, Math.round(Math.min(width, height) * 0.02));
+        minX = Math.max(0, minX - padding); minY = Math.max(0, minY - padding);
+        maxX = Math.min(width - 1, maxX + padding); maxY = Math.min(height - 1, maxY + padding);
+        if (minX === 0 && minY === 0 && maxX === width - 1 && maxY === height - 1) {
+          resolve(source);
+          return;
+        }
+        const cropped = document.createElement('canvas');
+        cropped.width = maxX - minX + 1;
+        cropped.height = maxY - minY + 1;
+        cropped.getContext('2d').drawImage(image, minX / scale, minY / scale, cropped.width / scale, cropped.height / scale, 0, 0, cropped.width, cropped.height);
+        resolve(cropped.toDataURL('image/png'));
+      } catch {
+        resolve(source);
+      }
+    };
+    image.onerror = () => resolve(source);
+    image.src = source;
+  });
+}
+
 function capturePointer(target, pointerId) {
   try { target?.setPointerCapture?.(pointerId); } catch { /* synthetic test pointers may not be capturable */ }
 }
@@ -150,6 +203,7 @@ function releasePointer(target, pointerId) {
 
 export default function RoomPreviewStudio({ product, roomPreviewImage = '', productImage = '', variantImage = '', sizes = [], activeSize, onSizeChange, onOrder = () => {} }) {
   const [open, setOpen] = useState(false);
+  const [normalizedRugImage, setNormalizedRugImage] = useState('');
   const [room, setRoom] = useState(ROOM_PREVIEW_ROOMS[0]);
   const [customImage, setCustomImage] = useState('');
   const [customRoom, setCustomRoom] = useState(null);
@@ -202,6 +256,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const roomImage = customImage || room.image;
   const foregroundImage = customRoom ? '' : activeRoom.foregroundImage;
   const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage, variantImage });
+  const renderRugImage = normalizedRugImage || rugImage;
   const previewSizes = useMemo(() => {
     const available = sizes.filter(Boolean);
     return available.length ? available : [activeSize].filter(Boolean);
@@ -393,6 +448,18 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [open, roomImage]);
+
+  useEffect(() => {
+    if (!open || screen !== 'scene' || !rugImage) {
+      setNormalizedRugImage('');
+      return undefined;
+    }
+    let cancelled = false;
+    normalizeRugImage(rugImage).then((value) => {
+      if (!cancelled) setNormalizedRugImage(value);
+    });
+    return () => { cancelled = true; };
+  }, [open, rugImage, screen]);
 
   useEffect(() => {
     if (!roomReady) return;
@@ -907,7 +974,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   async function saveImage() {
     try {
-      const [background, rug] = await Promise.all([loadImage(roomImage), loadImage(rugImage)]);
+      const [background, rug] = await Promise.all([loadImage(roomImage), loadImage(renderRugImage)]);
       const width = 1400;
       const height = Math.round(width * (stageSize.height / stageSize.width));
       const canvas = document.createElement('canvas');
@@ -1031,10 +1098,10 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
                 <div className="floor-preview-floor-shade" aria-hidden="true" />
                 <div className="floor-preview-floor-light" aria-hidden="true" />
                 <div className="floor-preview-rug-shadow" style={{ transform: rugTransform }} />
-                <div className="floor-preview-rug" style={{ transform: rugTransform, '--rug-tone': roomTone }}><img src={rugImage} alt={`${product?.name || 'السجادة'} على أرضية الغرفة`} draggable="false" /><span aria-hidden="true" /></div>
+                <div className="floor-preview-rug" style={{ transform: rugTransform, '--rug-tone': roomTone }}><img src={renderRugImage} alt={`${product?.name || 'السجادة'} على أرضية الغرفة`} draggable="false" /><span aria-hidden="true" /></div>
                 {foregroundImage && <img className="floor-preview-foreground" src={foregroundImage} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
                 {customRoom && customMaskDataUrl && <img className="floor-preview-custom-foreground" src={roomImage} alt="" aria-hidden="true" style={{ maskImage: `url(${customMaskDataUrl})`, WebkitMaskImage: `url(${customMaskDataUrl})` }} />}
-                {ghostVisible && <div className="floor-preview-rug floor-preview-rug-ghost" style={{ transform: rugTransform }} aria-hidden="true"><img src={rugImage} alt="" draggable="false" /></div>}
+                {ghostVisible && <div className="floor-preview-rug floor-preview-rug-ghost" style={{ transform: rugTransform }} aria-hidden="true"><img src={renderRugImage} alt="" draggable="false" /></div>}
               </div>}
               {customRoom && roomReady && <>
                 <canvas ref={customMaskCanvasRef} className={`floor-preview-mask-canvas ${customMaskToolsOpen ? 'active' : ''}`} onPointerDown={onCustomMaskPointerDown} onPointerMove={onCustomMaskPointerMove} onPointerUp={onCustomMaskPointerUp} onPointerCancel={onCustomMaskPointerUp} aria-label="ارسم مناطق الأثاث لإخفاء السجادة" />
@@ -1045,8 +1112,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
                   <label>حجم الفرشاة <input type="range" min="24" max="180" value={customMaskSize} onChange={(event) => setCustomMaskSize(event.target.value)} /></label>
                 </div>}
               </>}
-              {roomReady && selected && rotationRing && <div className="floor-preview-rotation-ring" style={{ left: rotationRing.left, top: rotationRing.top, width: rotationRing.width, height: rotationRing.height }} onPointerDown={onRotateHandleDown} onPointerMove={onRotateHandleMove} onPointerUp={onRotateHandleUp} onPointerCancel={onRotateHandleUp} aria-label="حلقة تدوير السجادة">
+              {roomReady && selected && rotationRing && <div className="floor-preview-rotation-ring" style={{ left: rotationRing.left, top: rotationRing.top, width: rotationRing.width, height: rotationRing.height }} aria-label="أدوات تدوير السجادة">
                 <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => nudgeRotation(-15)} aria-label="تدوير إلى اليسار"><Icon name="chevron" size={19} /></button>
+                <button type="button" className="floor-preview-rotate-handle" onPointerDown={onRotateHandleDown} onPointerMove={onRotateHandleMove} onPointerUp={onRotateHandleUp} onPointerCancel={onRotateHandleUp} aria-label="اسحب لتدوير السجادة"><Icon name="rotate" size={17} /></button>
                 {rotationActive && <span className="floor-preview-degree-label">{degreeLabel}</span>}
                 <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => nudgeRotation(15)} aria-label="تدوير إلى اليمين"><Icon name="chevron" size={19} /></button>
               </div>}
@@ -1060,7 +1128,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             {notice && <p className="floor-preview-notice" role="status">{notice}</p>}
           </div>
           <footer className="floor-preview-bottom">
-            <div className="floor-preview-product"><img src={rugImage} alt="" /><div><strong id="floor-preview-title">{product?.name || 'سجادة منار العتبة'}</strong><span>{isCustomSize ? 'السعر حسب المقاس' : `${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م`}</span></div></div>
+            <div className="floor-preview-product"><img src={renderRugImage} alt="" /><div><strong id="floor-preview-title">{product?.name || 'سجادة منار العتبة'}</strong><span>{isCustomSize ? 'السعر حسب المقاس' : `${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م`}</span></div></div>
             <div className="floor-preview-sizes" aria-label="اختر المقاس"><span className="floor-preview-size-label">المقاس:</span>{previewSizes.map((size) => <button type="button" key={size} className={matchingSize === size ? 'selected' : ''} onClick={() => chooseSize(size)}><b>{size}</b>{sizeDetails.get(size) && <small>{sizeDetails.get(size)}</small>}</button>)}<button type="button" className={isCustomSize ? 'floor-preview-custom-size selected' : 'floor-preview-custom-size'} onClick={openDimensionPopover}><b>مقاس خاص</b><small>أدخل القياس</small></button>{isCustomSize && <button type="button" className="floor-preview-reset-size" onClick={resetCustomSize}>العودة للمقاس الأصلي</button>}</div>
             {isCustomSize && <div className="floor-preview-bottom-action"><span className="floor-preview-price">السعر حسب المقاس</span><a className="floor-preview-order" href={customWhatsAppHref} target="_blank" rel="noreferrer">اطلب عبر واتساب</a></div>}
             {dimensionPopoverOpen && <div className="floor-preview-dimension-popover" onPointerDown={(event) => event.stopPropagation()}><strong>أدخل المقاس بالمتر</strong><div><label>العرض<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.width} onChange={(event) => setDimensionDraft((value) => ({ ...value, width: event.target.value }))} /></label><b>×</b><label>الطول<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.length} onChange={(event) => setDimensionDraft((value) => ({ ...value, length: event.target.value }))} /></label></div><button type="button" className="floor-preview-lock" onClick={() => setLockDimensions((value) => !value)}>{lockDimensions ? 'مقفل' : 'حر'}</button><button type="button" className="floor-preview-apply" onClick={applyDimensionDraft}>تطبيق</button></div>}
@@ -1087,6 +1155,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       `}</style>
       <style jsx global>{`
         .floor-preview-rug{isolation:auto;background:transparent}
+        .floor-preview-rotation-ring{pointer-events:none;border-color:transparent;box-shadow:none}
+        .floor-preview-rotation-ring>button{pointer-events:auto}.floor-preview-rotation-ring>.floor-preview-rotate-handle{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.26);border-radius:50%;background:rgba(38,30,25,.72);backdrop-filter:blur(10px);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 18px rgba(20,12,8,.18);cursor:grab}.floor-preview-rotation-ring>.floor-preview-rotate-handle:active{cursor:grabbing}.floor-preview-rotation-ring>.floor-preview-rotate-handle:hover,.floor-preview-rotation-ring>.floor-preview-rotate-handle:focus-visible{background:rgba(73,53,39,.88);color:#f5d481;outline:2px solid rgba(245,212,129,.74);outline-offset:2px}
         .floor-preview-trigger{position:relative;isolation:isolate;min-height:68px;padding:10px 14px;border:1px solid transparent;border-radius:18px;background:linear-gradient(#28201c,#28201c) padding-box,linear-gradient(110deg,#f1d486,#9f2921 42%,#f1d486 76%,#9f2921) border-box;background-size:100% 100%,220% 100%;box-shadow:0 12px 28px rgba(42,31,24,.2),inset 0 1px 0 rgba(255,255,255,.12);animation:floor-preview-trigger-border 4s linear infinite}
         .floor-preview-trigger:hover,.floor-preview-trigger:focus-visible{transform:translateY(-3px);box-shadow:0 18px 34px rgba(42,31,24,.26),0 0 24px rgba(211,165,74,.2),inset 0 1px 0 rgba(255,255,255,.18);outline:0}
         .floor-preview-trigger:focus-visible{outline:3px solid rgba(240,206,125,.75);outline-offset:3px}

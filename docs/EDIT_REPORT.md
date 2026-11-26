@@ -230,3 +230,18 @@ The living mask is the strongest because the furniture edges are separated in th
 - Removed the isolated blend context around the rug image. Product images with white backgrounds now multiply into the room floor instead of rendering as a white rectangle; transparent product cutouts remain unchanged.
 - Refreshed the room-preview trigger with a glass cube mark, animated gold/red edge, readable `3D` label, reduced-motion handling, and a compact card-level `3D` pill.
 - Verification after this fix: lint passed, production build passed, 80 unit tests passed, and Playwright passed 8/8 across mobile 390px and desktop 1440px.
+
+## 2026-11-27 — Drag target and room scale correction
+
+- The old rotation ellipse was intercepting pointer events over the floor. It is now visual-only; the compact rotate button is the only rotation target, so dragging the carpet reaches the floor stage again.
+- Product/variant images are normalized when the scene opens: outer white/transparent padding is cropped in the browser, with a safe fallback to the original asset when the image is cross-origin or invalid. This keeps the real rug from rendering as a tiny object inside a large white canvas.
+- Recalibrated the bundled room floors from roughly 7 × 7 m to compact room dimensions around 3 × 4 m, matching the size guide and making real variants read at a believable scale. The floor projection, 15% visibility guard, and furniture layers remain in place.
+- Updated the movement test to assert the actual 15% visible-area rule rather than rejecting legitimately large projected rugs that extend past the viewport.
+
+### Verification
+
+- `npm run lint` — passed; existing image, deprecated `next lint`, and multiple-lockfile warnings remain.
+- `npm run build` — passed; local prerendering reports the expected database fallback messages when `DATABASE_URL` is not configured.
+- `node --test tests/*.test.mjs` — 80 passed.
+- `npx playwright test tests/room-preview.e2e.spec.mjs --project=mobile-390 --project=desktop-1440 --workers=1` — 8 passed.
+- Refreshed screenshots: [390px](../design-qa/room-preview/390.png) and [1440px](../design-qa/room-preview/1440.png).
