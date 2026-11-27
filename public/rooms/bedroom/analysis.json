@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "source": "/images/room-bedroom.webp",
+  "image": {
+    "width": 1600,
+    "height": 900
+  },
+  "method": "bundled-calibration",
+  "floorCorners": [
+    {
+      "x": 0.1,
+      "y": 0.57
+    },
+    {
+      "x": 0.9,
+      "y": 0.57
+    },
+    {
+      "x": 1.08,
+      "y": 1.02
+    },
+    {
+      "x": -0.08,
+      "y": 1.02
+    }
+  ],
+  "floorMask": [
+    {
+      "x": 0.1,
+      "y": 0.57
+    },
+    {
+      "x": 0.9,
+      "y": 0.57
+    },
+    {
+      "x": 1.08,
+      "y": 1.02
+    },
+    {
+      "x": -0.08,
+      "y": 1.02
+    }
+  ],
+  "floorSize": {
+    "width": 3.3,
+    "length": 4
+  },
+  "horizonY": 0.57,
+  "lighting": {
+    "direction": 135,
+    "exposure": 0.7
+  },
+  "note": "Preset rooms use reviewed calibration and foreground.webp; customer photos use the browser worker."
+}

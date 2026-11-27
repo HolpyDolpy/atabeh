@@ -317,3 +317,28 @@ The bounded working canvas is at most 1600×1600 (2.56M pixels) for normal devic
 - Feature commit: `5afae9f`; evidence/test-harness commit: `fbe3675`.
 - Live staging build/version: `ac9d69f3-562c-4fd3-bf0e-a6f1d3dc7d09` (the same app build was redeployed after the report-only commit `cc7ff33`).
 - Staging URL: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
+
+## 2026-11-27 — On-device automatic room analysis
+
+### What changed
+
+- Added `lib/roomAnalysis.js`, a bounded local Worker pipeline for customer-uploaded rooms. It downsamples the already-safe local JPEG to a maximum 640px analysis edge, estimates the floor horizon/polygon, derives a plausible metric floor size, extracts floor colour/brightness/contrast, creates a conservative furniture foreground alpha, and returns a confidence score.
+- `RoomPreviewStudio` now starts analysis after a photo is chosen, shows a three-step Arabic progress state, feeds the detected floor into the existing homography, places the selected rug using the existing movement/rotation/resize controls, and draws detected foreground pixels above the rug. Photos never go to the server. A low-confidence or failed analysis stays inside the preview and falls back to the existing four-corner calibration instead of crashing.
+- Added the privacy message, `worker-src 'self' blob:` CSP allowance, low-information SVG fixtures, worker-analysis unit coverage, and the offline `scripts/analyze-room.mjs` preset descriptor/mask generator.
+- Generated reviewed preset descriptors and floor masks under `public/rooms/{living,majlis,bedroom}/`; the existing foreground cutouts remain untouched.
+
+### Model/licensing decision
+
+The official Depth Anything V2 repository confirms that the Small model is Apache-2.0, while Base/Large/Giant are CC-BY-NC-4.0. ONNX Runtime is MIT. The repository did not contain a verified quantized ONNX artifact and does not have `onnxruntime-web` installed, so this deploy does not download an unverified model or send a photo to a CDN. The current automatic path is the small deterministic Worker baseline; the learned-depth upgrade is explicitly documented in `docs/ROOM_ANALYSIS.md` and requires provisioning a verified self-hosted artifact first.
+
+### Measurements and verification
+
+- Added no runtime dependency and no server/Cloudflare CPU path. The worker input is at most 640×640-ish RGBA; the photo remains on-device. Preset floor masks generated in this change are 4.5–5.2 KB each.
+- `npm run lint` — passed with the repository's existing 28 non-blocking warnings.
+- `npm run build` — passed.
+- `node --test tests/*.test.mjs` — 91 passed.
+- The local Playwright page suite could not load the product route without the staging catalog/database and timed out before mounting the trigger; it did not produce a code failure. Staging verification is required after deploy and is recorded below.
+
+### Assumptions and risks
+
+- The baseline floor estimator is intentionally conservative and falls back for flat, dark, bright, or low-information photos. It is not a learned depth model and may be less accurate in mirrors, stairs, extreme wide-angle photos, or rooms with a floor colour close to large furniture. No commercial model was silently introduced.

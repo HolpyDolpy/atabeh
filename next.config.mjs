@@ -37,7 +37,7 @@ const nextConfig = {
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
           { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-          { key: 'Content-Security-Policy', value: "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.r2.dev https://*.public.blob.vercel-storage.com; media-src 'self' blob: https://*.r2.dev https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+          { key: 'Content-Security-Policy', value: "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.r2.dev https://*.public.blob.vercel-storage.com; media-src 'self' blob: https://*.r2.dev https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
         ]
       }
     ];

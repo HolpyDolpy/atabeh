@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 
 const productPath = process.env.ROOM_PREVIEW_PRODUCT_PATH || '/product/product-mv89kmb4?qa=mobile-room#room-preview';
 const fixture = process.env.ROOM_PHOTO_FIXTURE || 'tests/fixtures/room-12mp-exif6.jpg';
+const analysisFixture = process.env.ROOM_ANALYSIS_FIXTURE || 'public/images/room-living.webp';
 
 async function openPreview(page) {
   const trigger = page.locator('button.floor-preview-trigger');
@@ -84,6 +85,25 @@ test('12MP EXIF photo is bounded, does not crash, and save returns a file', asyn
   }
   expect(errors).toEqual([]);
   await page.screenshot({ path: `design-qa/mobile-room/${testInfo.project.name}-upload-after.png`, fullPage: false });
+});
+
+test('customer photo runs local room analysis without leaving the preview', async ({ page }) => {
+  const input = await openPhotoChooser(page);
+  await input.setInputFiles(analysisFixture);
+  const stage = page.locator('.floor-preview-stage');
+  await expect(stage).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => stage.getAttribute('data-analysis-confidence'), { timeout: 12_000 }).toMatch(/\d/);
+  await expect(page.locator('.floor-preview-room-photo')).toBeVisible();
+});
+
+test('low-information customer photos use the safe manual fallback', async ({ page }) => {
+  for (const item of ['tests/fixtures/room-black.svg', 'tests/fixtures/room-wall.svg']) {
+    const input = await openPhotoChooser(page);
+    await input.setInputFiles(item);
+    await expect(page.locator('.floor-preview-stage')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.floor-preview-calibration')).toBeVisible({ timeout: 12_000 });
+    await expect(page.locator('.floor-preview-dialog')).toBeVisible();
+  }
 });
 
 test('PNG, tiny, portrait, and landscape room photos all stay bounded', async ({ page }) => {
