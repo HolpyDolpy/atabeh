@@ -68,8 +68,9 @@ export function publicPageTtl(request) {
 // from consuming R2 write operations while still covering the expensive pages.
 function durablePageKey(request,env){
   const u=new URL(request.url);
-  if(u.search)return '';
   const pathname=normalizedPath(u.pathname);
+  const releaseMarker=pathname==='/'&&[...u.searchParams.keys()].every(key=>key==='nav');
+  if(u.search&&!releaseMarker)return '';
   if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
     /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
     return `edge-pages/${pageCacheRevision(env)}${pathname==='/'?'/home':pathname}.html`;
