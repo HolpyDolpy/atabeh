@@ -14,6 +14,12 @@ async function openRoomPreview(page) {
 }
 
 test.describe('Manasra-style room preview flow', () => {
+  test('product-card room-preview links open the showroom automatically', async ({ page }) => {
+    await page.goto(productPath, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.floor-preview-chooser')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'شاهد هذه السجادة في غرفتك' })).toBeVisible();
+  });
+
   test('rotates, zooms, changes exact size, and supports custom sizing', async ({ page }) => {
     await openRoomPreview(page);
     const stage = page.locator('.floor-preview-stage');

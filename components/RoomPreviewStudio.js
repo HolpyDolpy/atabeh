@@ -394,6 +394,16 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }, []);
 
   useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash !== '#room-preview' || open) return;
+      openStudio();
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, [open]);
+
+  useEffect(() => {
     customImageRef.current = customImage;
   }, [customImage]);
 
