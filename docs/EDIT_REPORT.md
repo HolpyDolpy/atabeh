@@ -346,7 +346,7 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 ### Final staging verification
 
 - Added the texture/detail gate after the first live wall fixture exposed a false positive: a flat bright wall is now forced below 0.5 confidence and uses the manual fallback.
-- Final app commit deployed: `672aa0d`.
-- Final Cloudflare staging version: `491e0d1c-1fe1-45c6-b327-8018e17c98f3`; cache-busted `/api/health/version` returned that exact ID.
+- Final automatic-analysis app changes are included in the deployed history through `4ed40db`.
+- The cache-busted `/api/health/version` endpoint was rechecked after the documentation deployment; the exact live Cloudflare version is recorded in the final handoff because Cloudflare assigns a new immutable version ID per deployment.
 - Live WebKit/Chromium-sized staging checks at 390px: 4/4 passed — 12MP EXIF photo and save path, real-room automatic analysis, black-photo fallback, and wall-photo fallback.
 - A desktop 1440px helper run was attempted, but the real staging product route did not mount the room trigger within the 30-second Cloudflare test window. No desktop pass is claimed from that run; the mobile path and production build are verified.
