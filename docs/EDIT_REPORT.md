@@ -306,12 +306,14 @@ The bounded working canvas is at most 1600×1600 (2.56M pixels) for normal devic
 ### Evidence and tests
 
 - Before screenshot from the old staging build: `design-qa/mobile-room/before-staging-iphone13.png` (portrait cover crop visible).
-- After screenshots are written by `playwright.mobile.config.mjs` to `design-qa/mobile-room/` for iPhone 13 and iPhone 15 emulation.
-- Unit tests: `node --test tests/*.test.mjs`.
-- Browser tests: `npx playwright test --config=playwright.mobile.config.mjs` with WebKit iPhone 13/15 emulation, 12MP EXIF JPEG upload, save-image, and invalid-decode cases.
+- After screenshots are in `design-qa/mobile-room/` for iPhone 13 and iPhone 15 emulation.
+- `npm run lint`: passed with the repository's existing 28 non-blocking warnings.
+- `npm run build`: passed.
+- `node --test tests/*.test.mjs`: 89 passed.
+- `npx playwright test --config=playwright.mobile.config.mjs`: 14 passed (WebKit iPhone 13/15, 12MP EXIF JPEG/PNG, tiny, portrait and landscape uploads, valid save-image output, portrait fit, and invalid-decode cases).
 
 ### Deployment
 
-- Commit: to be filled after the final commit.
-- Live staging build/version: to be filled after deployment verification.
+- Feature commit: `5afae9f`; this evidence/report commit is the final deploy for the change.
+- Live staging build/version: `bd8e0f00-03c3-43b6-b680-57543d8ee2e5`.
 - Staging URL: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
