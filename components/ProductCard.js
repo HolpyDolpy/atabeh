@@ -27,7 +27,11 @@ export default function ProductCard({product,priority=false,locale='ar'}){
         {secondaryImage&&<StoreImage src={secondaryImage} alt="" aria-hidden="true" fill sizes="(max-width: 620px) 40vw, (max-width: 1100px) 30vw, 21vw" quality={55} className="product-card-image-secondary" style={{objectFit:'contain',padding:'10px'}}/>}
       </Link>
       <WishlistToggle product={product} compact/>
-      <Link prefetch={false} href={`${productHref}#room-preview`} className="product-3d-card-button" aria-label={english ? 'View in 3D' : 'شاهدها بالأبعاد الثلاثية'} title={english ? 'View in 3D' : 'شاهدها بالأبعاد الثلاثية'}><svg className="product-3d-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.7 8-4.7M12 12.2V21"/></svg><bdi dir="ltr">3D</bdi></Link>
+      <Link prefetch={false} href={`${productHref}#room-preview`} className="product-3d-card-button" aria-label={english ? 'View this rug in your room' : 'شاهد السجادة في الغرفة'} title={english ? 'View this rug in your room' : 'شاهد السجادة في الغرفة'}>
+        <span className="product-3d-card-icon-wrap" aria-hidden="true"><svg className="product-3d-card-icon" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.7 8-4.7M12 12.2V21"/></svg></span>
+        <span className="product-3d-card-label">{english ? 'View in room' : 'شاهدها في الغرفة'}</span>
+        <bdi className="product-3d-card-badge" dir="ltr">3D</bdi>
+      </Link>
     </div>
     <Link prefetch={false} href={productHref} className="product-body product-body-v5"><h3>{product.name}</h3>{distinguishingDetail&&<div className="product-card-detail">{distinguishingDetail}</div>}<div className="price product-card-price">{sale&&<del>{Number(product.compareAt)} {english ? '₪ / m²' : '₪/م²'}</del>}<span>{english ? 'From ' : 'من '}<AnimatedNumber value={Number(product.basePrice)}/> <small>{english ? '₪ / m²' : '₪ / م²'}</small></span></div>{savings>0&&<div className="product-card-savings">{english ? `Save ${savings} ₪ / m²` : `وفّر ${savings} ₪/م²`}</div>}</Link>
     <BagSizeTrigger product={product} locale={locale} className="card-cta card-cta-v5"><span><Icon name="bag" size={17}/> {english ? 'Choose a size' : 'اختر المقاس'}</span><Icon name="arrow" size={17}/></BagSizeTrigger>

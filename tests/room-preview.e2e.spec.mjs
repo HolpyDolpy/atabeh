@@ -20,6 +20,13 @@ test.describe('Manasra-style room preview flow', () => {
     await expect(page.getByRole('heading', { name: 'شاهد هذه السجادة في غرفتك' })).toBeVisible();
   });
 
+  test('related carpet cards expose a clear room-preview action', async ({ page }) => {
+    await page.goto('/product/preview-inv-001?qa=room-card', { waitUntil: 'domcontentloaded' });
+    const roomLink = page.locator('.product-3d-card-button').first();
+    await expect(roomLink).toContainText('شاهدها في الغرفة');
+    await expect(roomLink).toHaveAttribute('href', /#room-preview$/);
+  });
+
   test('rotates, zooms, changes exact size, and supports custom sizing', async ({ page }) => {
     await openRoomPreview(page);
     const stage = page.locator('.floor-preview-stage');
