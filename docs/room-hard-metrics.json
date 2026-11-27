@@ -1,0 +1,192 @@
+{
+  "source": "20 synthetic composites",
+  "note": "This is a smoke/evaluation set, not hand-labelled photographic ground truth.",
+  "count": 20,
+  "analysisMs": {
+    "min": 13.08,
+    "max": 72.73,
+    "average": 21.4
+  },
+  "rows": [
+    {
+      "id": "shoes",
+      "confidence": 0.995,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.007,
+      "analysisMs": 56.91,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "bags",
+      "confidence": 0.997,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.051,
+      "analysisMs": 68.59,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "toys",
+      "confidence": 0.995,
+      "floorFraction": 0.288,
+      "foregroundFraction": 0.023,
+      "analysisMs": 72.73,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "cables",
+      "confidence": 0.995,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.01,
+      "analysisMs": 13.87,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "chair-legs",
+      "confidence": 0.996,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.005,
+      "analysisMs": 13.32,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "table-legs",
+      "confidence": 0.998,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.016,
+      "analysisMs": 14.14,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "glass-table",
+      "confidence": 0.994,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.005,
+      "analysisMs": 13.34,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "sofa-legs",
+      "confidence": 0.998,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.012,
+      "analysisMs": 13.54,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "pet",
+      "confidence": 0.994,
+      "floorFraction": 0.288,
+      "foregroundFraction": 0.009,
+      "analysisMs": 13.48,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "person",
+      "confidence": 0.998,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.01,
+      "analysisMs": 13.48,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "plant",
+      "confidence": 0.996,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.007,
+      "analysisMs": 13.43,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "stool",
+      "confidence": 0.996,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.011,
+      "analysisMs": 13.73,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "curtain",
+      "confidence": 0.997,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.008,
+      "analysisMs": 13.3,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "existing-rug",
+      "confidence": 0.995,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.028,
+      "analysisMs": 13.58,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "tile-reflection",
+      "confidence": 0.977,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.014,
+      "analysisMs": 13.4,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "sun-patch",
+      "confidence": 0.989,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.004,
+      "analysisMs": 13.12,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "dark-floor",
+      "confidence": 0.987,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.003,
+      "analysisMs": 13.08,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "clutter",
+      "confidence": 0.995,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.054,
+      "analysisMs": 14.11,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "stairs",
+      "confidence": 0.996,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.004,
+      "analysisMs": 13.2,
+      "width": 640,
+      "height": 360
+    },
+    {
+      "id": "floor-edge",
+      "confidence": 0.994,
+      "floorFraction": 0.296,
+      "foregroundFraction": 0.011,
+      "analysisMs": 13.64,
+      "width": 640,
+      "height": 360
+    }
+  ]
+}

@@ -46,3 +46,19 @@ The repository did not contain a verified, self-hosted, quantized Depth Anything
 
 The baseline worker is not a learned monocular-depth model. It is deliberately small and safe on iOS, but unusual rooms, mirrors, stairs, very dark floors and heavy occlusion can still be sent to manual calibration. The next upgrade is to provision a verified Apache-2.0 Depth Anything V2 Small ONNX/W8 artifact in R2, add `onnxruntime-web` as a lazy client chunk, cache that artifact locally, and use its depth map for plane fitting while retaining this worker as the timeout/failure fallback.
 
+## Occlusion hardening — 2026-11-27
+
+The worker now returns a per-pixel `depthMap` proxy and soft `foregroundAlpha` instead of a single binary foreground decision. The proxy treats the fitted floor as the zero-height plane, applies a 1.5 cm minimum margin plus a 1% relative margin, uses smoothstep feathering, rejects isolated texture, preserves coherent thin structures, and filters low-chroma shadow-like patches. The custom-room renderer draws the immutable alpha once into a Canvas 2D layer clipped to the current carpet quadrilateral, so the room photo is only drawn over the carpet where an occluder is actually needed. Moving the carpet changes the clip/transform, not the analysis.
+
+The hard-case set is `tests/room-hard/` and contains 20 locally generated synthetic composites: shoes, bags, toys, cables, chair/table legs, glass, sofa legs, pet, person, plant, stool, curtains, existing rug, reflections, sun/shadows, dark floor, clutter, stairs and floor edges. No royalty-free photo pack was supplied, so these are not photographic ground truth. Each case is labelled for front/middle/under-furniture positions in `manifest.json`; the generated smoke metrics are in `docs/room-hard-metrics.json`.
+
+| Metric | Result | Interpretation |
+| --- | ---: | --- |
+| Hard cases | 20 × 3 labelled positions | Synthetic smoke set only |
+| Analysis size | 640px maximum edge | Worker input remains bounded |
+| Desktop analysis time | 13.08–72.73 ms, 21.40 ms average | Node/Sharp synthetic run, not a phone benchmark |
+| Model download | 0 MB | Current fallback is dependency-free; no unverified model was shipped |
+| Floor IoU / boundary F1 | Not measured | Requires hand-labelled real photographs |
+| Thin-leg recall | Covered by unit fixture, not a corpus metric | A real-photo benchmark is still required |
+
+MobileSAM/EdgeSAM/SlimSAM and learned depth are intentionally not included yet: there is no verified self-hosted commercial artifact in this repository and adding an unverified CDN model would violate the on-device/size constraints. The small “تعديل” control remains available for low-confidence or moved-under-furniture cases.

@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-11-27T17:56:11.778Z",
+  "note": "Synthetic composites generated locally because no royalty-free photo pack was supplied.",
+  "cases": [
+    {
+      "id": "shoes",
+      "label": "أحذية على الأرض",
+      "file": "01-shoes.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "bags",
+      "label": "حقائب",
+      "file": "02-bags.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "toys",
+      "label": "ألعاب صغيرة",
+      "file": "03-toys.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "cables",
+      "label": "أسلاك رفيعة",
+      "file": "04-cables.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "chair-legs",
+      "label": "أرجل كرسي",
+      "file": "05-chair-legs.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "table-legs",
+      "label": "أرجل طاولة رفيعة",
+      "file": "06-table-legs.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "glass-table",
+      "label": "طاولة زجاجية",
+      "file": "07-glass-table.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "sofa-legs",
+      "label": "أريكة بأرجل",
+      "file": "08-sofa-legs.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "pet",
+      "label": "حيوان أليف",
+      "file": "09-pet.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "person",
+      "label": "شخص واقف",
+      "file": "10-person.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "plant",
+      "label": "نبتة وأصيص",
+      "file": "11-plant.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "stool",
+      "label": "مقعد",
+      "file": "12-stool.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "curtain",
+      "label": "ستارة ملامسة للأرض",
+      "file": "13-curtain.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "existing-rug",
+      "label": "سجادة موجودة",
+      "file": "14-existing-rug.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "tile-reflection",
+      "label": "بلاط عاكس",
+      "file": "15-tile-reflection.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "sun-patch",
+      "label": "بقعة شمس وظل",
+      "file": "16-sun-patch.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "dark-floor",
+      "label": "أرضية داكنة",
+      "file": "17-dark-floor.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "clutter",
+      "label": "أرضية مزدحمة",
+      "file": "18-clutter.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "stairs",
+      "label": "درج وحافة",
+      "file": "19-stairs.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    },
+    {
+      "id": "floor-edge",
+      "label": "حافة أرضية",
+      "file": "20-floor-edge.webp",
+      "source": "synthetic composite",
+      "positions": [
+        "front",
+        "middle",
+        "under-furniture"
+      ]
+    }
+  ]
+}

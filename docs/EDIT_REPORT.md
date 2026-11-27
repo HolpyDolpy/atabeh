@@ -350,3 +350,11 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - The cache-busted `/api/health/version` endpoint was rechecked after the documentation deployment; the exact live Cloudflare version is recorded in the final handoff because Cloudflare assigns a new immutable version ID per deployment.
 - Live WebKit/Chromium-sized staging checks at 390px: 4/4 passed — 12MP EXIF photo and save path, real-room automatic analysis, black-photo fallback, and wall-photo fallback.
 - A desktop 1440px helper run was attempted, but the real staging product route did not mount the room trigger within the 30-second Cloudflare test window. No desktop pass is claimed from that run; the mobile path and production build are verified.
+
+## 2026-11-27 — Occlusion hardening
+
+- Replaced the uploaded-room binary color mask with a soft per-pixel depth-proxy occluder. The worker now keeps coherent blobs and thin structures, rejects isolated texture and low-chroma shadows, and transfers the bounded depth/alpha arrays once.
+- Custom uploaded rooms now render the automatic foreground through a single Canvas 2D layer clipped to the rug footprint. The room photo is not duplicated over the whole stage, and dragging only changes the clip/transform after analysis.
+- Added the optional `تعديل` control with explicit “هذا أمام السجادة” and “هذه أرضية” correction modes; the existing brush remains local and pointer-events-safe.
+- Added 20 synthetic hard cases and a smoke evaluator. Because no royalty-free photo pack or hand labels were supplied, photographic IoU, boundary F1 and iPhone 4× CPU timings are not claimed. See `docs/ROOM_ANALYSIS.md` and `docs/room-hard-metrics.json`.
+- Verification after the code change: `npm run lint` passed with the repository's existing 28 warnings; `npm run build` passed; `node --test tests/*.test.mjs` passed 94/94.

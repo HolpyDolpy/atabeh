@@ -123,6 +123,9 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /floor-preview-floor-shade/);
   assert.match(studio, /floor-preview-floor-light/);
   assert.match(studio, /floor-preview-foreground/);
+  assert.match(studio, /floor-preview-automatic-occlusion/);
+  assert.match(studio, /destination-in/);
+  assert.match(studio, /customOcclusionCanvasRef/);
   assert.match(studio, /floor-preview-rug-ghost/);
   assert.match(studio, /أخفِ السجادة خلف الأثاث/);
   assert.match(studio, /clampRugToVisibleFloor/);
