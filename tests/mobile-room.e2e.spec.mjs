@@ -96,14 +96,20 @@ test('customer photo runs local room analysis without leaving the preview', asyn
   await expect(page.locator('.floor-preview-room-photo')).toBeVisible();
 });
 
-test('low-information customer photos use the safe manual fallback', async ({ page }) => {
-  for (const item of ['tests/fixtures/room-black.svg', 'tests/fixtures/room-wall.svg']) {
-    const input = await openPhotoChooser(page);
-    await input.setInputFiles(item);
-    await expect(page.locator('.floor-preview-stage')).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('.floor-preview-calibration')).toBeVisible({ timeout: 12_000 });
-    await expect(page.locator('.floor-preview-dialog')).toBeVisible();
-  }
+async function expectManualFallback(page, item) {
+  const input = await openPhotoChooser(page);
+  await input.setInputFiles(item);
+  await expect(page.locator('.floor-preview-stage')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.floor-preview-calibration')).toBeVisible({ timeout: 12_000 });
+  await expect(page.locator('.floor-preview-dialog')).toBeVisible();
+}
+
+test('black customer photos use the safe manual fallback', async ({ page }) => {
+  await expectManualFallback(page, 'tests/fixtures/room-black.svg');
+});
+
+test('wall customer photos use the safe manual fallback', async ({ page }) => {
+  await expectManualFallback(page, 'tests/fixtures/room-wall.svg');
 });
 
 test('PNG, tiny, portrait, and landscape room photos all stay bounded', async ({ page }) => {
