@@ -1,11 +1,11 @@
 /* Focused product-card pass: image first, truthful data, quiet showroom rhythm. */
 .product-card-reveal{min-width:0;height:100%}
-.product-card-v5{display:flex;min-width:0;min-height:100%;flex-direction:column;overflow:hidden!important;border-radius:18px!important;box-shadow:0 6px 18px rgba(49,30,18,.06)!important;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
+.product-card-v5{display:flex;min-width:0;min-height:100%;flex-direction:column;overflow:hidden!important;border:0!important;border-color:transparent!important;border-radius:18px!important;box-shadow:0 6px 18px rgba(49,30,18,.06)!important;transition:transform .22s ease,box-shadow .22s ease!important}
 .product-card-v5:hover{transform:translateY(-3px)!important;box-shadow:0 14px 28px rgba(49,30,18,.1)!important}
-.product-image-wrap-v5{position:relative;flex:0 0 auto;aspect-ratio:5/6!important;overflow:hidden;border-radius:15px!important;background:#f3ede5!important}
-.product-card-image-link{position:absolute;inset:0;display:block;overflow:hidden;background:#f3ede5}
+.product-image-wrap-v5{position:relative;flex:0 0 auto;aspect-ratio:5/6!important;overflow:hidden;border:0!important;outline:0!important;border-radius:15px!important;background:#f3ede5!important}
+.product-card-image-link{position:absolute;inset:0;display:block;overflow:hidden;border:0!important;outline:0!important;background:#f3ede5}
 .product-card-image-link::before,.product-card-image-link::after{display:none!important;content:none!important;background:none!important}
-.product-card-image-link img{z-index:0;transition:opacity .22s ease,transform .22s ease!important}
+.product-card-image-link img{z-index:0;border:0!important;outline:0!important;box-shadow:none!important;transition:opacity .22s ease,transform .22s ease!important}
 .product-card-image-primary{opacity:1}
 .product-card-image-secondary{opacity:0}
 .product-card-image-link:hover .product-card-image-primary,.product-card-image-link:focus-visible .product-card-image-primary{opacity:0}
@@ -24,7 +24,7 @@
 .product-card-savings{color:#23774d;font-size:10px;font-weight:800;line-height:1.5}
 .card-cta-v5{width:calc(100% - 24px);min-height:44px;margin:4px 12px 12px!important;padding:8px 2px!important;border-top:1px solid #eee2d4!important;font-size:11px}
 .quick-shop-image{background:#f3ede5!important}
-.quick-shop-image img{object-fit:contain!important;padding:8px;transition:opacity .22s ease,transform .22s ease!important}
+.quick-shop-image img{object-fit:contain!important;padding:8px;border:0!important;outline:0!important;box-shadow:none!important;transition:opacity .22s ease,transform .22s ease!important}
 .quick-shop-image-primary{opacity:1}
 .quick-shop-image-secondary{opacity:0}
 .quick-shop-image:hover .quick-shop-image-primary,.quick-shop-image:focus-visible .quick-shop-image-primary{opacity:0}

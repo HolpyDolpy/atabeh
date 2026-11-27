@@ -159,17 +159,11 @@ for (const config of [
   });
 }
 
-test('handle rotation and pinch are followed by a working body drag', async ({ page }) => {
+test('toolbar rotation and pinch are followed by a working body drag', async ({ page }) => {
   await openRoomPreview(page);
   const stage = page.locator('.floor-preview-stage');
   const rug = page.locator('.floor-preview-rug:not(.floor-preview-rug-ghost)').first();
-  const rotateHandle = page.locator('.floor-preview-rotate-handle');
-  const handleBox = await rotateHandle.boundingBox();
-  if (!handleBox) throw new Error('Missing rotate handle');
-  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(handleBox.x + 35, handleBox.y - 22, { steps: 8 });
-  await page.mouse.up();
+  await page.getByRole('button', { name: 'تدوير السجادة' }).click();
   await expect.poll(() => stage.getAttribute('data-gesture-mode')).toBe('idle');
 
   const before = await centerOf(rug);

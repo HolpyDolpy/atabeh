@@ -17,22 +17,10 @@ test.describe('Manasra-style room preview flow', () => {
   test('rotates, zooms, changes exact size, and supports custom sizing', async ({ page }) => {
     await openRoomPreview(page);
     const stage = page.locator('.floor-preview-stage');
-    const rotate = page.locator('.floor-preview-rotation-ring');
-    const rotateHandle = page.locator('.floor-preview-rotate-handle');
     const rug = page.locator('.floor-preview-rug:not(.floor-preview-rug-ghost)').first();
 
-    await expect(rotate).toBeVisible();
-    await expect(rotateHandle).toBeVisible();
-    const rotateBox = await rotateHandle.boundingBox();
-    if (!rotateBox) throw new Error('Rotation ring has no layout box');
     const beforeRotate = await rug.getAttribute('style');
-    await page.mouse.move(rotateBox.x + rotateBox.width / 2, rotateBox.y + rotateBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(rotateBox.x + rotateBox.width / 2 + 36, rotateBox.y + rotateBox.height / 2 - 22);
-    await expect(page.locator('.floor-preview-degree-label')).toBeVisible();
-    await expect(page.locator('.floor-preview-rug-ghost')).toBeVisible();
-    await page.mouse.up();
-    await expect(page.locator('.floor-preview-rug-ghost')).toBeHidden();
+    await page.getByRole('button', { name: 'تدوير السجادة' }).click();
     await expect.poll(() => rug.getAttribute('style')).not.toBe(beforeRotate);
 
     const scene = stage.locator('.floor-preview-scene');
@@ -69,7 +57,7 @@ test.describe('Manasra-style room preview flow', () => {
     await expect(page.getByRole('button', { name: 'حفظ صورة المعاينة' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'مشاركة المعاينة' })).toBeVisible();
     await expect(page.locator('.floor-preview-zoom-controls')).toBeVisible();
-    await expect(page.locator('.floor-preview-rotation-ring')).toBeVisible();
+    await expect(page.locator('.floor-preview-rotation-ring')).toHaveCount(0);
     await expect(page.locator('.floor-preview-foreground')).toBeVisible();
 
     const currentStageBox = await stage.boundingBox();
