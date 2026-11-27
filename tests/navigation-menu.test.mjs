@@ -9,7 +9,8 @@ test('desktop navigation wires the cached showroom menu and real catalog candida
   const catalog = read('lib/catalogCache.js');
   assert.match(header, /<MegaMenu categories=\{categories\} products=\{productCandidates\}/);
   assert.match(catalog, /productCandidates:products\.map\(toPublicProductCard\)/);
-  assert.match(catalog, /_count:\{select:\{products:\{where:\{active:true\}\}\}\}/);
+  assert.match(catalog, /const NAVIGATION_PRODUCT_SELECT=\{/);
+  assert.match(catalog, /productCounts\.get\(category\.id\)\|\|0/);
 });
 
 test('navigation menu exposes keyboard, mobile history and safe responsive surfaces', () => {
