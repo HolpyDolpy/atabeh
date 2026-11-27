@@ -5,8 +5,13 @@
 // Keep the old cache namespace while the original DB is still active.
 // Use a separate namespace automatically when the TWO cutover flags are set.
 function pageCacheRevision(env) {
-  return env?.ATABEH_DB_PROVIDER === 'supabase' &&
+  const base=env?.ATABEH_DB_PROVIDER === 'supabase' &&
         env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v16' : 'v4';
+  // HTML contains build-specific Next chunk names. Never reuse a snapshot
+  // from another Worker release after a deployment.
+  const release=String(env?.CF_VERSION_METADATA?.id||'')
+    .replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32);
+  return release?`${base}-${release}`:base;
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
 // Only editorial and informational routes are cacheable as anonymous HTML.

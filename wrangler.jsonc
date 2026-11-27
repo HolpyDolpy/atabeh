@@ -19,10 +19,6 @@
     {
       "binding": "PRODUCT_MEDIA",
       "bucket_name": "atabeh-product-media"
-    },
-    {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "atabeh-product-media"
     }
   ],
   "version_metadata": {

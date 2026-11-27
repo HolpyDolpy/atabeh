@@ -163,3 +163,19 @@ test('Supabase activation never serves old-provider regional or R2 cached HTML',
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
   assert.equal(rendered,2);
 });
+
+test('release metadata isolates HTML snapshots from another Next build',async()=>{
+  const objects=new Map();
+  const bucket={
+    async get(key){
+      const value=objects.get(key);if(!value)return null;
+      return {body:value.body,customMetadata:value.customMetadata,
+        writeHttpMetadata(headers){headers.set('content-type','text/html')}};
+    },
+    async put(key,body,options){objects.set(key,{body:new Uint8Array(await new Response(body).arrayBuffer()),customMetadata:options.customMetadata})}
+  };
+  const env={PRODUCT_MEDIA:bucket,CF_VERSION_METADATA:{id:'release-abc'}};
+  await servePublicPage(page('/'),env,ctx,async()=>html('release'));
+  await Promise.all(tasks);
+  assert.ok([...objects.keys()].some(key=>key.includes('v4-release-abc')));
+});
