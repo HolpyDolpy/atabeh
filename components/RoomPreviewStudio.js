@@ -3,8 +3,10 @@
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icons';
+import RoomPreviewErrorBoundary from './RoomPreviewErrorBoundary';
 import { calculateCarpetPrice, parseCarpetSizeMeters } from '../lib/pricing';
 import { getRoomPreviewImage } from '../lib/roomPreviewShared';
+import { downscaleRoomPhoto, isSupportedRoomPhoto } from '../lib/roomPhoto';
 import {
   ROOM_PREVIEW_ROOMS,
   applyHomography,
@@ -59,13 +61,6 @@ function pointNearPolygon(point, polygon, padding = 22) {
   }), { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity });
   return point.x >= bounds.minX - padding && point.x <= bounds.maxX + padding
     && point.y >= bounds.minY - padding && point.y <= bounds.maxY + padding;
-}
-
-function drawCover(context, image, width, height) {
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
 function affineForTriangle(source, target) {
@@ -138,6 +133,18 @@ function loadImage(source) {
     image.onerror = reject;
     image.src = source;
   });
+}
+
+function reportPreviewClientError(code) {
+  if (typeof window === 'undefined') return;
+  try {
+    fetch('/api/client-error', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code }),
+      keepalive: true
+    }).catch(() => {});
+  } catch { /* reporting must never affect the preview */ }
 }
 
 function normalizeRugImage(source) {
@@ -229,6 +236,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const [stageSize, setStageSize] = useState({ width: 1, height: 1 });
   const [hintVisible, setHintVisible] = useState(true);
   const [notice, setNotice] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [roomTone, setRoomTone] = useState('rgba(182,139,94,.08)');
   const [portalNode, setPortalNode] = useState(null);
@@ -265,7 +273,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     if (!debugGestureRef.current || typeof window === 'undefined' || !event) return;
     const stagePoint = pointerInStage(event);
     const scenePoint = scenePointFromStage(stagePoint);
-    const floorPoint = scenePoint ? unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, scenePoint) : null;
+    const floorPoint = scenePoint ? unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, scenePoint, imageFit) : null;
     const entry = {
       phase,
       mode: gestureModeRef.current,
@@ -284,6 +292,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   const activeRoom = customRoom || room;
   const roomImage = customImage || room.image;
+  const imageFit = stageSize.width < stageSize.height && stageSize.width <= 720 ? 'contain' : 'cover';
   const foregroundImage = customRoom ? '' : activeRoom.foregroundImage;
   const rugImage = getRoomPreviewImage({ roomPreviewImage, productImage, variantImage });
   const renderRugImage = normalizedRugImage || rugImage;
@@ -301,8 +310,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const isCustomSize = Boolean(customDimensions && !matchingSize);
   const roomReady = Boolean(activeRoom?.floorCorners?.length === 4);
   const rugPoints = useMemo(
-    () => roomReady ? projectRugCorners(activeRoom, stageSize.width, stageSize.height, position, rugDimensions, rotation) : [],
-    [activeRoom, position, roomReady, rotation, rugDimensions, stageSize]
+    () => roomReady ? projectRugCorners(activeRoom, stageSize.width, stageSize.height, position, rugDimensions, rotation, imageFit) : [],
+    [activeRoom, imageFit, position, roomReady, rotation, rugDimensions, stageSize]
   );
   const rugHitPoints = useMemo(() => {
     if (!rugPoints.length) return [];
@@ -339,12 +348,12 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const maskPath = useMemo(() => {
     if (!roomReady) return 'none';
     const mask = activeRoom.floorMask || activeRoom.floorCorners;
-    const points = mask.map((point) => imagePointToStage(point, stageSize.width, stageSize.height, activeRoom.imageAspect));
+    const points = mask.map((point) => imagePointToStage(point, stageSize.width, stageSize.height, activeRoom.imageAspect, imageFit));
     return `polygon(${points.map((point) => `${point.x}px ${point.y}px`).join(',')})`;
-  }, [activeRoom, roomReady, stageSize]);
+  }, [activeRoom, imageFit, roomReady, stageSize]);
   const calibrationStagePoints = useMemo(
-    () => calibrationPoints.map((point) => imagePointToStage(point, stageSize.width, stageSize.height, activeRoom.imageAspect)),
-    [activeRoom.imageAspect, calibrationPoints, stageSize]
+    () => calibrationPoints.map((point) => imagePointToStage(point, stageSize.width, stageSize.height, activeRoom.imageAspect, imageFit)),
+    [activeRoom.imageAspect, calibrationPoints, imageFit, stageSize]
   );
   const sizeDetails = useMemo(() => {
     const variants = Array.isArray(product?.variants) ? product.variants : [];
@@ -444,6 +453,18 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, portalNode]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const previousHandler = window.onunhandledrejection;
+    window.onunhandledrejection = (event) => {
+      console.warn('[room-preview] unhandled rejection');
+      reportPreviewClientError('unhandled_rejection');
+      event.preventDefault?.();
+      previousHandler?.call(window, event);
+    };
+    return () => { window.onunhandledrejection = previousHandler; };
+  }, [open]);
+
   // The gesture reset intentionally reads the latest refs without restarting the window listener on every render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -514,8 +535,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   useEffect(() => {
     if (!roomReady) return;
-    setPosition((current) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, current, rugDimensions, rotation));
-  }, [activeRoom, roomReady, rotation, rugDimensions, stageSize.height, stageSize.width]);
+    setPosition((current) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, current, rugDimensions, rotation, 0.15, imageFit));
+  }, [activeRoom, imageFit, roomReady, rotation, rugDimensions, stageSize.height, stageSize.width]);
 
   useEffect(() => {
     if (!open || screen !== 'scene' || !foregroundImage) return undefined;
@@ -579,7 +600,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   function applyDimensions(next, { custom = true, size = null } = {}) {
     const dimensions = clampDimensions(next);
     const matched = size || matchingVariantSize(dimensions);
-    setPosition((current) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, current, dimensions, rotation));
+    setPosition((current) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, current, dimensions, rotation, 0.15, imageFit));
     if (matched && !custom) {
       setCustomDimensions(null);
       onSizeChange?.(matched);
@@ -610,7 +631,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
         length: start.length + (target.length - start.length) * eased
       };
       setCustomDimensions(current);
-      setPosition((value) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, value, current, rotation));
+      setPosition((value) => clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, value, current, rotation, 0.15, imageFit));
       if (progress < 1) {
         dimensionAnimationRef.current = window.requestAnimationFrame(step);
       } else {
@@ -640,16 +661,19 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setHintVisible(true);
     setScreen('choose');
     setNotice('');
+    setPhotoError('');
     setOpen(true);
   }
 
   function chooseRoom(nextRoom) {
-    if (customImage) URL.revokeObjectURL(customImage);
+    if (customImageRef.current) URL.revokeObjectURL(customImageRef.current);
+    customImageRef.current = '';
     setCustomImage('');
     setCustomRoom(null);
     setCalibrationPoints([]);
     setCustomMaskDataUrl('');
     setCustomMaskToolsOpen(false);
+    setPhotoError('');
     setRoom(nextRoom);
     setPosition(nextRoom.initial);
     setRotation(nextRoom.initial.rotation || 0);
@@ -662,21 +686,26 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setScreen('scene');
   }
 
-  function chooseFileObject(file) {
-    if (!file?.type.startsWith('image/')) return;
-    if (customImage) URL.revokeObjectURL(customImage);
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
+  async function chooseFileObject(file) {
+    setPhotoError('');
+    if (!isSupportedRoomPhoto(file)) {
+      setPhotoError('تعذّر فتح هذه الصورة، جرّب صورة أخرى');
+      return;
+    }
+    try {
+      const result = await downscaleRoomPhoto(file);
+      const previousImage = customImageRef.current;
+      if (previousImage) URL.revokeObjectURL(previousImage);
+      customImageRef.current = result.url;
       setCustomRoom({
-        id: 'custom', label: 'غرفتك', image: url,
-        imageAspect: image.naturalWidth / image.naturalHeight,
+        id: 'custom', label: 'غرفتك', image: result.url,
+        imageAspect: result.width / result.height,
         horizonY: 0.55, fov: 52, cameraHeight: 1.55,
         floorSize: CUSTOM_FLOOR, floorBounds: CUSTOM_BOUNDS,
         floorCorners: null, floorMask: null,
         initial: { x: 0, z: 4.1, rotation: 0 }
       });
-      setCustomImage(url);
+      setCustomImage(result.url);
       setCalibrationPoints([]);
       setCustomMaskDataUrl('');
       setCustomMaskToolsOpen(false);
@@ -689,9 +718,11 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       setHandlesVisible(true);
       setScreen('scene');
       setNotice('');
-    };
-    image.onerror = () => URL.revokeObjectURL(url);
-    image.src = url;
+    } catch (error) {
+      console.warn('[room-preview] room photo failed', error?.message || error);
+      reportPreviewClientError(error?.message === 'ROOM_IMAGE_ENCODE' ? 'photo_encode_failed' : 'photo_decode_failed');
+      setPhotoError('تعذّر فتح هذه الصورة، جرّب صورة أخرى');
+    }
   }
 
   function chooseFile(event) {
@@ -899,7 +930,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     const point = scenePointFromStage(pointerInStage(event));
     if (!point) return;
     if (!roomReady && customRoom) {
-      const imagePoint = stagePointToImage(point, stageSize.width, stageSize.height, activeRoom.imageAspect);
+      const imagePoint = stagePointToImage(point, stageSize.width, stageSize.height, activeRoom.imageAspect, imageFit);
       const next = [...calibrationPoints, imagePoint].slice(0, 4);
       setCalibrationPoints(next);
       if (next.length === 4) {
@@ -942,7 +973,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       showGhost();
       return;
     }
-    const floorPoint = unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, point);
+    const floorPoint = unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, point, imageFit);
     if (!floorPoint || !Number.isFinite(floorPoint.x) || !Number.isFinite(floorPoint.z)) {
       resetGesture(event);
       return;
@@ -988,9 +1019,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       return;
     }
     if (!dragRef.current) return;
-    const floorPoint = unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, point);
+    const floorPoint = unprojectFloorPoint(activeRoom, stageSize.width, stageSize.height, point, imageFit);
     if (!floorPoint) return;
-    const next = clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, { x: floorPoint.x + dragRef.current.offsetX, z: floorPoint.z + dragRef.current.offsetZ }, rugDimensions, rotation);
+    const next = clampRugToVisibleFloor(activeRoom, stageSize.width, stageSize.height, { x: floorPoint.x + dragRef.current.offsetX, z: floorPoint.z + dragRef.current.offsetZ }, rugDimensions, rotation, 0.15, imageFit);
     logPointerState(event, 'pointermove-floor', { floorPoint, next });
     dragRef.current.target = next;
     if (!frameRef.current) {
@@ -1058,16 +1089,20 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   }
 
   async function saveImage() {
+    let canvas = null;
+    let blobUrl = '';
     try {
       const [background, rug] = await Promise.all([loadImage(roomImage), loadImage(renderRugImage)]);
-      const width = 1400;
-      const height = Math.round(width * (stageSize.height / stageSize.width));
-      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 2048 / Math.max(background.naturalWidth, background.naturalHeight));
+      const width = Math.max(1, Math.round(background.naturalWidth * scale));
+      const height = Math.max(1, Math.round(background.naturalHeight * scale));
+      canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext('2d');
-      drawCover(context, background, width, height);
-      const corners = projectRugCorners(activeRoom, width, height, position, rugDimensions, rotation);
+      if (!context) throw new Error('ROOM_SAVE_CANVAS');
+      context.drawImage(background, 0, 0, width, height);
+      const corners = projectRugCorners(activeRoom, width, height, position, rugDimensions, rotation, 'contain');
       context.save();
       context.beginPath();
       context.moveTo(corners[0].x, corners[0].y);
@@ -1081,13 +1116,30 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
       context.restore();
       context.globalAlpha = 0.96;
       drawWarpedImage(context, rug, corners);
-      const link = document.createElement('a');
-      link.download = `${product?.name || 'atabeh-room-preview'}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (!blob) throw new Error('ROOM_SAVE_ENCODE');
+      const filename = `${product?.name || 'atabeh-room-preview'}.jpg`;
+      const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/jpeg' }) : null;
+      if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({ files: [file], title: product?.name || 'معاينة السجادة' });
+      } else {
+        blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = blobUrl;
+        link.click();
+        window.setTimeout(() => window.open(blobUrl, '_blank', 'noopener,noreferrer'), 100);
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      }
       setNotice('تم حفظ صورة المعاينة');
-    } catch {
+    } catch (error) {
+      if (error?.name !== 'AbortError') reportPreviewClientError('save_image_failed');
       setNotice('تعذر حفظ الصورة، حاول مرة أخرى');
+    } finally {
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
   }
 
@@ -1112,6 +1164,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   const viewer = open && portalNode ? createPortal(
     <div className="floor-preview-backdrop" onPointerDown={(event) => event.target === event.currentTarget && setOpen(false)}>
+      <RoomPreviewErrorBoundary onError={() => reportPreviewClientError('preview_render_failed')} onRetry={() => setNotice('')}>
       <section className={`floor-preview-dialog floor-preview-${screen}`} role="dialog" aria-modal="true" aria-labelledby="floor-preview-title">
         <header className="floor-preview-toolbar">
           <div className="floor-preview-toolbar-actions">
@@ -1136,6 +1189,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
               <strong>اسحب صورة غرفتك إلى هنا</strong>
               <span>أو اختر صورة من جهازك</span>
             </button>
+            {photoError && <p className="floor-preview-photo-error" role="alert">{photoError}</p>}
             <button type="button" className="floor-preview-photo-guide-link" onClick={() => setScreen('guide')}>كيف تلتقط الصورة المناسبة؟</button>
             <div className="floor-preview-qr-card">
               {qrDataUrl ? <img src={qrDataUrl} alt="رمز QR لفتح المعاينة على الهاتف" /> : <span className="floor-preview-qr-loading" aria-label="جاري إنشاء رمز الهاتف" />}
@@ -1172,7 +1226,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
         {screen === 'scene' && <>
           <div ref={stageRef} className="floor-preview-stage" data-gesture-mode={gestureMode} data-rug-rotation={rotation} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={resetGesture} onLostPointerCapture={resetGesture} onBlur={resetGesture} onWheel={onWheel} onContextMenu={(event) => event.preventDefault()} aria-label={`معاينة ${product?.name || 'السجادة'} على أرضية ${activeRoom.label}`}>
-            <div className="floor-preview-scene" style={{ backgroundImage: `url(${roomImage})`, '--room-tone': roomTone, '--scene-scale': sceneScale, '--scene-x': `${sceneOffset.x}px`, '--scene-y': `${sceneOffset.y}px` }}>
+            <div className="floor-preview-scene" data-room-fit={imageFit} style={{ '--room-fit': imageFit, '--room-tone': roomTone, '--scene-scale': sceneScale, '--scene-x': `${sceneOffset.x}px`, '--scene-y': `${sceneOffset.y}px` }}>
+              <img className="floor-preview-room-photo" src={roomImage} alt="" aria-hidden="true" decoding="async" />
               {!roomReady && customRoom && <div className="floor-preview-calibration" onPointerDown={(event) => event.stopPropagation()}>
                 <strong>ثبّت مستوى الأرضية</strong>
                 <span>اضغط على الزوايا: {['الخلف يسار', 'الخلف يمين', 'الأمام يمين', 'الأمام يسار'][calibrationPoints.length] || 'تم'}</span>
@@ -1219,8 +1274,9 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
             {dimensionPopoverOpen && <div className="floor-preview-dimension-popover" onPointerDown={(event) => event.stopPropagation()}><strong>أدخل المقاس بالمتر</strong><div><label>العرض<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.width} onChange={(event) => setDimensionDraft((value) => ({ ...value, width: event.target.value }))} /></label><b>×</b><label>الطول<input inputMode="decimal" type="number" min={MIN_RUG_METERS} max={MAX_RUG_METERS} step="0.1" value={dimensionDraft.length} onChange={(event) => setDimensionDraft((value) => ({ ...value, length: event.target.value }))} /></label></div><button type="button" className="floor-preview-lock" onClick={() => setLockDimensions((value) => !value)}>{lockDimensions ? 'مقفل' : 'حر'}</button><button type="button" className="floor-preview-apply" onClick={applyDimensionDraft}>تطبيق</button></div>}
           </footer>
         </>}
-        <input ref={fileRef} type="file" accept="image/*" onChange={chooseFile} hidden />
+        <input ref={fileRef} type="file" accept="image/*,.heic,.heif" onChange={chooseFile} hidden />
       </section>
+      </RoomPreviewErrorBoundary>
       <style jsx global>{`
         .floor-preview-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;margin-top:16px;padding:10px 14px;border:1px solid #d8b86e;border-radius:16px;background:#28211d;color:#fff;text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(42,31,24,.16);transition:transform .2s ease,box-shadow .2s ease}.floor-preview-trigger:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(42,31,24,.22)}.floor-preview-trigger>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(216,184,110,.16);color:#f0ce7d}.floor-preview-trigger div{display:grid;gap:2px;flex:1}.floor-preview-trigger strong{font-size:15px}.floor-preview-trigger small{color:#d8cbbc;font-size:11px}
         .floor-preview-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:rgba(18,16,14,.78);direction:rtl}
@@ -1228,8 +1284,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
         .floor-preview-toolbar{z-index:12;display:flex;align-items:center;min-height:68px;padding:8px 12px;background:#fff;color:#25211e}.floor-preview-toolbar-actions{display:flex;align-items:center;width:100%;gap:0;direction:ltr;overflow:auto;scrollbar-width:none}.floor-preview-toolbar-spacer{flex:1}.floor-preview-toolbar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 13px;border:0;border-inline-end:1px solid #e8e5e0;background:transparent;color:#25211e;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}.floor-preview-toolbar button:hover,.floor-preview-toolbar button:focus-visible{background:#f4f1ec;outline:0}.floor-preview-toolbar-order{border:0!important;border-radius:11px;background:#24211f!important;color:#fff!important;font-weight:800}.floor-preview-toolbar-order:hover,.floor-preview-toolbar-order:focus-visible{background:#3a332f!important}
         .floor-preview-chooser{min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.1fr);gap:28px;padding:28px 30px;background:#fbfaf8}.floor-preview-upload-panel{display:grid;align-content:start;gap:16px}.floor-preview-upload-panel h2,.floor-preview-presets h3,.floor-preview-guide h2{margin:0;font-size:20px}.floor-preview-upload-drop{display:grid;justify-items:center;gap:8px;min-height:218px;padding:22px;border:1px dashed #bbb4aa;border-radius:18px;background:#f0ede8;color:#37312c;font:inherit;cursor:pointer}.floor-preview-upload-drop span,.floor-preview-qr-card span{color:#7b7168;font-size:12px}.floor-preview-photo-guide-link{justify-self:center;min-height:44px;border:0;background:transparent;color:#8a6320;font:inherit;text-decoration:underline;cursor:pointer}.floor-preview-qr-card{display:grid;justify-items:center;gap:7px;padding:20px;border-radius:17px;background:#fff;text-align:center}.floor-preview-qr-card img{width:150px;height:150px}.floor-preview-qr-loading{display:block;width:150px;height:150px;border-radius:8px;background:linear-gradient(90deg,#f0ede8 25%,#faf9f7 50%,#f0ede8 75%);background-size:200% 100%;animation:floor-preview-qr-shimmer 1.1s linear infinite}@keyframes floor-preview-qr-shimmer{to{background-position:-200% 0}}.floor-preview-presets{display:grid;align-content:start;gap:14px}.floor-preview-presets>div{display:grid;gap:14px}.floor-preview-presets button{overflow:hidden;padding:0;border:1px solid #e2ddd6;border-radius:14px;background:#fff;color:#514940;text-align:right;font:inherit;cursor:pointer}.floor-preview-presets button:hover,.floor-preview-presets button:focus-visible{border-color:#b88936;outline:0}.floor-preview-presets img{display:block;width:100%;height:174px;object-fit:cover}.floor-preview-presets span{display:block;padding:10px 12px}
         .floor-preview-guide{min-height:0;overflow:auto;padding:28px 30px;background:#fbfaf8}.floor-preview-guide ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 22px;padding:0;list-style:none}.floor-preview-guide li{padding:12px 14px;border-radius:12px;background:#fff}.floor-preview-guide li::before{content:'✓';margin-inline-end:8px;color:#2b9b66;font-weight:900}.floor-preview-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.floor-preview-guide figure{overflow:hidden;margin:0;border-radius:14px;background:#fff}.floor-preview-guide figure img{display:block;width:100%;height:145px;object-fit:cover}.floor-preview-guide .crop-high img{object-position:center 18%}.floor-preview-guide .crop-low img{object-position:center 85%}.floor-preview-guide .is-dark img{filter:brightness(.35)}.floor-preview-guide .is-blur img{filter:blur(5px)}.floor-preview-guide figcaption{display:grid;gap:2px;padding:10px 12px}.floor-preview-guide figcaption b{color:#2b9b66;font-size:12px}.floor-preview-guide .is-bad figcaption b{color:#b43b35}.floor-preview-guide figcaption span{color:#786e65;font-size:11px}.floor-preview-guide-upload{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:20px auto 0;padding:0 20px;border:0;border-radius:12px;background:#28231f;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-        .floor-preview-stage{position:relative;min-height:0;overflow:hidden;background:#ece8e2;touch-action:none;user-select:none}.floor-preview-scene{position:absolute;inset:0;background-position:center;background-size:cover;transform:translate(var(--scene-x),var(--scene-y)) scale(var(--scene-scale));transform-origin:center;will-change:transform}.floor-preview-floor-mask{position:absolute;inset:0;z-index:2;pointer-events:none}.floor-preview-floor-shade,.floor-preview-floor-light{position:absolute;inset:0;pointer-events:none}.floor-preview-floor-shade{background:linear-gradient(150deg,rgba(70,42,24,.16),transparent 38%,rgba(32,20,13,.26));mix-blend-mode:multiply}.floor-preview-floor-light{background:radial-gradient(ellipse at 65% 28%,rgba(255,241,205,.24),transparent 52%);mix-blend-mode:screen;opacity:.72}
-        .floor-preview-rug,.floor-preview-rug-shadow{position:absolute;top:0;left:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform;pointer-events:none}.floor-preview-rug-shadow{z-index:2;background:rgba(28,19,13,.28);filter:blur(14px);opacity:.7}.floor-preview-rug{z-index:3;filter:brightness(1.02) saturate(.92);isolation:isolate}.floor-preview-rug img{display:block;width:100%;height:100%;object-fit:fill;mix-blend-mode:multiply;pointer-events:none}.floor-preview-rug span{position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.1),transparent 42%,var(--rug-tone));mix-blend-mode:soft-light;pointer-events:none}.floor-preview-foreground,.floor-preview-custom-foreground{position:absolute;z-index:4;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}.floor-preview-custom-foreground{mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}.floor-preview-rug-ghost{z-index:5;opacity:.3;filter:brightness(1.06) saturate(.86);transition:opacity .3s ease}.floor-preview-mask-canvas{position:absolute;z-index:10;inset:0;width:100%;height:100%;pointer-events:none}.floor-preview-mask-canvas.active{pointer-events:auto;cursor:crosshair}.floor-preview-mask-tools{position:absolute;z-index:11;right:14px;top:14px;display:grid;gap:6px;max-width:230px;padding:10px 12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:rgba(31,25,21,.86);backdrop-filter:blur(10px);color:#fff;font-size:11px}.floor-preview-mask-tools strong{font-size:12px}.floor-preview-mask-tools span{color:#ddd2c6;line-height:1.5}.floor-preview-mask-tools>div{display:flex;gap:5px}.floor-preview-mask-tools button{min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}.floor-preview-mask-tools button.selected,.floor-preview-mask-tools button:last-child{background:#e4bf67;color:#2a211b}.floor-preview-mask-tools label{display:grid;gap:3px;color:#e8ded3}.floor-preview-mask-tools input{width:100%}
+        .floor-preview-stage{position:relative;min-height:0;overflow:hidden;background:#171311;touch-action:none;user-select:none}.floor-preview-scene{position:absolute;inset:0;transform:translate(var(--scene-x),var(--scene-y)) scale(var(--scene-scale));transform-origin:center;will-change:transform}.floor-preview-room-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--room-fit);object-position:center;pointer-events:none}.floor-preview-floor-mask{position:absolute;inset:0;z-index:2;pointer-events:none}.floor-preview-floor-shade,.floor-preview-floor-light{position:absolute;inset:0;pointer-events:none}.floor-preview-floor-shade{background:linear-gradient(150deg,rgba(70,42,24,.16),transparent 38%,rgba(32,20,13,.26));mix-blend-mode:multiply}.floor-preview-floor-light{background:radial-gradient(ellipse at 65% 28%,rgba(255,241,205,.24),transparent 52%);mix-blend-mode:screen;opacity:.72}
+        .floor-preview-rug,.floor-preview-rug-shadow{position:absolute;top:0;left:0;width:1000px;height:1000px;transform-origin:0 0;will-change:transform;pointer-events:none}.floor-preview-rug-shadow{z-index:2;background:rgba(28,19,13,.28);filter:blur(14px);opacity:.7}.floor-preview-rug{z-index:3;filter:brightness(1.02) saturate(.92);isolation:isolate}.floor-preview-rug img{display:block;width:100%;height:100%;object-fit:fill;mix-blend-mode:multiply;pointer-events:none}.floor-preview-rug span{position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.1),transparent 42%,var(--rug-tone));mix-blend-mode:soft-light;pointer-events:none}.floor-preview-foreground,.floor-preview-custom-foreground{position:absolute;z-index:4;inset:0;width:100%;height:100%;object-fit:var(--room-fit);object-position:center;pointer-events:none}.floor-preview-custom-foreground{mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}.floor-preview-rug-ghost{z-index:5;opacity:.3;filter:brightness(1.06) saturate(.86);transition:opacity .3s ease}.floor-preview-mask-canvas{position:absolute;z-index:10;inset:0;width:100%;height:100%;pointer-events:none}.floor-preview-mask-canvas.active{pointer-events:auto;cursor:crosshair}.floor-preview-mask-tools{position:absolute;z-index:11;right:14px;top:14px;display:grid;gap:6px;max-width:230px;padding:10px 12px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:rgba(31,25,21,.86);backdrop-filter:blur(10px);color:#fff;font-size:11px}.floor-preview-mask-tools strong{font-size:12px}.floor-preview-mask-tools span{color:#ddd2c6;line-height:1.5}.floor-preview-mask-tools>div{display:flex;gap:5px}.floor-preview-mask-tools button{min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}.floor-preview-mask-tools button.selected,.floor-preview-mask-tools button:last-child{background:#e4bf67;color:#2a211b}.floor-preview-mask-tools label{display:grid;gap:3px;color:#e8ded3}.floor-preview-mask-tools input{width:100%}
         .floor-preview-rotation-ring{position:absolute;z-index:7;display:flex;align-items:center;justify-content:space-between;padding:0 3px;border:2px solid rgba(255,255,255,.96);border-radius:50%;box-shadow:0 0 0 1px rgba(43,33,26,.22),0 4px 18px rgba(0,0,0,.12);pointer-events:auto;transform:translate(-50%,-50%);cursor:grab}.floor-preview-rotation-ring:active{cursor:grabbing}.floor-preview-rotation-ring button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid rgba(49,39,32,.25);border-radius:50%;background:rgba(255,255,255,.94);color:#302720;cursor:pointer}.floor-preview-rotation-ring button:first-child svg{transform:rotate(180deg)}.floor-preview-rotation-ring button:hover,.floor-preview-rotation-ring button:focus-visible{background:#efd37f;outline:2px solid #fff;outline-offset:2px}.floor-preview-degree-label{position:absolute;left:50%;bottom:-34px;padding:4px 8px;border-radius:8px;background:rgba(32,25,20,.78);color:#fff;font-size:11px;transform:translateX(-50%);pointer-events:none}.floor-preview-zoom-controls{position:absolute;z-index:8;top:18px;right:16px;display:grid;overflow:hidden;border-radius:12px;background:#fff;box-shadow:0 5px 18px rgba(32,24,18,.16)}.floor-preview-zoom-controls button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-bottom:1px solid #ece9e4;background:#fff;color:#2b2622;cursor:pointer}.floor-preview-zoom-controls button:last-child{border-bottom:0}.floor-preview-zoom-controls button:hover,.floor-preview-zoom-controls button:focus-visible{background:#f2efe9;outline:0}
         .floor-preview-hint{position:absolute;z-index:8;bottom:18px;left:50%;margin:0;padding:9px 14px;border-radius:999px;background:rgba(32,25,20,.76);color:#fff;font-size:12px;text-align:center;transform:translateX(-50%);transition:opacity .45s ease;white-space:nowrap}.floor-preview-hint.hidden{opacity:0;pointer-events:none}.floor-preview-notice{position:absolute;z-index:11;top:16px;left:50%;margin:0;padding:9px 14px;border-radius:999px;background:rgba(31,24,20,.86);color:#fff;font-size:11px;transform:translateX(-50%)}
         .floor-preview-bottom{position:relative;display:grid;grid-template-columns:minmax(145px,auto) minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;background:#fff;color:#28231f}.floor-preview-product{display:flex;align-items:center;gap:9px;min-width:0}.floor-preview-product>img{width:46px;height:46px;border-radius:8px;object-fit:cover}.floor-preview-product strong,.floor-preview-product span{display:block}.floor-preview-product strong{font-size:13px}.floor-preview-product span{margin-top:2px;color:#776d63;font-size:10px}.floor-preview-sizes{display:flex;align-items:center;gap:7px;min-width:0;overflow:auto;scrollbar-width:none}.floor-preview-size-label{flex:0 0 auto;color:#736a62;font-size:12px}.floor-preview-sizes button{flex:0 0 auto;min-height:44px;padding:6px 12px;border:0;border-radius:11px;background:#f1efec;color:#332d28;cursor:pointer}.floor-preview-sizes button.selected{background:#28231f;color:#fff}.floor-preview-sizes b,.floor-preview-sizes small{display:block}.floor-preview-sizes b{font-size:11px}.floor-preview-sizes small{margin-top:2px;font-size:9px;opacity:.78}.floor-preview-reset-size{color:#8a6320!important;background:transparent!important}.floor-preview-bottom-action{display:grid;justify-items:end;gap:4px;min-width:116px}.floor-preview-price{color:#776d63;font-size:10px}.floor-preview-order{display:inline-grid;place-items:center;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:#28231f;color:#fff;font:inherit;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer}
@@ -1252,6 +1308,8 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
         @keyframes floor-preview-trigger-border{to{background-position:0 0,-220% 0}}@keyframes floor-preview-trigger-cube{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(180deg)}}
         @media(max-width:420px){.floor-preview-trigger{min-height:64px;padding:9px 10px;gap:8px}.floor-preview-trigger-mark{width:42px!important;height:42px!important;flex-basis:42px}.floor-preview-trigger-copy strong{font-size:14px}.floor-preview-trigger-copy small{font-size:10px}.floor-preview-trigger-arrow{width:36px!important;height:36px!important}}
         @media(prefers-reduced-motion:reduce){.floor-preview-trigger,.floor-preview-trigger-mark{animation:none}.floor-preview-trigger:hover{transform:none}.floor-preview-trigger-arrow svg{transition:none}}
+        .floor-preview-photo-error{margin:0;padding:10px 12px;border-radius:10px;background:#fff0ed;color:#9d2d23;font-size:12px;text-align:center}
+        .room-preview-error{display:grid;align-content:center;justify-items:center;gap:12px;width:min(420px,calc(100vw - 32px));min-height:230px;padding:28px;border-radius:20px;background:#f7f5f1;color:#28231f;text-align:center;direction:rtl}.room-preview-error strong{font-size:18px}.room-preview-error span{color:#6e645b;font-size:13px;line-height:1.7}.room-preview-error div{display:flex;gap:8px}.room-preview-error button,.room-preview-error a{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:10px;font:inherit;font-size:12px;text-decoration:none;cursor:pointer}.room-preview-error button{border:0;background:#28231f;color:#fff}.room-preview-error a{border:1px solid #d8c59b;color:#72531f;background:#fff}
       `}</style>
     </div>,
     portalNode

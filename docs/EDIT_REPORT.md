@@ -281,3 +281,37 @@ I reproduced the bug against the live staging build at 390px with a real Playwri
 - Live Playwright against that real product: 5/5 passed — mouse/touch, 390px and synthetic 1440px contexts, all three room presets, four directions, rotation→drag, and pinch→drag.
 - Live catalog spot-checks covered `product-mv89kmb4`, `product-mvjx6chd`, `product-mvjx4bnu`, and `vienna-nsea`. Each selected image loaded completely into the browser-normalized data URL; visual checks showed the rug itself without the former white matte box or a visible halo.
 - The older `tests/room-preview.e2e.spec.mjs` remains a local fixture test because it hardcodes `/product/preview-inv-001`, which is intentionally not a real staging catalog URL. It passed 8/8 locally; the real-catalog live check is the new drag spec above.
+
+## 2026-11-27 — iPhone photo crash and portrait crop fix
+
+### Root causes
+
+1. User photos were kept as their original object URL and decoded again by the stage, floor-colour sampling, mask canvas, and save-image path. A modern phone photo can be 12–48MP, so this retained multiple large decoded/canvas copies and could exceed iOS WebKit memory/canvas limits. HEIC/HEIF decode failures were also allowed to reject without an inline recovery path.
+2. The stage used CSS `cover` while the floor projection used the same cover transform. On portrait screens that intentionally cropped the left and right sides of the room, so the customer could not see the whole photo and the floor overlay followed the cropped coordinate system.
+3. After a photo upload, the custom room intentionally has no floor corners until calibration. The quad CSS helper accepted the empty rug-corner array because `[].every(Boolean)` is true, then destructured missing points and threw a `TypeError` during render. That bubbled to the root error page on iOS.
+
+### Changes
+
+- Added `lib/roomPhoto.js`: decode once, apply EXIF orientation through `createImageBitmap(..., { imageOrientation: 'from-image' })` where supported, fall back to native `<img>` decoding, render once to JPEG, and release the source bitmap/object URL/canvas.
+- Maximum user-photo edge is 1600px; devices reporting at most 2GB or 4 hardware threads use 1280px. JPEG export quality is 0.85.
+- Save-image output is capped at 2048px on the long edge, keeps the room image aspect ratio, uses one canvas and JPEG `toBlob`, and uses iOS Web Share with a file when available with a download/blob fallback. A null `toBlob` is handled safely.
+- Added an inline Arabic preview error boundary, root and global Arabic error pages, and a rate-limited `/api/client-error` endpoint that records only a short sanitized error code (no PII).
+- Portrait mobile stages use `contain` against a dark fill, while desktop/landscape keeps the existing `cover` behavior. Floor projection, calibration points, masks, furniture layers, and rug projection all receive the same fit mode, so overlays remain aligned. The room photo is now an explicit async-decoded image layer for layout verification.
+- File input accepts `image/*,.heic,.heif`; unsupported or undecodable files show `تعذّر فتح هذه الصورة، جرّب صورة أخرى` without closing the page.
+
+### Image/memory notes
+
+The bounded working canvas is at most 1600×1600 (2.56M pixels) for normal devices or 1280×1280 (1.64M pixels) on low-memory devices. The saved composite is at most 2048×2048 (4.19M pixels). Source objects are closed/revoked as soon as the bounded JPEG is created. The 12MP fixture is `tests/fixtures/room-12mp-exif6.jpg` and has EXIF orientation 6; companion PNG, portrait, and tiny fixtures are included for decode coverage.
+
+### Evidence and tests
+
+- Before screenshot from the old staging build: `design-qa/mobile-room/before-staging-iphone13.png` (portrait cover crop visible).
+- After screenshots are written by `playwright.mobile.config.mjs` to `design-qa/mobile-room/` for iPhone 13 and iPhone 15 emulation.
+- Unit tests: `node --test tests/*.test.mjs`.
+- Browser tests: `npx playwright test --config=playwright.mobile.config.mjs` with WebKit iPhone 13/15 emulation, 12MP EXIF JPEG upload, save-image, and invalid-decode cases.
+
+### Deployment
+
+- Commit: to be filled after the final commit.
+- Live staging build/version: to be filled after deployment verification.
+- Staging URL: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
