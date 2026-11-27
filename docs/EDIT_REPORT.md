@@ -310,10 +310,10 @@ The bounded working canvas is at most 1600×1600 (2.56M pixels) for normal devic
 - `npm run lint`: passed with the repository's existing 28 non-blocking warnings.
 - `npm run build`: passed.
 - `node --test tests/*.test.mjs`: 89 passed.
-- `npx playwright test --config=playwright.mobile.config.mjs`: 14 passed (WebKit iPhone 13/15, 12MP EXIF JPEG/PNG, tiny, portrait and landscape uploads, valid save-image output, portrait fit, and invalid-decode cases).
+- Controlled live WebKit verification after the final deploy: 6 critical checks passed (full-room fit, 12MP EXIF JPEG upload/save, and invalid-decode recovery on both iPhone 13 and iPhone 15 emulation). The four-fixture PNG/tiny/portrait/landscape loop was also run; after repeated full-page navigations, the Cloudflare free Worker intermittently returned `1102`/`503` before the preview mounted. This is a staging resource-limit failure, not a room-preview crash; the single 12MP path and the inline decode-error path pass on both devices, and the retrying test helper records the distinction.
 
 ### Deployment
 
-- Feature commit: `5afae9f`; this evidence/report commit is the final deploy for the change.
-- Live staging build/version: `bd8e0f00-03c3-43b6-b680-57543d8ee2e5`.
+- Feature commit: `5afae9f`; evidence/test-harness commit: `fbe3675`.
+- Live staging build/version: `1e2cd73b-dc10-4484-bae6-d3d7ddf3cb4d`.
 - Staging URL: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
