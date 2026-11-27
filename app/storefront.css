@@ -15,6 +15,7 @@
 @import './clean-storefront.css';
 @import './storefront-v36.css';
 @import './navigation-menu.css';
+@import './product-cards.css';
 /* Keep route feedback visible without covering or freezing the storefront. */
 .global-loading{
   position:fixed;inset:0 0 auto;height:3px;z-index:9999;
