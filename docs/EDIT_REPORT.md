@@ -315,5 +315,5 @@ The bounded working canvas is at most 1600×1600 (2.56M pixels) for normal devic
 ### Deployment
 
 - Feature commit: `5afae9f`; evidence/test-harness commit: `fbe3675`.
-- Live staging build/version: `1e2cd73b-dc10-4484-bae6-d3d7ddf3cb4d`.
+- Live staging build/version: `ac9d69f3-562c-4fd3-bf0e-a6f1d3dc7d09` (the same app build was redeployed after the report-only commit `cc7ff33`).
 - Staging URL: `https://staging.atabeh.ps/product/product-mv89kmb4#room-preview`
