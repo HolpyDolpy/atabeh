@@ -46,7 +46,13 @@ export function publicPageTtl(request) {
   const u=new URL(request.url);
   if(u.search.length>280)return 0;
   const pathname=normalizedPath(u.pathname);
-  if(pathname==='/'||pathname==='/sale')
+  if(pathname==='/'){
+    const keys=[...u.searchParams.keys()];
+    // Deployment links use ?nav=<version> as a harmless release marker. It
+    // must not force a cold Next/Prisma render on the 10ms Worker plan.
+    return keys.length===0||keys.every(key=>key==='nav')?45:0;
+  }
+  if(pathname==='/sale')
     return u.search?0:45;
   if(pathname==='/shop'){
     for(const key of u.searchParams.keys())if(!SHOP_PARAMS.has(key))return 0;
@@ -77,8 +83,11 @@ async function readDurablePage(request,env,ttl){
   const object=await env.PRODUCT_MEDIA.get(key);
   if(!object?.body)return null;
   const expiresAt=Number(object.customMetadata?.expiresAt||0);
-  if(!Number.isFinite(expiresAt))return null;
-  const stale=expiresAt<=Date.now();
+  // Older snapshots may not have custom metadata. They are still safer than
+  // booting a full Next render on Cloudflare Free, so serve them stale and
+  // refresh in the background instead of turning a cache metadata miss into a
+  // storefront outage.
+  const stale=!Number.isFinite(expiresAt)||expiresAt<=Date.now();
   const headers=new Headers();
   object.writeHttpMetadata(headers);
   headers.set('cache-control',`public, max-age=0, s-maxage=${stale?15:Math.max(1,Math.min(ttl,Math.ceil((expiresAt-Date.now())/1000)))}`);
@@ -136,6 +145,8 @@ export async function servePublicPage(request,env,ctx,render){
   const cache=typeof caches!=='undefined'?caches.default:null;
   if(!cache)return render(request,env,ctx);
   const cacheUrl = new URL(request.url);
+  if(normalizedPath(cacheUrl.pathname)==='/' && [...cacheUrl.searchParams.keys()].every(key=>key==='nav'))
+    cacheUrl.search='';
   cacheUrl.searchParams.set('__atabeh_page_cache_rev', pageCacheRevision(env));
   const key = new Request(cacheUrl.toString(), { method: 'GET' });
   try{

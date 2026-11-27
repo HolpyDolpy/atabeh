@@ -74,6 +74,7 @@ test('public cache rules exclude unknown paths and unsafe product keys',()=>{
   assert.equal(publicPageTtl(page('/product/afghani')),30);
   assert.equal(publicPageTtl(page('/product/a/b')),0);
   assert.equal(publicPageTtl(page('/product/%2fslash')),0);
+  assert.equal(publicPageTtl(page('/?nav=885d15e5')),45);
   assert.equal(publicPageTtl(page('/?token=a')),0);
   assert.equal(publicPageTtl(page('/verify-email?email=private@example.com')),0);
   assert.equal(publicPageTtl(page('/login?verified=1')),0);
