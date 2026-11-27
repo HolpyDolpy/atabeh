@@ -7,9 +7,10 @@ import LanguageSwitcher from './LanguageSwitcher';
 import MobileHeader from './MobileHeader';
 import CartButton from './CartButton';
 import { STORE_BRANCHES } from '../lib/businessIdentity';
+import MegaMenu from './MegaMenu';
 
 export default async function Header(){
-  const {categories}=await getNavigationCatalog();
+  const {categories,productCandidates}=await getNavigationCatalog();
   return <>
     <a className="skip-link" href="#main-content">انتقل إلى المحتوى</a>
     <header className="clean-header">
@@ -27,7 +28,7 @@ export default async function Header(){
           </div>
           <nav className="clean-primary-nav" aria-label="التنقل الرئيسي">
             <Link prefetch={false} className="clean-nav-home" href="/"><span>الرئيسية</span></Link>
-            <Link prefetch={false} href="/shop"><span>كل السجاد</span></Link>
+            <MegaMenu categories={categories} products={productCandidates}/>
             <Link prefetch={false} className="clean-nav-sale" href="/sale"><span>العروض</span></Link>
           </nav>
           <div className="clean-header-actions">
@@ -46,7 +47,7 @@ export default async function Header(){
           {categories.slice(0,8).map(category=><Link prefetch={false} key={category.slug} href={`/shop?category=${encodeURIComponent(category.slug)}`}>{category.name}</Link>)}
         </div></nav>}
       </div>
-      <MobileHeader categories={categories} branches={STORE_BRANCHES}/>
+      <MobileHeader categories={categories} products={productCandidates} branches={STORE_BRANCHES}/>
     </header>
   </>;
 }

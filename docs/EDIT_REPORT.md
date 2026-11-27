@@ -358,3 +358,27 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - Added the optional `تعديل` control with explicit “هذا أمام السجادة” and “هذه أرضية” correction modes; the existing brush remains local and pointer-events-safe.
 - Added 20 synthetic hard cases and a smoke evaluator. Because no royalty-free photo pack or hand labels were supplied, photographic IoU, boundary F1 and iPhone 4× CPU timings are not claimed. See `docs/ROOM_ANALYSIS.md` and `docs/room-hard-metrics.json`.
 - Verification after the code change: `npm run lint` passed with the repository's existing 28 warnings; `npm run build` passed; `node --test tests/*.test.mjs` passed 94/94.
+
+## 2026-11-27 — Navigation menu refresh
+
+### What changed
+
+- Wired the existing cached catalog into the live desktop header. The old dead `MegaMenu` path is now a full-width showroom disclosure under the header with category navigation, real category counts, real product tiles, genuine sale pricing/badges, a category feature tile, and shortcuts for guides, rooms, colours, offers, and room preview.
+- Added 120ms hover/focus intent, click toggle, a 180ms pointer-away grace period, Escape and scrim close, visible focus states, and arrow/Home/End category navigation.
+- Replaced the narrow mobile side drawer behavior with a 100dvh/100svh full-screen sheet. It includes search, a two-column category grid, counts only when supplied by the catalog, a second-level product view, back navigation, swipe-right-to-back, scroll lock, focus trapping, safe-area padding, and a pinned contact/footer area.
+- Navigation data remains bounded and cached: up to 24 active categories and 36 active products with the existing `PRODUCT_CARD_SELECT`; no schema or checkout/auth/admin logic changed.
+
+### Evidence
+
+- Before reference screenshots from the old staging build: `design-qa/menu/before-{1440,1024,768,412,390}.png`.
+- After screenshots are captured in the same directory after the staging deploy.
+- Local Playwright: desktop showroom open/category switch/Escape passed at 1440px; mobile full-screen/second-level/history-back passed at 390px.
+- `npm run lint`: passed with the repository's existing 28 non-blocking warnings.
+- `npm run build`: passed.
+- `node --test tests/*.test.mjs`: 96 passed.
+
+### Assumptions and limits
+
+- The menu stays Arabic-first because the active storefront header is Arabic; existing locale switching remains unchanged. No new translation keys were introduced in this navigation-only edit.
+- Samsung Internet, Firefox Android, and physical phones were not available in this run; responsive Chromium coverage is included and the mobile implementation uses standard history/touch APIs.
+- The product grid intentionally hides a product when the cached candidate has no image instead of inventing a placeholder. The menu falls back to the existing demo catalog only when the database is unavailable.
