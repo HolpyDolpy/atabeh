@@ -42,3 +42,10 @@ test('flat or unusable photos receive low confidence for safe manual fallback', 
   assert.ok(result.confidence < 0.5);
 });
 
+test('a flat bright wall is not mistaken for a floor', () => {
+  const width = 80;
+  const height = 60;
+  const data = image(width, height, () => [189, 184, 176]);
+  const result = estimateRoomGeometry({ data, width, height });
+  assert.ok(result.confidence < 0.5);
+});
