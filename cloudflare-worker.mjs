@@ -1,19 +1,34 @@
 // Serve eligible cached anonymous pages without loading the Next.js runtime.
 import { servePublicPage } from './workers/publicEdgeCache.mjs';
 import { serveRequestFastPath } from './workers/requestFastPaths.mjs';
-import prismaQueryCompilerModule from './generated/client/internal/query_compiler_bg.wasm';
 
 // Prisma's workerd client needs its query compiler as a precompiled module.
-// Bind it during Worker startup instead of creating an import promise inside
-// a request. Workerd cannot settle a request-owned promise after that request
-// ends, which previously caused intermittent 500/503s after a cold render.
-function ensurePrismaWasm() {
-  if (!globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__)
-    globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__ = prismaQueryCompilerModule;
+// Keep the import request-scoped: workerd must not reuse a request-owned
+// promise after that request ends. The compatibility flag in wrangler config
+// also makes the runtime safely drop a late module resolution.
+const prismaWasmByContext = new WeakMap();
+async function ensurePrismaWasm(ctx) {
+  if (globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__) return;
+  const requestContext = ctx && typeof ctx === 'object' ? ctx : null;
+  let ready = requestContext ? prismaWasmByContext.get(requestContext) : null;
+  if (!ready) {
+    ready = import('./generated/client/internal/query_compiler_bg.wasm')
+      .then(({ default: module }) => {
+        globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__ = module;
+      });
+    if (requestContext) prismaWasmByContext.set(requestContext, ready);
+  }
+  try {
+    await ready;
+  } catch (error) {
+    if (requestContext && prismaWasmByContext.get(requestContext) === ready)
+      prismaWasmByContext.delete(requestContext);
+    throw error;
+  }
 }
 
 async function renderWithOpenNext(request, env, ctx) {
-  ensurePrismaWasm();
+  await ensurePrismaWasm(ctx);
   const { default: openNext } = await import('./.open-next/worker.js');
   return openNext.fetch(request, env, ctx);
 }

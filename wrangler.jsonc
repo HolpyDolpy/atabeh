@@ -5,7 +5,8 @@
   "compatibility_date": "2026-10-17",
   "compatibility_flags": [
     "nodejs_compat",
-    "global_fetch_strictly_public"
+    "global_fetch_strictly_public",
+    "handle_cross_request_promise_resolution"
   ],
   "keep_vars": true,
   "placement": {
