@@ -4,9 +4,13 @@
 // Bump after public HTML changes so regional and R2 snapshots cannot hide updated page hints.
 // Keep the old cache namespace while the original DB is still active.
 // Use a separate namespace automatically when the TWO cutover flags are set.
-function pageCacheRevision(env) {
-  const base=env?.ATABEH_DB_PROVIDER === 'supabase' &&
+function pageCacheBaseRevision(env) {
+  return env?.ATABEH_DB_PROVIDER === 'supabase' &&
         env?.ATABEH_SUPABASE_CUTOVER_APPROVED === '2026-11-02' ? 'v16' : 'v4';
+}
+
+function pageCacheRevision(env) {
+  const base=pageCacheBaseRevision(env);
   // HTML contains build-specific Next chunk names. Never reuse a snapshot
   // from another Worker release after a deployment.
   const release=String(env?.CF_VERSION_METADATA?.id||'')
@@ -81,14 +85,14 @@ export function publicPageTtl(request) {
 
 // Only bounded, query-free URLs use R2. This prevents arbitrary search terms
 // from consuming R2 write operations while still covering the expensive pages.
-function durablePageKey(request,env){
+function durablePageKey(request,env,revision=pageCacheRevision(env)){
   const u=new URL(request.url);
   const pathname=normalizedPath(u.pathname);
   const releaseMarker=pathname==='/'&&[...u.searchParams.keys()].every(key=>key==='nav');
   if(u.search&&!releaseMarker)return '';
   if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
     /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
-    return `edge-pages/${pageCacheRevision(env)}${pathname==='/'?'/home':pathname}.html`;
+    return `edge-pages/${revision}${pathname==='/'?'/home':pathname}.html`;
   }
   return '';
 }
@@ -96,7 +100,18 @@ function durablePageKey(request,env){
 async function readDurablePage(request,env,ttl){
   const key=durablePageKey(request,env);
   if(!key||!env?.PRODUCT_MEDIA)return null;
-  const object=await env.PRODUCT_MEDIA.get(key);
+  // A release-specific namespace prevents stale Next chunk references, but a
+  // fresh deployment must not take the storefront down while that namespace
+  // is cold. Reuse the last safe snapshot as a bounded fallback; the normal
+  // background refresh will replace it with the current release when possible.
+  const legacyKey=durablePageKey(request,env,pageCacheBaseRevision(env));
+  const keys=legacyKey===key?[key]:[key,legacyKey];
+  let object=null;
+  let servedKey=key;
+  for(const candidate of keys){
+    object=await env.PRODUCT_MEDIA.get(candidate);
+    if(object?.body){servedKey=candidate;break;}
+  }
   if(!object?.body)return null;
   const expiresAt=Number(object.customMetadata?.expiresAt||0);
   // Older snapshots may not have custom metadata. They are still safer than
@@ -108,6 +123,7 @@ async function readDurablePage(request,env,ttl){
   object.writeHttpMetadata(headers);
   headers.set('cache-control',`public, max-age=0, s-maxage=${stale?15:Math.max(1,Math.min(ttl,Math.ceil((expiresAt-Date.now())/1000)))}`);
   headers.set('x-atabeh-edge-cache','R2');
+  if(servedKey!==key)headers.set('x-atabeh-cache-fallback','legacy');
   if(stale)headers.set('x-atabeh-cache-stale','1');
   headers.set('x-content-type-options','nosniff');
   return new Response(object.body,{status:200,headers});

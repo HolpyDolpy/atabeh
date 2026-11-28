@@ -183,3 +183,30 @@ test('release metadata isolates HTML snapshots from another Next build',async()=
   await Promise.all(tasks);
   assert.ok([...objects.keys()].some(key=>key.includes('v4-release-abc')));
 });
+
+test('a cold release serves the last safe R2 snapshot before rendering',async()=>{
+  const objects=new Map([['edge-pages/v16/product/rug-1.html',{
+    body:new TextEncoder().encode('<html>last safe release</html>'),
+    customMetadata:{expiresAt:String(Date.now()+60_000)},
+    httpMetadata:{contentType:'text/html; charset=utf-8'}
+  }]]);
+  const bucket={
+    async get(key){
+      const value=objects.get(key);if(!value)return null;
+      return {body:value.body,customMetadata:value.customMetadata,
+        writeHttpMetadata(headers){headers.set('content-type',value.httpMetadata.contentType)}};
+    },
+    async put(){throw new Error('refresh should not be required for a fresh snapshot')}
+  };
+  let renders=0;
+  const response=await servePublicPage(page('/product/rug-1'),{
+    PRODUCT_MEDIA:bucket,
+    ATABEH_DB_PROVIDER:'supabase',
+    ATABEH_SUPABASE_CUTOVER_APPROVED:'2026-11-02',
+    CF_VERSION_METADATA:{id:'release-new'}
+  },ctx,async()=>{renders++;return html('fresh')});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('x-atabeh-cache-fallback'),'legacy');
+  assert.match(await response.text(),/last safe release/);
+  assert.equal(renders,0);
+});
