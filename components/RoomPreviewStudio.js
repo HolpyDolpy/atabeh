@@ -434,8 +434,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        resetGesture();
-        setOpen(false);
+        closeStudio();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -748,6 +747,14 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
     setAutomaticForegroundMask('');
     setAnalysisProfile(null);
     setOpen(true);
+  }
+
+  function closeStudio() {
+    resetGesture();
+    if (typeof window !== 'undefined' && window.location.hash === '#room-preview') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+    setOpen(false);
   }
 
   function chooseRoom(nextRoom) {
@@ -1279,12 +1286,12 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
   const customWhatsAppHref = `https://wa.me/972599085646?text=${encodeURIComponent(`مرحباً، أريد ${product?.name || 'السجادة'} بمقاس ${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م. ${typeof window === 'undefined' ? '' : window.location.href}`)}`;
 
   const viewer = open && portalNode ? createPortal(
-    <div className="floor-preview-backdrop" onPointerDown={(event) => event.target === event.currentTarget && setOpen(false)}>
+    <div className="floor-preview-backdrop" onPointerDown={(event) => event.target === event.currentTarget && closeStudio()}>
       <RoomPreviewErrorBoundary onError={() => reportPreviewClientError('preview_render_failed')} onRetry={() => setNotice('')}>
       <section className={`floor-preview-dialog floor-preview-${screen}`} role="dialog" aria-modal="true" aria-labelledby="floor-preview-title">
         <header className="floor-preview-toolbar">
           <div className="floor-preview-toolbar-actions">
-            {screen === 'guide' ? <button ref={closeRef} type="button" onClick={() => setScreen('choose')} aria-label="العودة لاختيار الغرفة"><Icon name="chevron" size={18} /><span className="floor-preview-label">عودة</span></button> : <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="إغلاق المعاينة"><Icon name="close" size={18} /><span className="floor-preview-label">إغلاق</span></button>}
+            {screen === 'guide' ? <button ref={closeRef} type="button" onClick={() => setScreen('choose')} aria-label="العودة لاختيار الغرفة"><Icon name="chevron" size={18} /><span className="floor-preview-label">عودة</span></button> : <button ref={closeRef} type="button" onClick={closeStudio} aria-label="إغلاق المعاينة"><Icon name="close" size={18} /><span className="floor-preview-label">إغلاق</span></button>}
             {screen === 'scene' && <>
               <button type="button" onClick={() => setScreen('choose')} aria-label="تغيير الغرفة"><Icon name="home" size={18} /><span className="floor-preview-label">تغيير الغرفة</span></button>
               <button type="button" onClick={() => nudgeRotation(15)} aria-label="تدوير السجادة"><Icon name="rotate" size={18} /><span className="floor-preview-label">تدوير</span></button>
