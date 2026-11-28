@@ -23,7 +23,7 @@ export default async function Header(){
         </div>
         <div className="container clean-header-main">
           <div className="clean-brand-wrap">
-            <Link prefetch={false} href="/" className="clean-brand" aria-label="منار العتبة — الصفحة الرئيسية"><StoreImage src="/images/logo.webp" alt="منار العتبة للسجاد والموكيت" priority width={112} height={62} sizes="112px" quality={75}/></Link>
+            <Link prefetch={false} href="/" className="clean-brand" aria-label="منار العتبة — الصفحة الرئيسية"><StoreImage src="/images/logo.webp" alt="منار العتبة للسجاد والموكيت" width={112} height={62} sizes="112px" quality={75}/></Link>
             <span className="clean-brand-note">من نابلس إلى بيتك</span>
           </div>
           <nav className="clean-primary-nav" aria-label="التنقل الرئيسي">

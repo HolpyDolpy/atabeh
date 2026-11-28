@@ -25,7 +25,7 @@ function CategorySection({categories}){
   if(!categories.length)return null;
   return <section id="collections" className="section clean-home-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
-    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map((category,index)=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt="" priority={index<2} fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
+    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map(category=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt="" fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
   </div></section>;
 }
 
@@ -33,7 +33,7 @@ function ProductSection({eyebrow,title,products,href}){
   if(!products.length)return null;
   return <MotionReveal className="home-motion-section"><section className="section clean-home-section clean-product-section"><div className="container">
     <div className="clean-section-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link href={href}>عرض الكل ←</Link></div>
-    <CarouselRail label={title}>{products.slice(0,8).map((product,index)=><div className="clean-product-slide" key={product.id}><ProductCard product={product} priority={index<2}/></div>)}</CarouselRail>
+    <CarouselRail label={title}>{products.slice(0,8).map(product=><div className="clean-product-slide" key={product.id}><ProductCard product={product}/></div>)}</CarouselRail>
   </div></section></MotionReveal>;
 }
 

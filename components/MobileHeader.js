@@ -84,7 +84,7 @@ export default function MobileHeader({ categories = [], products = [], branches 
   return <div className="mobile-header-shell">
     <div className="mobile-header-row">
       <Link href="/" className="mobile-header-logo" aria-label="منار العتبة — الصفحة الرئيسية" onClick={close}>
-        <StoreImage src="/images/logo.webp" alt="منار العتبة" width={82} height={46} priority sizes="82px" quality={75}/>
+        <StoreImage src="/images/logo.webp" alt="منار العتبة" width={82} height={46} sizes="82px" quality={75}/>
       </Link>
       <div className="mobile-header-actions">
         <Link href="/shop" className="mobile-header-action" aria-label="بحث"><Icon name="search" size={20}/></Link>

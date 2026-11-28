@@ -19,17 +19,15 @@ export default function HeroMedia({video,poster}){
   const ref=useRef(null);
   const enabledRef=useRef(false);
   const activationQueuedRef=useRef(false);
-  const userPausedRef=useRef(false);
   const wantsPlaybackRef=useRef(false);
   const [enabled,setEnabled]=useState(false);
   const [playing,setPlaying]=useState(false);
-  const [showControl,setShowControl]=useState(true);
 
   useEffect(()=>{
     enabledRef.current=enabled;
     if(!enabled||!ref.current)return;
     ref.current.load();
-    if(wantsPlaybackRef.current&&!userPausedRef.current){
+    if(wantsPlaybackRef.current){
       ref.current.play().catch(()=>setPlaying(false));
     }
   },[enabled,source]);
@@ -45,8 +43,6 @@ export default function HeroMedia({video,poster}){
     const manualOnly=reducedMotion||slowConnection||!source;
     // A poster-only homepage must not mount an empty <video>; browsers expose
     // that element as "Unable to play media" when no hero video is configured.
-    setShowControl(Boolean(source));
-
     let idleId;
     let timerId;
     const cancelActivation=()=>{
@@ -69,12 +65,12 @@ export default function HeroMedia({video,poster}){
       if(visible&&!enabledRef.current&&!manualOnly)begin();
       else if(!visible&&enabledRef.current)videoElement.pause();
       else if(!visible)cancelActivation();
-      else if(visible&&enabledRef.current&&!userPausedRef.current)videoElement.play().catch(()=>{});
+      else if(visible&&enabledRef.current)videoElement.play().catch(()=>{});
     },{rootMargin:'160px 0px'});
     observer.observe(videoElement);
     const visibility=()=>{
       if(document.hidden)videoElement.pause();
-      else if(enabledRef.current&&!userPausedRef.current)videoElement.play().catch(()=>{});
+      else if(enabledRef.current)videoElement.play().catch(()=>{});
     };
     document.addEventListener('visibilitychange',visibility);
     return ()=>{
@@ -83,14 +79,6 @@ export default function HeroMedia({video,poster}){
       cancelActivation();
     };
   },[source]);
-
-  function toggle(){
-    wantsPlaybackRef.current=true;
-    if(!enabled){userPausedRef.current=false;setEnabled(true);return}
-    if(!ref.current)return;
-    if(ref.current.paused){userPausedRef.current=false;ref.current.play().catch(()=>setPlaying(false));}
-    else{userPausedRef.current=true;ref.current.pause();}
-  }
 
   return <>
     {poster&&<ResponsiveStoreImage className="hero-poster-v27" src={poster} alt="" loading="eager" decoding="async" fetchPriority="high"/>}
@@ -101,8 +89,5 @@ export default function HeroMedia({video,poster}){
         <source src={sources.mp4} type="video/mp4"/>
       </>}
     </video>}
-    {source&&showControl&&<button className="hero-video-play-v29" type="button" onClick={toggle} aria-label={playing?'إيقاف فيديو الواجهة مؤقتاً':'تشغيل فيديو الواجهة'}>
-      <span aria-hidden="true">{playing?'Ⅱ':'▶'}</span>
-    </button>}
   </>;
 }

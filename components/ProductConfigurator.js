@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Icon } from './Icons';
 import { calculateCarpetPrice } from '../lib/pricing';
 import { detailKey, parseDetailEntries, parseRoomPreview } from '../lib/variantDetails';
 import { isAlmostSoldOut, discountPercent } from '../lib/sale';
 import StoreImage from './StoreImage';
-import RoomPreviewStudio from './RoomPreviewStudio';
+const RoomPreviewStudio = dynamic(() => import('./RoomPreviewStudio'), { ssr: false, loading: () => null });
 
 export default function ProductConfigurator({ product }) {
  const rawVariants=product.variants||[],options=product.productOptions||{patternEnabled:true,thicknessEnabled:false,thicknesses:[],simpleProductEnabled:false,simpleVariantSku:''},activeVariants=options.simpleProductEnabled?rawVariants.filter(v=>v.sku===options.simpleVariantSku):rawVariants,initial=activeVariants[0]||null,thicknesses=options.thicknessEnabled?options.thicknesses||[]:[];
