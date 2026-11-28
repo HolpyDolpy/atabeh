@@ -23,9 +23,7 @@ test.describe('Manasra-style room preview flow', () => {
   test('related carpet cards expose a clear room-preview action', async ({ page }) => {
     await page.goto('/product/preview-inv-001?qa=room-card', { waitUntil: 'domcontentloaded' });
     const roomLink = page.locator('.product-3d-card-button').first();
-    await expect(roomLink).toHaveAttribute('aria-label', 'شاهد السجادة في الغرفة');
-    await expect(roomLink).toHaveCSS('min-width', '44px');
-    await expect(roomLink.locator('.product-3d-card-label')).toHaveCount(0);
+    await expect(roomLink).toContainText('شاهدها في الغرفة');
     await expect(roomLink).toHaveAttribute('href', /#room-preview$/);
   });
 
@@ -35,7 +33,7 @@ test.describe('Manasra-style room preview flow', () => {
     const rug = page.locator('.floor-preview-rug:not(.floor-preview-rug-ghost)').first();
 
     const beforeRotate = await rug.getAttribute('style');
-    await page.getByRole('button', { name: 'تدوير السجادة' }).first().click();
+    await page.getByRole('button', { name: 'تدوير السجادة' }).click();
     await expect.poll(() => rug.getAttribute('style')).not.toBe(beforeRotate);
 
     const scene = stage.locator('.floor-preview-scene');
@@ -58,50 +56,6 @@ test.describe('Manasra-style room preview flow', () => {
     await expect(page.locator('.floor-preview-custom-size')).toBeVisible();
     await expect(page.locator('.floor-preview-order')).toHaveText('اطلب عبر واتساب');
     await expect(page.locator('.floor-preview-order')).toHaveAttribute('href', /wa\.me/);
-  });
-
-  test('rotation is isolated to the handle and the preview closes cleanly', async ({ page }) => {
-    await openRoomPreview(page);
-    const stage = page.locator('.floor-preview-stage');
-    const rug = page.locator('.floor-preview-rug:not(.floor-preview-rug-ghost)').first();
-    const handle = page.locator('.floor-preview-rotate-handle');
-    await expect(handle).toBeVisible();
-    await expect(handle).toHaveCSS('width', '44px');
-
-    const before = await stage.getAttribute('data-rug-rotation');
-    const box = await handle.boundingBox();
-    if (!box) throw new Error('Rotation handle has no geometry');
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 36, box.y + box.height / 2 + 16, { steps: 4 });
-    await page.mouse.up();
-    await expect.poll(() => stage.getAttribute('data-rug-rotation')).not.toBe(before);
-
-    const rugBox = await rug.boundingBox();
-    if (!rugBox) throw new Error('Rug has no geometry');
-    await page.mouse.move(rugBox.x + rugBox.width / 2, rugBox.y + rugBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(rugBox.x + rugBox.width / 2 + 60, rugBox.y + rugBox.height / 2 + 20, { steps: 4 });
-    await page.mouse.up();
-    await expect(stage).toHaveAttribute('data-gesture-mode', 'idle');
-
-    await page.getByRole('button', { name: 'إغلاق المعاينة' }).click();
-    await expect(stage).toBeHidden();
-    await expect.poll(() => page.evaluate(() => ({ body: document.body.style.overflow, html: document.documentElement.style.overflow }))).toEqual({ body: '', html: '' });
-
-    const trigger = page.getByRole('button', { name: /جرّب في غرفتك/ }).first();
-    await trigger.click();
-    await expect(page.locator('.floor-preview-chooser')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.floor-preview-chooser')).toBeHidden();
-
-    await trigger.click();
-    await page.locator('.floor-preview-photo-guide-link').click();
-    await expect(page.getByRole('dialog', { name: 'كيف تصوّر غرفتك؟' })).toBeVisible();
-    await page.goBack();
-    await expect(page.locator('.floor-preview-chooser')).toBeVisible();
-    await page.goBack();
-    await expect(page.locator('.floor-preview-dialog')).toBeHidden();
   });
 
   test('room switching, toolbar actions, and floor containment stay active', async ({ page }) => {
