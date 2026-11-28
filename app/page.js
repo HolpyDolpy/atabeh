@@ -24,15 +24,15 @@ function optimizedHeroPoster(source){
 function CategorySection({categories}){
   if(!categories.length)return null;
   return <section id="collections" className="section clean-home-section"><div className="container">
-    <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link href="/shop">عرض كل السجاد ←</Link></div>
-    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map(category=><Link key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt="" fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
+    <div className="clean-section-head"><div><span className="eyebrow">تصفّح حسب أسلوب البيت</span><h2>اختر المجموعة التي تناسبك</h2></div><Link prefetch={false} href="/shop">عرض كل السجاد ←</Link></div>
+    <CarouselRail label="مجموعات السجاد" kind="categories">{categories.slice(0,8).map(category=><Link prefetch={false} key={category.id} className="clean-category-card" href={`/shop?category=${encodeURIComponent(category.slug)}`}><StoreImage src={category.image||'/images/room-living.webp'} alt="" fill sizes="(max-width: 720px) 72vw, 20vw" quality={65}/><span>{category.name}</span></Link>)}</CarouselRail>
   </div></section>;
 }
 
 function ProductSection({eyebrow,title,products,href}){
   if(!products.length)return null;
   return <MotionReveal className="home-motion-section"><section className="section clean-home-section clean-product-section"><div className="container">
-    <div className="clean-section-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link href={href}>عرض الكل ←</Link></div>
+    <div className="clean-section-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div><Link prefetch={false} href={href}>عرض الكل ←</Link></div>
     <CarouselRail label={title}>{products.slice(0,8).map(product=><div className="clean-product-slide" key={product.id}><ProductCard product={product}/></div>)}</CarouselRail>
   </div></section></MotionReveal>;
 }
@@ -49,7 +49,7 @@ function HomeCategoryStrip({categories}){
 }
 
 function EditorialPromo(){
-  return <MotionReveal className="home-motion-section"><section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section></MotionReveal>;
+  return <MotionReveal className="home-motion-section"><section className="clean-editorial-section"><div className="container clean-editorial-grid"><div className="clean-editorial-copy"><span className="eyebrow">تفاصيل تصنع الفرق</span><h2>سجاد يغيّر إحساس المكان من أول خطوة.</h2><p>نختار تشكيلتنا لتكون سهلة المقارنة: صورة واضحة، مقاسات حقيقية، وسعر يظهر قبل أن تتعب في الزيارة.</p><div className="clean-editorial-actions"><Link prefetch={false} className="btn btn-primary" href="/shop?filter=best">الأكثر طلباً</Link><Link prefetch={false} href="/guides/rug-sizes">دليل المقاسات ←</Link></div></div><div className="clean-editorial-image"><StoreImage src="/images/room-rug-preview.webp" alt="سجادة من تشكيلة منار العتبة في غرفة دافئة" fill sizes="(max-width: 820px) 100vw, 50vw" quality={72}/><span>مختارات من منار العتبة</span></div></div></section></MotionReveal>;
 }
 
 async function CatalogSections({featuredIds,hasExplicitFeaturedSelection}){
