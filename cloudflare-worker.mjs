@@ -3,18 +3,33 @@ import { servePublicPage } from './workers/publicEdgeCache.mjs';
 import { serveRequestFastPath } from './workers/requestFastPaths.mjs';
 
 // Prisma's workerd client needs its query compiler as a precompiled module.
-let prismaWasmReady;
-async function ensurePrismaWasm() {
+// Never keep this promise in module scope. A promise created while handling
+// one Worker request cannot be awaited after that request ends on workerd.
+// The old global promise caused intermittent 500/503s after a cold render.
+const prismaWasmByContext = new WeakMap();
+async function ensurePrismaWasm(ctx) {
   if (globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__) return;
-  prismaWasmReady ||= import('./generated/client/internal/query_compiler_bg.wasm')
+  const requestContext = ctx && typeof ctx === 'object' ? ctx : null;
+  let ready = requestContext ? prismaWasmByContext.get(requestContext) : null;
+  if (!ready) {
+    ready = import('./generated/client/internal/query_compiler_bg.wasm')
     .then(({ default: module }) => {
       globalThis.__ATABEH_PRISMA_QUERY_COMPILER_WASM__ = module;
     });
-  await prismaWasmReady;
+    if (requestContext) prismaWasmByContext.set(requestContext, ready);
+  }
+  try {
+    await ready;
+  } catch (error) {
+    // Do not leave a rejected request-owned promise behind.
+    if (requestContext && prismaWasmByContext.get(requestContext) === ready)
+      prismaWasmByContext.delete(requestContext);
+    throw error;
+  }
 }
 
 async function renderWithOpenNext(request, env, ctx) {
-  await ensurePrismaWasm();
+  await ensurePrismaWasm(ctx);
   const { default: openNext } = await import('./.open-next/worker.js');
   return openNext.fetch(request, env, ctx);
 }
