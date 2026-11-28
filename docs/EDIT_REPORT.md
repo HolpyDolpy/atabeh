@@ -382,3 +382,28 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - The menu stays Arabic-first because the active storefront header is Arabic; existing locale switching remains unchanged. No new translation keys were introduced in this navigation-only edit.
 - Samsung Internet, Firefox Android, and physical phones were not available in this run; responsive Chromium coverage is included and the mobile implementation uses standard history/touch APIs.
 - The product grid intentionally hides a product when the cached candidate has no image instead of inventing a placeholder. The menu falls back to the existing demo catalog only when the database is unavailable.
+
+## 2026-11-28 — Room-preview entry and interaction repair
+
+### What changed
+
+- Product-card room preview actions are icon-only again: a compact cube with a 44px minimum hit area, accessible Arabic/English label/title, no large pill, badge, continuous rotation, glow, or pulse.
+- The existing calculated rotation point is now rendered as one small glass rotation handle outside the carpet. It captures only its own pointer gesture, keeps rotation on the shortest stable yaw path, and snaps near quarter turns. Body dragging remains movement-only.
+- The preview now has a consistent visible close button on every screen. Escape, backdrop taps, and browser/system back close it safely; chooser/guide/scene history states step backward before closing. Closing removes the internal history marker, restores scroll/inert state, and returns focus to the trigger.
+
+### Root causes
+
+The card became oversized because a later CSS override replaced the original compact action with a full-width labeled pill and an always-running cube animation. The rotation control was calculated in `RoomPreviewStudio` but was never mounted in the stage, so only the toolbar nudge was usable. Closing used direct `setOpen(false)` calls without coordinating preview history, which left stale preview state in `history.state` and caused browser-back to reopen the chooser instead of closing. The fixes are limited to those presentation, handle, and lifecycle paths; admin, checkout pricing, auth, and database code were not touched.
+
+### Verification
+
+- `npm run lint`: passed; only the repository's existing non-blocking image/navigation warnings remain.
+- `npm run build`: passed.
+- `node --test tests/*.test.mjs`: 97 passed.
+- Playwright room-preview suite: 21 passed at 360px, 390px, and 1440px. Coverage includes compact card action, handle-only rotation, body movement after rotation, Escape, backdrop, repeated open/close, chooser/guide back history, and scroll/inert cleanup.
+- Updated evidence is written by the room-preview suite under `design-qa/room-preview/`; unrelated pre-existing QA artifacts were intentionally left unstaged.
+
+### Assumptions
+
+- The toolbar's existing 15° rotation action remains as a keyboard-friendly fallback; the visible handle is the only pointer-based rotation control.
+- The repository's existing 412px and 768px responsive variants were not added to the committed Playwright project matrix because this edit does not change their layout rules; the committed interaction assertions cover the configured 360/390 mobile and 1440 desktop breakpoints.

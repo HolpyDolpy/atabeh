@@ -116,7 +116,7 @@ test('room preview mirrors the Manasra room flow while keeping the real floor pr
   assert.match(studio, /اسحب السجادة لتحريكها/);
   assert.match(studio, /ثبّت مستوى الأرضية/);
   assert.match(studio, /cssMatrix3dForQuad/);
-  assert.doesNotMatch(studio, /floor-preview-rotation-ring|floor-preview-rotate-handle/);
+  assert.match(studio, /floor-preview-rotate-handle/);
   assert.match(studio, /floor-preview-zoom-controls/);
   assert.match(studio, /floor-preview-dimension-popover/);
   assert.match(studio, /prefers-reduced-motion/);
