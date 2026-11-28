@@ -14,6 +14,16 @@ function pageCacheRevision(env) {
   return release?`${base}-${release}`:base;
 }
 const SHOP_PARAMS = new Set(['q','category','filter','size','pattern','sort']);
+const SAFE_PUBLIC_COOKIE_NAMES = new Set(['cf_clearance','__cf_bm','_cfuvid','atabeh_locale']);
+
+function hasPrivateCookie(request) {
+  const cookie = request.headers.get('cookie') || '';
+  if (!cookie) return false;
+  return cookie.split(';').some(part => {
+    const name = part.trim().split('=', 1)[0];
+    return Boolean(name) && !SAFE_PUBLIC_COOKIE_NAMES.has(name);
+  });
+}
 // Only editorial and informational routes are cacheable as anonymous HTML.
 // Cart, checkout, account, and auth pages stay dynamic even without a cookie:
 // they are customer flows and must never be placed in a shared HTML cache.
@@ -44,7 +54,7 @@ function normalizedPath(pathname){
 export function publicPageTtl(request) {
   if (request.method !== 'GET') return 0;
   const h=request.headers;
-  if(h.has('cookie')||h.has('authorization')||h.has('range'))return 0;
+  if(hasPrivateCookie(request)||h.has('authorization')||h.has('range'))return 0;
   if(h.has('rsc')||h.has('next-router-state-tree')||h.has('next-router-prefetch')||
      h.has('next-url')||h.has('x-nextjs-data')||h.has('x-middleware-prefetch'))return 0;
   if(!(h.get('accept')||'').toLowerCase().includes('text/html'))return 0;

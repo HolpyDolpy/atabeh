@@ -47,6 +47,10 @@ test('admin, customer flows, API, POST and Next RSC traffic bypass cache',()=>{
   assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',RSC:'1'}})),0);
   assert.equal(publicPageTtl(new Request(root+'/',{method:'POST',headers:{accept:'text/html'}})),0);
 });
+test('public homepage cache ignores only non-session browser cookies',()=>{
+  assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',cookie:'cf_clearance=ok; atabeh_locale=ar'}})),45);
+  assert.equal(publicPageTtl(new Request(root+'/',{headers:{accept:'text/html',cookie:'atabeh_session=private'}})),0);
+});
 test('never cache failed responses, cookies, or non-HTML responses',async()=>{
   for(const response of [
     new Response('bad',{status:503,headers:{'content-type':'text/html'}}),
