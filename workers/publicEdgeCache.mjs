@@ -77,8 +77,9 @@ export function publicPageTtl(request) {
     for(const key of u.searchParams.keys())if(!SHOP_PARAMS.has(key))return 0;
     return 30;
   }
-  if(/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname))
-    return u.search?0:30;
+  // Product pages do not read query parameters. Treat preview/debug/tracking
+  // markers as the same public page so they cannot force a cold ORM render.
+  if(/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)) return 30;
   if(STATIC_PUBLIC_PAGES.has(pathname)) return u.search ? 0 : 300;
   return 0;
 }
@@ -89,9 +90,9 @@ function durablePageKey(request,env,revision=pageCacheRevision(env)){
   const u=new URL(request.url);
   const pathname=normalizedPath(u.pathname);
   const releaseMarker=pathname==='/'&&[...u.searchParams.keys()].every(key=>key==='nav');
-  if(u.search&&!releaseMarker)return '';
-  if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||
-    /^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname)){
+  const productPath=/^\/product\/[a-zA-Z0-9_-]{1,120}$/.test(pathname);
+  if(u.search&&!releaseMarker&&!productPath)return '';
+  if(pathname==='/'||pathname==='/sale'||pathname==='/shop'||STATIC_PUBLIC_PAGES.has(pathname)||productPath){
     return `edge-pages/${revision}${pathname==='/'?'/home':pathname}.html`;
   }
   return '';
@@ -178,6 +179,8 @@ export async function servePublicPage(request,env,ctx,render){
   if(!cache)return render(request,env,ctx);
   const cacheUrl = new URL(request.url);
   if(normalizedPath(cacheUrl.pathname)==='/' && [...cacheUrl.searchParams.keys()].every(key=>key==='nav'))
+    cacheUrl.search='';
+  if(/^\/product\/[a-zA-Z0-9_-]{1,120}\/?$/.test(cacheUrl.pathname))
     cacheUrl.search='';
   cacheUrl.searchParams.set('__atabeh_page_cache_rev', pageCacheRevision(env));
   const key = new Request(cacheUrl.toString(), { method: 'GET' });

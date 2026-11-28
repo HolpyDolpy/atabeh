@@ -76,6 +76,7 @@ test('normalizes Next dynamic no-store HTML only after anonymous route eligibili
 });
 test('public cache rules exclude unknown paths and unsafe product keys',()=>{
   assert.equal(publicPageTtl(page('/product/afghani')),30);
+  assert.equal(publicPageTtl(page('/product/afghani?roomfix=preview')),30);
   assert.equal(publicPageTtl(page('/product/a/b')),0);
   assert.equal(publicPageTtl(page('/product/%2fslash')),0);
   assert.equal(publicPageTtl(page('/?nav=885d15e5')),45);
