@@ -10,6 +10,11 @@ import { SITE_NAME, SITE_URL, absoluteUrl, cleanDescription, jsonLd } from '../.
 import { PRODUCT_CARD_SELECT, toPublicProductCard, toPublicProductDetail } from '../../../lib/publicMedia';
 import { getPreviewProduct, getPreviewRelatedProducts } from '../../../lib/catalogCache';
 
+// Product links are opened directly from cards, so keep the rendered product
+// page cacheable instead of forcing a fresh Worker render for every click.
+export const dynamic = 'force-static';
+export const revalidate = 300;
+
 const productQuery=unstable_cache(async slug => {
   try{
     const product=await prisma.product.findUnique({
