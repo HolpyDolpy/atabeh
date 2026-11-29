@@ -2,7 +2,7 @@
 
 import { Component } from 'react';
 
-const WHATSAPP_URL = 'https://wa.me/972599085646';
+const WHATSAPP_URL = 'https://wa.me/970599085646';
 
 export default class RoomPreviewErrorBoundary extends Component {
   state = { hasError: false };
@@ -34,4 +34,3 @@ export default class RoomPreviewErrorBoundary extends Component {
     );
   }
 }
-

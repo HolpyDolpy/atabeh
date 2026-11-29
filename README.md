@@ -163,7 +163,7 @@ Security internals such as sessions and rate-limit records are intentionally not
 
 ## V8 — WhatsApp order handoff
 
-The storefront now includes a fixed WhatsApp bubble that opens the Atabeh business chat at `+972599085646` (configured as `972599085646` for wa.me). If the cart contains products, the bubble pre-fills product, color, pattern, size, quantity and displayed line totals.
+The storefront now includes a fixed WhatsApp bubble that opens the Atabeh business chat at `+970599085646` (configured as `970599085646` for wa.me). If the cart contains products, the bubble pre-fills product, color, pattern, size, quantity and displayed line totals.
 
 After a checkout is successfully created and verified by the server, the checkout confirmation screen shows **إرسال الطلب إلى واتساب**. The generated message includes the server-created order number, customer delivery details, verified order items and server-calculated total. The customer reviews the message in WhatsApp and presses Send.
 

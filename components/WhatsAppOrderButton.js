@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-const FALLBACK_NUMBER = '972599085646';
+const FALLBACK_NUMBER = '970599085646';
 
 function cleanNumber(value) {
-  return (value || '').replace(/[^\d]/g, '');
+  const number = (value || '').replace(/[^\d]/g, '');
+  return number === '972599085646' ? FALLBACK_NUMBER : number;
 }
 
 function readCart() {

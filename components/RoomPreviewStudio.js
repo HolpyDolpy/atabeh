@@ -1283,7 +1283,7 @@ export default function RoomPreviewStudio({ product, roomPreviewImage = '', prod
 
   if (!rugImage) return null;
 
-  const customWhatsAppHref = `https://wa.me/972599085646?text=${encodeURIComponent(`مرحباً، أريد ${product?.name || 'السجادة'} بمقاس ${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م. ${typeof window === 'undefined' ? '' : window.location.href}`)}`;
+  const customWhatsAppHref = `https://wa.me/970599085646?text=${encodeURIComponent(`مرحباً، أريد ${product?.name || 'السجادة'} بمقاس ${formatMeasurement(rugDimensions.width)} × ${formatMeasurement(rugDimensions.length)} م. ${typeof window === 'undefined' ? '' : window.location.href}`)}`;
 
   const viewer = open && portalNode ? createPortal(
     <div className="floor-preview-backdrop" onPointerDown={(event) => event.target === event.currentTarget && closeStudio()}>

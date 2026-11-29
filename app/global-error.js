@@ -9,10 +9,9 @@ export default function GlobalError({ reset }) {
           <p>تعذّر تحميل الموقع. حاول مرة أخرى أو تواصل معنا عبر واتساب.</p>
           <button type="button" onClick={() => reset()} style={{ minHeight: 46, padding: '0 18px', border: 0, borderRadius: 10, background: '#e4bf67', color: '#28201c', fontWeight: 800 }}>إعادة المحاولة</button>
           {' '}
-          <a href="https://wa.me/972599085646" target="_blank" rel="noreferrer" style={{ color: '#fff' }}>واتساب</a>
+          <a href="https://wa.me/970599085646" target="_blank" rel="noreferrer" style={{ color: '#fff' }}>واتساب</a>
         </main>
       </body>
     </html>
   );
 }
-
