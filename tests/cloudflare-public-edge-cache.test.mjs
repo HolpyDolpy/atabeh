@@ -25,15 +25,17 @@ test('anonymous homepage is rendered only once for repeated same-region requests
   assert.equal(renders,1);
   assert.equal(second.headers.get('x-atabeh-edge-cache'),'HIT');
 });
-test('shop query arguments are distinct cache keys',async()=>{
+test('shop query arguments reuse the static shell cache key',async()=>{
   let renders=0;
-  const render=async()=>html(String(++renders));
+  const renderedUrls=[];
+  const render=async(request)=>{renderedUrls.push(request.url);return html(String(++renders))};
   await servePublicPage(page('/shop?category=red'),{},ctx,render);
   await Promise.all(tasks);
   await servePublicPage(page('/shop?category=blue'),{},ctx,render);
   await Promise.all(tasks);
   await servePublicPage(page('/shop?category=red'),{},ctx,render);
-  assert.equal(renders,2);
+  assert.equal(renders,1);
+  assert.deepEqual(renderedUrls,[root+'/shop']);
 });
 test('admin, customer flows, API, POST and Next RSC traffic bypass cache',()=>{
   assert.equal(publicPageTtl(page('/admin')),0);

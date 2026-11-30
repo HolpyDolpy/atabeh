@@ -55,6 +55,18 @@ function normalizedPath(pathname){
   return pathname.length>1&&pathname.endsWith('/')?pathname.slice(0,-1):pathname;
 }
 
+// The shop HTML is a static shell. Query parameters belong to the client-side
+// catalog request, so never let a direct filtered URL cold-render the dynamic
+// root layout/header on the Worker CPU budget.
+function normalizedPublicRequest(request){
+  const url=new URL(request.url);
+  if(normalizedPath(url.pathname)==='/shop'&&url.search){
+    url.search='';
+    return new Request(url.toString(),request);
+  }
+  return request;
+}
+
 export function publicPageTtl(request) {
   if (request.method !== 'GET') return 0;
   const h=request.headers;
@@ -186,9 +198,10 @@ async function storeRenderedPage(request,response,env,cache,key,ttl){
 export async function servePublicPage(request,env,ctx,render){
   const ttl=publicPageTtl(request);
   if(!ttl)return render(request,env,ctx);
+  const renderRequest=normalizedPublicRequest(request);
   const cache=typeof caches!=='undefined'?caches.default:null;
   if(!cache)return render(request,env,ctx);
-  const cacheUrl = new URL(request.url);
+  const cacheUrl = new URL(renderRequest.url);
   if(normalizedPath(cacheUrl.pathname)==='/' && [...cacheUrl.searchParams.keys()].every(key=>key==='nav'))
     cacheUrl.search='';
   if(/^\/product\/[a-zA-Z0-9_-]{1,120}\/?$/.test(cacheUrl.pathname))
@@ -204,7 +217,7 @@ export async function servePublicPage(request,env,ctx,render){
     }
   }catch(error){console.warn('Atabeh edge cache read unavailable:',error?.message||error)}
   try{
-    const durable=await readDurablePage(request,env,ttl);
+    const durable=await readDurablePage(renderRequest,env,ttl);
     if(durable){
       // Never expose a visitor to a cold Next.js render merely because the
       // global snapshot expired. Serve the last known-safe public HTML first,
@@ -217,18 +230,18 @@ export async function servePublicPage(request,env,ctx,render){
         catch(error){console.warn('Atabeh regional cache fill unavailable:',error?.message||error)}
         if((!stale&&!fallback)||!shouldRefreshStalePage(key.url))return;
         try{
-          const refreshed=await render(request,env,ctx);
-          await storeRenderedPage(request,refreshed,env,cache,key,ttl);
+          const refreshed=await render(renderRequest,env,ctx);
+          await storeRenderedPage(renderRequest,refreshed,env,cache,key,ttl);
         }catch(error){console.warn('Atabeh stale page refresh unavailable:',error?.message||error)}
       })();
       if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
       return durable;
     }
   }catch(error){console.warn('Atabeh R2 page cache read unavailable:',error?.message||error)}
-  const response=await render(request,env,ctx);
+  const response=await render(renderRequest,env,ctx);
   if(!canStore(response))return response;
   try{
-    const task=storeRenderedPage(request,response,env,cache,key,ttl);
+    const task=storeRenderedPage(renderRequest,response,env,cache,key,ttl);
     if(typeof ctx?.waitUntil==='function')ctx.waitUntil(task);else await task;
   }catch(error){console.warn('Atabeh edge cache preparation unavailable:',error?.message||error)}
   return response;
