@@ -45,8 +45,8 @@ export default function LanguageSwitcher({ className = '' }) {
       <Icon name="chevron" size={13} />
     </summary>
     <div className="language-switcher-menu" role="menu">
-      <Link href={arabicHref} className={!english ? 'is-active' : ''} {...linkProps('ar')} role="menuitem"><span>العربية</span>{!english && <b aria-label="اللغة الحالية">✓</b>}</Link>
-      <Link href={englishHref} className={english ? 'is-active' : ''} {...linkProps('en')} role="menuitem"><span>English</span>{english && <b aria-label="Current language">✓</b>}</Link>
+      <Link prefetch={false} href={arabicHref} className={!english ? 'is-active' : ''} {...linkProps('ar')} role="menuitem"><span>العربية</span>{!english && <b aria-label="اللغة الحالية">✓</b>}</Link>
+      <Link prefetch={false} href={englishHref} className={english ? 'is-active' : ''} {...linkProps('en')} role="menuitem"><span>English</span>{english && <b aria-label="Current language">✓</b>}</Link>
     </div>
   </details>;
 }

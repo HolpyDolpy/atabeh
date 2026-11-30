@@ -26,8 +26,8 @@ test('English detection is path-based and never redirects by itself', () => {
 test('switcher has plain language links and the locale initializer sets html direction early', () => {
   const switcher = fs.readFileSync('components/LanguageSwitcher.js', 'utf8');
   const documentComponent = fs.readFileSync('components/LocaleDocument.js', 'utf8');
-  assert.match(switcher, /<Link href=\{arabicHref\}/);
-  assert.match(switcher, /<Link href=\{englishHref\}/);
+  assert.match(switcher, /<Link[^>]*href=\{arabicHref\}/);
+  assert.match(switcher, /<Link[^>]*href=\{englishHref\}/);
   assert.match(switcher, /atabeh_locale=/);
   assert.match(documentComponent, /root\.dir = english \? 'ltr' : 'rtl'/);
   assert.match(documentComponent, /atabeh-locale-init/);

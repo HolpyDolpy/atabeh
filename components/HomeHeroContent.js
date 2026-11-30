@@ -25,7 +25,7 @@ export default function HomeHeroContent() {
         <m.h1 variants={itemVariants}>السجادة التي <em>تكمل بيتك.</em></m.h1>
         <m.p variants={itemVariants}>سجاد وموكيت مختار بعناية، بمقاسات وأسعار واضحة.</m.p>
         <m.div className="hero-actions-v24" variants={itemVariants}>
-          <Link className="btn btn-primary" href="/shop">تصفّح السجاد</Link>
+          <Link prefetch={false} className="btn btn-primary" href="/shop">تصفّح السجاد</Link>
           <Link className="hero-category-link" href="#home-category-strip">اختر حسب النوع</Link>
         </m.div>
       </m.div>
