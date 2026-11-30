@@ -99,12 +99,14 @@ function catalogCacheRequest(request){
 }
 
 const CATALOG_CACHE_KEYS=['optionsOnly','offset','q','category','filter','size','pattern','sort'];
-function catalogDurableKey(request,env){
+function catalogDurableKey(request){
   const url=new URL(request.url);
   if(request.method!=='GET'||url.pathname!=='/api/catalog'||request.headers.has('authorization'))return '';
-  const release=String(env?.CF_VERSION_METADATA?.id||'current').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32)||'current';
   const query=CATALOG_CACHE_KEYS.filter(key=>url.searchParams.has(key)).sort().map(key=>`${encodeURIComponent(key)}=${encodeURIComponent(String(url.searchParams.get(key)||'').slice(0,80))}`).join('&');
-  return `catalog-api/${release}/${query||'all'}.json`;
+  // JSON catalog responses have a stable schema and a 60s TTL. Keep this
+  // namespace across releases so a new Worker version does not force every
+  // Cloudflare colo to cold-start the database query again.
+  return `catalog-api/v1/${query||'all'}.json`;
 }
 
 async function readCatalogDurable(request,env){
