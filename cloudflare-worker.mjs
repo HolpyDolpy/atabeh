@@ -99,6 +99,7 @@ function catalogCacheRequest(request){
 }
 
 const CATALOG_CACHE_KEYS=['optionsOnly','offset','q','category','filter','size','pattern','sort'];
+const CATALOG_DURABLE_TTL_MS=300_000;
 function catalogDurableKey(request){
   const url=new URL(request.url);
   if(request.method!=='GET'||url.pathname!=='/api/catalog'||request.headers.has('authorization'))return '';
@@ -119,7 +120,7 @@ async function readCatalogDurable(request,env){
   const headers=new Headers();
   object.writeHttpMetadata?.(headers);
   headers.set('content-type','application/json; charset=utf-8');
-  headers.set('cache-control','public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+  headers.set('cache-control','public, max-age=0, s-maxage=300, stale-while-revalidate=600');
   headers.set('x-atabeh-catalog-cache','R2');
   return new Response(object.body,{status:200,headers});
 }
@@ -128,8 +129,8 @@ async function writeCatalogDurable(request,response,env){
   const key=catalogDurableKey(request,env);
   if(!key||!env?.PRODUCT_MEDIA||response.status!==200)return;
   await env.PRODUCT_MEDIA.put(key,await response.clone().arrayBuffer(),{
-    httpMetadata:{contentType:'application/json; charset=utf-8',cacheControl:'public, max-age=0, s-maxage=60, stale-while-revalidate=300'},
-    customMetadata:{expiresAt:String(Date.now()+60_000)}
+    httpMetadata:{contentType:'application/json; charset=utf-8',cacheControl:'public, max-age=0, s-maxage=300, stale-while-revalidate=600'},
+    customMetadata:{expiresAt:String(Date.now()+CATALOG_DURABLE_TTL_MS)}
   });
 }
 
