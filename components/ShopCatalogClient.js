@@ -20,13 +20,13 @@ function catalogUrl(params,offset=0,includeOptions=false){
   return `/api/catalog?${query}`;
 }
 
-async function fetchCatalog(url,retries=4){
+async function fetchCatalog(url,retries=8){
   for(let attempt=0;attempt<=retries;attempt++){
     const response=await fetch(url);
     if(response.ok)return response.json();
     // A new Cloudflare colo may need one extra turn while the bounded
     // catalog response is filled into the regional/R2 cache.
-    if(attempt<retries)await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+    if(attempt<retries)await new Promise(resolve=>setTimeout(resolve,Math.min(3000,1000*(attempt+1))));
   }
   throw new Error('CATALOG_FAILED');
 }

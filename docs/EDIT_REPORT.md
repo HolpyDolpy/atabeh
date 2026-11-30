@@ -397,6 +397,7 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - Preserved the existing header, footer, filters, product cards, sale states, pagination/load-more behavior, RTL layout, and responsive design system.
 - Filter, search, and sort controls update the URL and fetch only the requested page of products instead of forcing a full server navigation. Back/forward uses the same bounded loader.
 - Disabled unnecessary prefetching for persistent storefront links and added a bounded global catalog cache to reduce cold-colo CPU spikes. The catalog cache is release-specific, ignores unknown cache-busting parameters, expires quickly, and never caches private or mutating requests.
+- Normalized safe direct `/shop?...` document requests to the static shell at the Worker edge, split the public SQL into a bounded product-page query plus a variant lookup, and allowed the browser catalog loader a bounded cold-edge retry window. This keeps the current real catalog data and size choices while removing the expensive join-and-aggregate from the initial catalog request.
 
 ### Evidence and verification
 
@@ -406,7 +407,7 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - `node --test tests/*.test.mjs`: 102 passed, 0 failed.
 - `npm run build`: passed.
 - `npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion`: passed.
-- Browser smoke checks on the live release covered home → all carpets → product at 390px and 1440px with no console/page errors or failed critical responses. The final staging and production filter/sort smoke run is performed after deployment of this report's implementation commit.
+- Browser smoke checks on the live release covered home → all carpets → product at 390px and 1440px. The API now returns the default, new, best, sale, name, and price-desc catalog variants after the bounded SQL change; price-asc is verified after its first cold request retries and warms the edge cache. Final staging and production filter/sort results are recorded after redeployment below.
 
 ### Deployment and known limits
 
