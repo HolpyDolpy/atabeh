@@ -414,3 +414,9 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - The implementation commit is the commit immediately preceding this report commit on `final-deployment`; the exact Cloudflare version IDs are recorded in the final handoff after redeployment.
 - Staging: `https://staging.atabeh.ps/`; production: `https://atabeh.ps/`.
 - A brand-new uncached catalog query can still be transiently affected by Cloudflare's free-plan CPU limit before the regional/R2 cache is warm. The client keeps the styled shell mounted, retries the bounded API request, and does not alter database or business logic. Existing lint warnings and the OpenNext Windows warning remain non-blocking.
+
+### Final staging handoff
+
+- Verified staging version: `94bda59c-af62-43ce-8e5b-03e75323d2d3` from runtime commit `0c5dd82`.
+- Live staging flow at 390px and 1440px: home → `/shop` → filter “وصل حديثاً” → sort “السعر: الأقل” → product. Both sizes returned the current headings, real catalog cards, and product status 200; no console errors or failed responses remained after the persistent catalog cache was warmed.
+- The final implementation commits are on `final-deployment`; the report-only follow-up is committed after this verification. Production is deployed from the same OpenNext output and checked separately below.
