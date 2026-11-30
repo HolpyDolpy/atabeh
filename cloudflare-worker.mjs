@@ -98,6 +98,41 @@ function catalogCacheRequest(request){
     :null;
 }
 
+const CATALOG_CACHE_KEYS=['optionsOnly','offset','q','category','filter','size','pattern','sort'];
+function catalogDurableKey(request,env){
+  const url=new URL(request.url);
+  if(request.method!=='GET'||url.pathname!=='/api/catalog'||request.headers.has('authorization'))return '';
+  const release=String(env?.CF_VERSION_METADATA?.id||'current').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32)||'current';
+  const query=CATALOG_CACHE_KEYS.filter(key=>url.searchParams.has(key)).sort().map(key=>`${encodeURIComponent(key)}=${encodeURIComponent(String(url.searchParams.get(key)||'').slice(0,80))}`).join('&');
+  return `catalog-api/${release}/${query||'all'}.json`;
+}
+
+async function readCatalogDurable(request,env){
+  const key=catalogDurableKey(request,env);
+  if(!key||!env?.PRODUCT_MEDIA)return null;
+  const object=await env.PRODUCT_MEDIA.get(key);
+  if(!object?.body)return null;
+  const expiresAt=Number(object.customMetadata?.expiresAt||0);
+  if(expiresAt&&expiresAt<=Date.now())return null;
+  const headers=new Headers();
+  object.writeHttpMetadata?.(headers);
+  headers.set('content-type','application/json; charset=utf-8');
+  headers.set('cache-control','public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+  headers.set('x-atabeh-catalog-cache','R2');
+  return new Response(object.body,{status:200,headers});
+}
+
+async function writeCatalogDurable(request,response,env){
+  const key=catalogDurableKey(request,env);
+  if(!key||!env?.PRODUCT_MEDIA||response.status!==200)return;
+  await env.PRODUCT_MEDIA.put(key,await response.clone().arrayBuffer(),{
+    httpMetadata:{contentType:'application/json; charset=utf-8',cacheControl:'public, max-age=0, s-maxage=60, stale-while-revalidate=300'},
+    customMetadata:{expiresAt:String(Date.now()+60_000)}
+  });
+}
+
+export {catalogDurableKey};
+
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
@@ -106,11 +141,16 @@ export default {
     if(catalogKey){
       const hit=await caches.default.match(catalogKey);
       if(hit)return enforceSecurityHeaders(hit);
+      const durable=await readCatalogDurable(request,env);
+      if(durable)return enforceSecurityHeaders(durable);
     }
     const fastResponse = await serveRequestFastPath(request, env, ctx);
     if (fastResponse) return enforceSecurityHeaders(enforceCustomerNoindex(request, fastResponse));
     const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
-    if(catalogKey&&response.ok)ctx.waitUntil(caches.default.put(catalogKey,response.clone()).catch(()=>{}));
+    if(catalogKey&&response.ok)ctx.waitUntil(Promise.allSettled([
+      caches.default.put(catalogKey,response.clone()),
+      writeCatalogDurable(request,response,env)
+    ]));
     return enforceSecurityHeaders(enforceCustomerNoindex(request, response));
   },
   scheduled(_event, env, ctx) {
