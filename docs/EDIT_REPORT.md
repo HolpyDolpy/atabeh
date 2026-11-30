@@ -417,6 +417,7 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 
 ### Final staging handoff
 
-- Verified staging version: `94bda59c-af62-43ce-8e5b-03e75323d2d3` from runtime commit `0c5dd82`.
-- Live staging flow at 390px and 1440px: home → `/shop` → filter “وصل حديثاً” → sort “السعر: الأقل” → product. Both sizes returned the current headings, real catalog cards, and product status 200; no console errors or failed responses remained after the persistent catalog cache was warmed.
-- The final implementation commits are on `final-deployment`; the report-only follow-up is committed after this verification. Production is deployed from the same OpenNext output and checked separately below.
+- Verified staging version: `4796e56f-f2bc-49db-b8c8-29159d933b2f` from runtime commit `34c0ef0`.
+- Verified production version: `c24bd17d-50a9-4b9a-a096-28dd1611717c` on both `atabeh.ps` and `www.atabeh.ps`.
+- Live staging and production flows at 390px and 1440px: home → `/shop` → filter “وصل حديثاً” → sort “السعر: الأقل” → product. Both sizes returned the current headings, real catalog cards, and product status 200 with no console errors or failed responses after the shared catalog snapshot was warmed.
+- The final implementation commits are on `final-deployment`; the report-only follow-up is committed after this verification.
