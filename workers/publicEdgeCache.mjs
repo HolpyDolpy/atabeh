@@ -114,6 +114,17 @@ async function readDurablePage(request,env,ttl){
     if(object?.body){servedKey=candidate;break;}
   }
   if(!object?.body)return null;
+  let body=object.body;
+  if(servedKey!==key){
+    // Legacy HTML is safe only while this release still owns every referenced build chunk.
+    const bytes=await new Response(body).arrayBuffer();
+    const html=new TextDecoder().decode(bytes);
+    const assets=[...new Set([...html.matchAll(/(?:src|href)=["'](\/_next\/static\/[^"']+)["']/g)].map(match=>match[1]))].slice(0,64);
+    if(!assets.length||!env?.ASSETS?.fetch)return null;
+    const checks=await Promise.all(assets.map(path=>env.ASSETS.fetch(new Request(new URL(path,request.url),{method:'HEAD'}))));
+    if(checks.some(response=>!response.ok))return null;
+    body=bytes;
+  }
   const expiresAt=Number(object.customMetadata?.expiresAt||0);
   // Older snapshots may not have custom metadata. They are still safer than
   // booting a full Next render on Cloudflare Free, so serve them stale and
@@ -127,7 +138,7 @@ async function readDurablePage(request,env,ttl){
   if(servedKey!==key)headers.set('x-atabeh-cache-fallback','legacy');
   if(stale)headers.set('x-atabeh-cache-stale','1');
   headers.set('x-content-type-options','nosniff');
-  return new Response(object.body,{status:200,headers});
+  return new Response(body,{status:200,headers});
 }
 
 async function writeDurablePage(request,response,env,ttl){
@@ -200,10 +211,11 @@ export async function servePublicPage(request,env,ctx,render){
       // then refresh it in the background. Checkout still validates current
       // price, availability and stock against PostgreSQL before placing an order.
       const stale=durable.headers.get('x-atabeh-cache-stale')==='1';
+      const fallback=durable.headers.get('x-atabeh-cache-fallback')==='legacy';
       const task=(async()=>{
         try{await cache.put(key,durable.clone())}
         catch(error){console.warn('Atabeh regional cache fill unavailable:',error?.message||error)}
-        if(!stale||!shouldRefreshStalePage(key.url))return;
+        if((!stale&&!fallback)||!shouldRefreshStalePage(key.url))return;
         try{
           const refreshed=await render(request,env,ctx);
           await storeRenderedPage(request,refreshed,env,cache,key,ttl);

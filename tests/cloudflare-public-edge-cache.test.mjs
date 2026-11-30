@@ -185,9 +185,9 @@ test('release metadata isolates HTML snapshots from another Next build',async()=
   assert.ok([...objects.keys()].some(key=>key.includes('v4-release-abc')));
 });
 
-test('a cold release serves the last safe R2 snapshot before rendering',async()=>{
+test('a cold release serves only an asset-compatible snapshot and refreshes it',async()=>{
   const objects=new Map([['edge-pages/v16/product/rug-1.html',{
-    body:new TextEncoder().encode('<html>last safe release</html>'),
+    body:new TextEncoder().encode('<html><link href="/_next/static/current.css" rel="stylesheet">last safe release</html>'),
     customMetadata:{expiresAt:String(Date.now()+60_000)},
     httpMetadata:{contentType:'text/html; charset=utf-8'}
   }]]);
@@ -197,17 +197,47 @@ test('a cold release serves the last safe R2 snapshot before rendering',async()=
       return {body:value.body,customMetadata:value.customMetadata,
         writeHttpMetadata(headers){headers.set('content-type',value.httpMetadata.contentType)}};
     },
-    async put(){throw new Error('refresh should not be required for a fresh snapshot')}
+    async put(key,body,options){objects.set(key,{body:new Uint8Array(await new Response(body).arrayBuffer()),customMetadata:options.customMetadata,httpMetadata:options.httpMetadata})}
   };
   let renders=0;
   const response=await servePublicPage(page('/product/rug-1'),{
     PRODUCT_MEDIA:bucket,
     ATABEH_DB_PROVIDER:'supabase',
     ATABEH_SUPABASE_CUTOVER_APPROVED:'2026-11-02',
+    ASSETS:{fetch:async()=>new Response(null,{status:200})},
     CF_VERSION_METADATA:{id:'release-new'}
   },ctx,async()=>{renders++;return html('fresh')});
   assert.equal(response.status,200);
   assert.equal(response.headers.get('x-atabeh-cache-fallback'),'legacy');
   assert.match(await response.text(),/last safe release/);
-  assert.equal(renders,0);
+  await Promise.all(tasks);
+  assert.equal(renders,1);
+  assert.ok(objects.has('edge-pages/v16-release-new/product/rug-1.html'));
+});
+
+test('a cold release rejects legacy HTML when its build assets are missing',async()=>{
+  const objects=new Map([['edge-pages/v16/shop.html',{
+    body:new TextEncoder().encode('<html><link href="/_next/static/missing.css" rel="stylesheet">old shop</html>'),
+    customMetadata:{expiresAt:String(Date.now()+60_000)},
+    httpMetadata:{contentType:'text/html; charset=utf-8'}
+  }]]);
+  const bucket={
+    async get(key){
+      const value=objects.get(key);if(!value)return null;
+      return {body:value.body,customMetadata:value.customMetadata,
+        writeHttpMetadata(headers){headers.set('content-type',value.httpMetadata.contentType)}};
+    },
+    async put(){}
+  };
+  let renders=0;
+  const response=await servePublicPage(page('/shop'),{
+    PRODUCT_MEDIA:bucket,
+    ATABEH_DB_PROVIDER:'supabase',
+    ATABEH_SUPABASE_CUTOVER_APPROVED:'2026-11-02',
+    ASSETS:{fetch:async()=>new Response('missing',{status:404})},
+    CF_VERSION_METADATA:{id:'release-new'}
+  },ctx,async()=>{renders++;return html('current shop')});
+  assert.equal(renders,1);
+  assert.equal(response.headers.get('x-atabeh-cache-fallback'),null);
+  assert.match(await response.text(),/current shop/);
 });

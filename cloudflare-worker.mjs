@@ -28,7 +28,8 @@ async function ensurePrismaWasm(ctx) {
 }
 
 async function renderWithOpenNext(request, env, ctx) {
-  await ensurePrismaWasm(ctx);
+  const pathname=new URL(request.url).pathname.replace(/\/+$/,'')||'/';
+  if(pathname!=='/shop'&&pathname!=='/api/catalog')await ensurePrismaWasm(ctx);
   const { default: openNext } = await import('./.open-next/worker.js');
   return openNext.fetch(request, env, ctx);
 }
@@ -90,13 +91,26 @@ export function enforceSecurityHeaders(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+function catalogCacheRequest(request){
+  const url=new URL(request.url);
+  return request.method==='GET'&&url.pathname==='/api/catalog'&&!request.headers.has('authorization')
+    ?new Request(url.toString(),{method:'GET'})
+    :null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const redirect = canonicalDomainRedirect(request);
     if (redirect) return enforceSecurityHeaders(enforceCustomerNoindex(request, redirect));
+    const catalogKey=catalogCacheRequest(request);
+    if(catalogKey){
+      const hit=await caches.default.match(catalogKey);
+      if(hit)return enforceSecurityHeaders(hit);
+    }
     const fastResponse = await serveRequestFastPath(request, env, ctx);
     if (fastResponse) return enforceSecurityHeaders(enforceCustomerNoindex(request, fastResponse));
     const response = await servePublicPage(request, env, ctx, renderWithOpenNext);
+    if(catalogKey&&response.ok)ctx.waitUntil(caches.default.put(catalogKey,response.clone()).catch(()=>{}));
     return enforceSecurityHeaders(enforceCustomerNoindex(request, response));
   },
   scheduled(_event, env, ctx) {

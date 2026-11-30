@@ -7,9 +7,12 @@ const read = file => fs.readFileSync(file, 'utf8');
 test('desktop navigation wires the cached showroom menu and real catalog candidates', () => {
   const header = read('components/Header.js');
   const catalog = read('lib/catalogCache.js');
+  const sql = read('lib/publicCatalogSql.js');
   assert.match(header, /<MegaMenu categories=\{categories\} products=\{productCandidates\}/);
   assert.match(catalog, /productCandidates:products\.map\(toPublicProductCard\)/);
-  assert.match(catalog, /const NAVIGATION_PRODUCT_SELECT=\{/);
+  assert.match(catalog, /readNavigationCatalog\(\)/);
+  assert.match(sql, /FROM "Product" p JOIN "Category" c/);
+  assert.match(sql, /LIMIT 36/);
   assert.match(catalog, /productCounts\.get\(category\.id\)\|\|0/);
 });
 
