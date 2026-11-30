@@ -382,3 +382,34 @@ The official Depth Anything V2 repository confirms that the Small model is Apach
 - The menu stays Arabic-first because the active storefront header is Arabic; existing locale switching remains unchanged. No new translation keys were introduced in this navigation-only edit.
 - Samsung Internet, Firefox Android, and physical phones were not available in this run; responsive Chromium coverage is included and the mobile implementation uses standard history/touch APIs.
 - The product grid intentionally hides a product when the cached candidate has no image instead of inventing a placeholder. The menu falls back to the existing demo catalog only when the database is unavailable.
+
+## 2026-11-30 — Restore the current home/catalog UI and make catalog controls resilient
+
+### Root causes
+
+- The production/staging storefront was serving an old legacy R2 HTML snapshot after a rollback. That snapshot referenced hashed CSS and JavaScript files from a different build, which made `/shop` appear unstyled and made the home page look like the older design. The cache validator now rejects snapshots whose build assets are missing, and the current release-specific snapshot is served instead.
+- The current source homepage was already the approved homepage; it was not being selected by a duplicate route. The stale deployment/cache version was the cause of the old page being visible.
+- The catalog route was doing too much server work for a public filtered navigation. A full query-string submit could still invoke the expensive route render and intermittently hit Cloudflare's 10ms CPU limit. The shop is now a static styled shell, with bounded SQL-backed `/api/catalog` reads, regional cache plus a release-specific R2 second-level cache, and client-side filter/sort submits that keep the page shell mounted.
+
+### What changed
+
+- Restored the existing current design on `/shop` without rebuilding or changing product, pricing, cart, checkout, admin, auth, navigation behavior, or the database schema.
+- Preserved the existing header, footer, filters, product cards, sale states, pagination/load-more behavior, RTL layout, and responsive design system.
+- Filter, search, and sort controls update the URL and fetch only the requested page of products instead of forcing a full server navigation. Back/forward uses the same bounded loader.
+- Disabled unnecessary prefetching for persistent storefront links and added a bounded global catalog cache to reduce cold-colo CPU spikes. The catalog cache is release-specific, ignores unknown cache-busting parameters, expires quickly, and never caches private or mutating requests.
+
+### Evidence and verification
+
+- Before/after screenshots: `design-qa/catalog-home-fix/{before,after}/` at 390, 768, 1024, and 1440px.
+- Responsive checks covered 360, 390, 412, 430, 768, 1024, 1280, and 1440px. Home, shop, product, mobile header, filter controls, product grid, and footer had no horizontal overflow in the verified runs.
+- `npm run lint`: passed with 0 errors and the repository's existing 30 warnings.
+- `node --test tests/*.test.mjs`: 102 passed, 0 failed.
+- `npm run build`: passed.
+- `npx opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion`: passed.
+- Browser smoke checks on the live release covered home → all carpets → product at 390px and 1440px with no console/page errors or failed critical responses. The final staging and production filter/sort smoke run is performed after deployment of this report's implementation commit.
+
+### Deployment and known limits
+
+- The implementation commit is the commit immediately preceding this report commit on `final-deployment`; the exact Cloudflare version IDs are recorded in the final handoff after redeployment.
+- Staging: `https://staging.atabeh.ps/`; production: `https://atabeh.ps/`.
+- A brand-new uncached catalog query can still be transiently affected by Cloudflare's free-plan CPU limit before the regional/R2 cache is warm. The client keeps the styled shell mounted, retries the bounded API request, and does not alter database or business logic. Existing lint warnings and the OpenNext Windows warning remain non-blocking.
